@@ -55,14 +55,25 @@ class HFRunner(BaseRunner):
 
     def generate(self, prompts: list[str],
                  max_new_tokens: int = 32) -> list[GenerationResult]:
+        # Stop tokens (Qwen has two). Like the other runners, we stop at one
+        # but do not include it in token_ids.
+        eos = self.model.generation_config.eos_token_id
+        eos_ids = set(eos if isinstance(eos, list) else [eos])
         results = []
         for prompt in prompts:  # one at a time, so batching never changes results
             inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
             with torch.no_grad():
+                # repetition_penalty=1.0: the model's generation_config.json can
+                # set a penalty (Qwen uses 1.1) that applies even without
+                # sampling. Turning it off gives plain greedy decoding, the
+                # same as llama.cpp and ONNX Runtime do.
                 out = self.model.generate(
-                    **inputs, max_new_tokens=max_new_tokens, do_sample=False
+                    **inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                    repetition_penalty=1.0,
                 )
             new_ids = out[0][inputs["input_ids"].shape[1]:].tolist()
+            if new_ids and new_ids[-1] in eos_ids:
+                new_ids = new_ids[:-1]
             text = self.tokenizer.decode(new_ids, skip_special_tokens=True)
             results.append(GenerationResult(prompt=prompt, text=text, token_ids=new_ids))
         return results

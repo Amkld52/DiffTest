@@ -114,9 +114,9 @@ class OnnxRuntimeRunner(BaseRunner):
                 # Slower, but simple, and fine for a few dozen tokens.
                 logits, _ = self._run(ids + new_ids)
                 next_id = int(np.argmax(logits))  # greedy
-                new_ids.append(next_id)
-                if next_id in self.eos_ids:  # keep the stop token, like HF does
+                if next_id in self.eos_ids:  # stop, without keeping the stop token
                     break
+                new_ids.append(next_id)
             text = self.tokenizer.decode(new_ids, skip_special_tokens=True)
             results.append(GenerationResult(prompt=prompt, text=text, token_ids=new_ids))
         return results

@@ -56,6 +56,9 @@ class LlamaCppRunner(BaseRunner):
 
     def generate(self, prompts: list[str],
                  max_new_tokens: int = 32) -> list[GenerationResult]:
+        # "End of generation" covers every stop token the model has (Qwen has
+        # two), not only the single token_eos(), so we stop where HF stops.
+        vocab = llama_cpp.llama_model_get_vocab(self.llm.model)
         results = []
         for prompt in prompts:
             self.llm.reset()
@@ -63,7 +66,7 @@ class LlamaCppRunner(BaseRunner):
             new_ids: list[int] = []
             for _ in range(max_new_tokens):
                 next_id = int(np.argmax(self._last_logits()))  # greedy
-                if next_id == self.llm.token_eos():
+                if llama_cpp.llama_vocab_is_eog(vocab, next_id):
                     break
                 new_ids.append(next_id)
                 self.llm.eval([next_id])

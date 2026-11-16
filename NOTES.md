@@ -149,3 +149,49 @@ Suggested fix: pass `repetition_penalty=1.0` in `HFRunner.generate`, then rerun
 the comparison scripts. Related: HFRunner keeps the stop token in
 `token_ids` (so does ONNX), while LlamaCppRunner drops it. That's a small
 mismatch worth fixing at the same time.
+
+## Task 5: Layer activations from llama.cpp
+
+**What changed**
+- `LlamaCppRunner.get_activations`: opens a temporary llama.cpp context with
+  an "eval callback" (a Python function llama.cpp calls for each tensor it
+  computes) and copies out `embd`, `l_out-N` and `result_norm` for the last
+  prompt token. Keys match HFRunner: 0 = embeddings, last = after final norm.
+- `scripts/compare_layers.py`: per-layer cosine / relative L2, llama.cpp Q8
+  vs HF fp32, on the 21 category prompts; all rows go to
+  `results/layer_compare.csv`.
+- `docs/activations.md`: numbering table and how it works.
+
+**Results (21 prompts, one 0.5B model, CPU; no activation noise floor yet)**
+- Layer 0 ~0.5% apart everywhere. Hindi drifts earliest (~11-12% by layers
+  3-7, others ~6-8%). English ends furthest apart (cosine 0.988 after the
+  final norm).
+
+**Not verified**
+- GPU: the installed llama-cpp-python is a CPU-only build.
+- It calls `libggml-base.so` through ctypes; a llama-cpp-python upgrade
+  could break it (the tiny-model tests would fail).
+
+## Fix: plain greedy decoding and stop tokens in every runner
+
+**What changed** (the issue noted at the end of Task 4)
+- `HFRunner.generate` passes `repetition_penalty=1.0`, so Qwen's
+  `generation_config.json` (penalty 1.1) no longer changes the output.
+- No runner keeps the stop token in `token_ids` any more (HF and ONNX did,
+  llama.cpp did not).
+- `LlamaCppRunner` stops on every end-of-generation token
+  (`llama_vocab_is_eog`), not only `token_eos()`. Qwen has two (151645 and
+  151643); before, llama.cpp ignored 151643 while HF stopped on it.
+
+**Effect**
+- Token-match / first-difference numbers from earlier HF vs llama.cpp runs
+  are out of date and should be rerun. KL and top-1 are unaffected.
+- After the fix, HF fp32 vs llama.cpp Q8, 21 prompts, 16 tokens: 6/21
+  outputs identical, first difference at token 7.5 on average.
+
+## CI: runner tests on tiny models
+
+The light CI job only installs numpy, so it skips the real runner tests. A
+second job (`runners`) installs `requirements.txt` (CPU torch,
+llama-cpp-python, onnxruntime) and runs `tests/test_runners_tiny.py`.
+It is slower because llama.cpp is compiled from source; pip's cache helps.

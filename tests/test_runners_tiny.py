@@ -157,16 +157,30 @@ def test_onnx_logits_and_activations_match_hf(hf, ort):
             np.testing.assert_allclose(a[i], b[i], atol=1e-4)
 
 
-def test_onnx_generate_matches_plain_greedy_hf(hf, ort):
-    # Compare with HF greedy decoding with no extra settings. HFRunner.generate
-    # is not used here because it also applies the model's repetition_penalty.
+def test_onnx_generate_matches_hf(hf, ort):
+    # Both runners do plain greedy decoding on the same weights, so they must
+    # pick exactly the same tokens.
     for prompt in PROMPTS:
-        ids = hf.tokenizer(prompt, return_tensors="pt")
-        with torch.no_grad():
-            out = hf.model.generate(**ids, max_new_tokens=N_NEW, do_sample=False,
-                                    repetition_penalty=1.0)
-        expected = out[0][ids["input_ids"].shape[1]:].tolist()
+        expected = hf.generate([prompt], max_new_tokens=N_NEW)[0].token_ids
         assert ort.generate([prompt], max_new_tokens=N_NEW)[0].token_ids == expected
+
+
+def test_generate_never_returns_a_stop_token(runner):
+    # All runners stop at a stop token but leave it out of token_ids. Generate
+    # many tokens so the toy models have a chance to emit one.
+    for res in runner.generate(PROMPTS, max_new_tokens=64):
+        assert all(not is_stop_token(runner, t) for t in res.token_ids)
+
+
+def is_stop_token(runner, token_id):
+    if isinstance(runner, LlamaCppRunner):
+        import llama_cpp
+        vocab = llama_cpp.llama_model_get_vocab(runner.llm.model)
+        return llama_cpp.llama_vocab_is_eog(vocab, token_id)
+    if isinstance(runner, HFRunner):
+        eos = runner.model.generation_config.eos_token_id
+        return token_id in (eos if isinstance(eos, list) else [eos])
+    return token_id in runner.eos_ids
 
 
 def test_onnx_rejects_other_precisions():
