@@ -196,8 +196,9 @@ after; same GPU, same 10 or 21 prompts, 16 new tokens, reference HF fp16)
 
 - KL and top-1 are exactly the same before and after (they use raw logits).
 - Example: "The capital of France is", HF vs llama.cpp went from 3/16 to
-  15/16 matching tokens. With the penalty, HF avoided repeating "the" and
-  wrote a different sentence.
+  15/16 matching tokens. With the penalty, HF wrote "It was founded in 789
+  AD..." instead of "It is the largest city..."; "is" was already in the
+  prompt, and the penalty marks down tokens that have appeared before.
 - `compare_by_category.py`: first-difference positions moved for every
   category (e.g. llama.cpp q8 code 8.0 -> 12.0); KL and top-1 identical.
 - Correction to the note above (end of Task 4) and to what I said in chat:
