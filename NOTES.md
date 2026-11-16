@@ -287,8 +287,9 @@ Laptop + WSL2 CPU. ONNX row is the second run (export already cached).
 - int8 (bitsandbytes) is the slowest GPU option here; it saves GPU memory,
   not time. int4 is faster than int8 but much less accurate (see above).
 - llama.cpp on CPU generates about as fast as HF fp16 on the GPU, with the
-  least RAM, but its single-pass latency is high (`get_logits` re-runs the
-  whole prompt with logits for every position).
+  least RAM, but its single-pass latency is high. A likely cause (not
+  measured): the runner loads with `logits_all=True`, so every call computes
+  logits for every prompt position, not just the last one.
 - ONNX generation is slow because the runner has no KV cache (it re-runs the
   whole sequence for every new token). That is a runner limitation, not ONNX
   Runtime's speed.
