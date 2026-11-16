@@ -123,9 +123,26 @@ def test_hf_activations_can_select_layers(hf):
     assert sorted(acts) == [0, 1]
 
 
-def test_llamacpp_activations_not_supported_yet(lc):
-    with pytest.raises(NotImplementedError):
-        lc.get_activations(PROMPTS[0])
+def test_llamacpp_activations_cover_every_layer(lc):
+    import llama_cpp
+    n_layer = llama_cpp.llama_model_n_layer(lc.llm.model)
+    n_embd = llama_cpp.llama_model_n_embd(lc.llm.model)
+    acts = lc.get_activations(PROMPTS[0])
+    # Same numbering as HF: embedding output + one entry per transformer layer.
+    assert sorted(acts) == list(range(n_layer + 1))
+    for vec in acts.values():
+        assert vec.shape == (n_embd,)
+        assert vec.dtype == np.float32
+        assert np.all(np.isfinite(vec))
+
+
+def test_llamacpp_activations_are_repeatable_and_selectable(lc):
+    full = lc.get_activations(PROMPTS[1])
+    some = lc.get_activations(PROMPTS[1], layers=[0, 2])
+    assert sorted(some) == [0, 2]
+    np.testing.assert_array_equal(some[2], full[2])  # same input, same numbers
+    # Making the extra context must not disturb normal use of the runner.
+    assert len(lc.generate([PROMPTS[1]], max_new_tokens=2)) == 1
 
 
 def test_onnx_logits_and_activations_match_hf(hf, ort):
