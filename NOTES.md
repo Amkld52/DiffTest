@@ -294,3 +294,33 @@ Laptop + WSL2 CPU. ONNX row is the second run (export already cached).
   whole sequence for every new token). That is a runner limitation, not ONNX
   Runtime's speed.
 - One machine, one small model, 5 prompts: rough numbers only.
+
+## Activation noise floor (data for Person B's thresholds)
+
+`scripts/noise_layers.py` compares per-layer activations (last prompt token)
+against HF fp32 CPU for setups that should be harmless; all rows go to
+`results/noise_layers.csv`. The 21 category prompts now live in
+`scripts/category_prompts.py` (compare_layers.py uses it too; its output is
+byte-for-byte unchanged).
+
+Qwen2.5-0.5B, 21 prompts, layers 1-24, relative L2 difference:
+
+| comparison | worst prompt, any layer | typical (mean) |
+|---|---|---|
+| HF fp32 CPU, rerun | 0 (bit-identical) | 0 |
+| HF fp32 GPU (other kernels) | 5.9e-6 | ~2e-6 |
+| ONNX Runtime fp32 CPU (other engine) | 6.4e-6 | ~3e-6 |
+| HF fp16 GPU | 5.8e-3 | ~2e-3 |
+| HF bf16 GPU | 3.9e-2 | ~1.7e-2 |
+| llama.cpp Q8 CPU (from compare_layers.py) | - | ~4e-2 to 1.4e-1 |
+
+- Same precision, different engine or hardware: about 1e-5 at most. A
+  bigger gap between two fp32 stacks would point to a real problem.
+- Half precision moves activations by 0.2% (fp16) to 2% (bf16) on average;
+  bf16 is about 10x fp16, as expected from its fewer mantissa bits.
+- llama.cpp Q8's layer gap is several times bf16's and about 10^4 times the
+  engine noise, so it comes from 8-bit weights, not from llama.cpp's maths.
+- Layer 0 is exactly 0 for bf16: the checkpoint is stored in bf16, so the
+  embedding lookup loses nothing.
+- Which of these levels counts as "acceptable" is Person B's call; this is
+  only the measured data. One model, 21 prompts, one machine.

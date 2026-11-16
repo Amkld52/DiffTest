@@ -20,6 +20,7 @@ import os
 from collections import defaultdict
 
 import numpy as np
+from category_prompts import PROMPTS  # same 21 prompts as compare_by_category.py
 
 from difftest.runners.hf import HFRunner
 from difftest.runners.llamacpp import LlamaCppRunner
@@ -34,30 +35,6 @@ parser.add_argument("--device", default="cpu",
 parser.add_argument("--out", default="results/layer_compare.csv")
 args = parser.parse_args()
 MODEL, GGUF, OUT = args.model, args.gguf, args.out
-# Same prompts as compare_by_category.py, so the two reports line up.
-PROMPTS = [
-    ("english", "The capital of France is"),
-    ("english", "Water boils at a temperature of"),
-    ("english", "The largest planet in our solar system is"),
-    ("english", "Roses are red, violets are"),
-    ("code", "def add(a, b):\n    return"),
-    ("code", "import numpy as np\nx = np.array([1, 2, 3])\nprint(x."),
-    ("code", "for i in range(10):\n    print("),
-    ("code", "class Dog:\n    def __init__(self, name):"),
-    ("numbers", "2 + 2 ="),
-    ("numbers", "The next number after 1, 2, 3, 4 is"),
-    ("numbers", "100 divided by 4 is"),
-    ("numbers", "7 * 8 ="),
-    ("hindi", "भारत की राजधानी है"),
-    ("hindi", "पानी का रंग होता है"),
-    ("hindi", "मेरा नाम"),
-    ("arabic", "عاصمة مصر هي"),
-    ("arabic", "اللغة العربية هي"),
-    ("arabic", "الشمس تشرق من"),
-    ("chinese", "中国的首都是"),
-    ("chinese", "我喜欢吃"),
-    ("chinese", "今天的天气"),
-]
 TEXTS = [t for _, t in PROMPTS]
 
 # Reference: HF fp32 (CPU by default, so it runs on any machine). Load one
