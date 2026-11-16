@@ -1,0 +1,357 @@
+# Work notes
+
+Short notes on what changed and why, one section per task.
+
+## Task 2: Dockerfile with pinned versions
+
+**What changed**
+- `requirements.txt` (new): the exact version of every package the image
+  installs. That includes the packages DiffTest uses directly (torch,
+  transformers, llama-cpp-python, ...) and the packages *they* pull in.
+- `Dockerfile`: uses an exact Python image (`3.12.16-slim-bookworm`) instead
+  of `3.12-slim`, installs everything from `requirements.txt`, and then runs
+  `pytest`.
+- `.dockerignore` (new): stops Docker copying `models/`, `results/`, `.venv`
+  and `.git` into the build.
+
+**Why**
+- Reproducibility: with loose versions, building the image next month could
+  quietly install a newer torch or transformers. That could change results,
+  which is exactly the kind of drift DiffTest is meant to catch.
+  With every version pinned, the same image comes out each time.
+
+**Choices worth knowing**
+- The image is CPU-only. It uses the `+cpu` build of torch, which is much
+  smaller than the GPU build, and it leaves out bitsandbytes because
+  int8/int4 need an NVIDIA GPU. A GPU image would need an NVIDIA CUDA base
+  image and the NVIDIA container toolkit, so that is left for later.
+- Python 3.12 matches CI. Your laptop uses 3.14. I checked that every pinned
+  version exists as a ready-built Python 3.12 Linux package, by asking pip to
+  resolve the list without installing anything.
+- llama-cpp-python is compiled inside the image, so `build-essential` (a C
+  compiler) is installed. `GGML_NATIVE=OFF` builds it for a generic CPU, so
+  an image built on one machine also runs on another.
+- The order of steps is deliberate. Libraries are installed before our code is
+  copied in, so Docker can reuse that slow step after code edits.
+
+**Not verified**
+- Docker is not installed on this machine, so I could not build the image.
+  The first real `docker build -t difftest .` should be checked by hand.
+- The apt package (`build-essential`) is not version-pinned; Debian bookworm
+  only gets security fixes for it, so drift is small.
+
+## Task 3: Runner tests with tiny models
+
+**What changed**
+- `tests/test_runners_tiny.py` (new): 7 tests checking HFRunner and
+  LlamaCppRunner on real but tiny models. Most tests run against both runners,
+  so pytest counts 11 runs.
+  - Hugging Face: `trl-internal-testing/tiny-Qwen2ForCausalLM-2.5`, about 5 MB,
+    with the same design and tokenizer as Qwen2.5 but random weights.
+  - llama.cpp: `stories260K.gguf` (1 MB) from `ggml-org/tiny-llamas`, the
+    toy model llama.cpp uses in its own tests.
+- `difftest/runners/hf.py`: `load()` takes a new optional `revision`
+  argument (a Hub commit hash). Before this, extra options were silently
+  ignored, so there was no way to pin the exact model files.
+
+**What the tests check (the same for both runners)**
+- `generate` returns one result per prompt, in the agreed format, with no
+  more tokens than asked for.
+- Running `generate` twice gives exactly the same tokens (greedy = repeatable).
+- `get_logits` returns one finite float32 score per vocabulary entry.
+- `generate` and `get_logits` agree: the first generated token is the
+  highest-scoring logit. If this ever fails, one of the two methods is
+  feeding the model differently, which would make comparisons meaningless.
+- HF activations have one entry per layer (plus the embedding layer), and
+  picking specific layers works. llama.cpp correctly says "not supported yet".
+
+**Why**
+- Before this, nothing tested the runners themselves, only the abstract
+  interface. These tests run in about 20 seconds on CPU, with no GPU and
+  no big download.
+- The answers from these models are nonsense, and that is fine. The tests
+  check plumbing, not intelligence.
+
+**Things to know**
+- The models are pinned to exact Hub commits and download once into the
+  Hugging Face cache (`~/.cache/huggingface`), never into this repo. The
+  first run needs internet.
+- CI still skips these tests because it doesn't install torch. Running
+  them there would mean installing torch in CI (slow) or running them in
+  the Docker image.
+- One mistake on the way: I first assumed every vocabulary has more than
+  1000 tokens. The tiny llama has 512, so the test now compares against the
+  model's own vocabulary size, which is a stricter check anyway.
+
+## Task 4: Third stack, ONNX Runtime
+
+**What changed**
+- `difftest/runners/onnxrt.py` (new): `OnnxRuntimeRunner`, which follows the
+  same interface as the other two runners.
+  - `load(model_id)` takes a normal Hugging Face model, converts it to an ONNX
+    file the first time (about 40 s for Qwen 0.5B, 1.9 GB in
+    `models/onnx/`, which git ignores), then reuses that file.
+  - `generate`, `get_logits` and **`get_activations`** all work. The exported
+    graph returns every layer's output too, so this stack is ready for layer
+    bisection. llama.cpp is not.
+- `tests/test_runners_tiny.py`: every shared test now also runs on ONNX
+  Runtime, plus three new tests. ONNX logits and activations match HF
+  (within 1e-4), ONNX generation matches plain greedy HF, and asking for
+  anything other than fp32 gives a clear error.
+- `requirements.txt`: onnxruntime, onnx, onnxscript and their dependencies,
+  pinned. They were checked to resolve with the existing pins on Python 3.12.
+
+**Why ONNX Runtime and not vLLM**
+- vLLM needs a Linux GPU with a lot of memory and pins its own torch version.
+  ONNX Runtime runs on this laptop's CPU, in CI and in the Docker image.
+- I did not use Hugging Face's `optimum-onnx` exporter: it only supports
+  transformers older than 4.58, and we use 5.23. The runner exports the model
+  itself with `torch.onnx.export` instead, about 20 lines.
+
+**How it works, in plain words**
+- ONNX is a standard file format for neural networks. ONNX Runtime is a
+  separate engine that runs those files with its own maths code, so it is a
+  genuinely different stack from PyTorch, even with the same weights.
+- To keep the code simple there is no "KV cache": each new token re-runs the
+  whole sequence. It is slower (about 16 s for 10 prompts x 16 tokens on CPU),
+  but easy to follow, and fine for short tests.
+
+**Measured result (Qwen2.5-0.5B-Instruct, 10 prompts, laptop CPU)**
+ONNX Runtime fp32 vs HF fp32:
+- mean KL 1.8e-11, max KL 7.0e-11
+- top-1 agreement 10/10
+- largest logit difference 9.4e-05
+- identical 16-token outputs 10/10
+- all 25 activation layers within 1.1e-04
+
+So a straight ONNX export is essentially exact, much closer than fp16 vs bf16.
+This is a useful "should be identical" control. Small sample, one model.
+
+**Limits**
+- fp32 and CPU only for now. fp16 or GPU would need `onnxruntime-gpu`, and int8
+  could use ONNX Runtime's own quantiser. Both are possible next steps.
+- With 7 GB RAM, the HF fp32 model and the ONNX model don't fit in memory at
+  the same time (my first attempt was killed). The comparison above loaded one
+  model at a time.
+
+**Something important found on the way (not changed, needs a decision)**
+`HFRunner.generate` is not plain greedy decoding. Hugging Face's
+`generate()` also applies settings from the model's `generation_config.json`,
+and Qwen's file sets `repetition_penalty: 1.1`, which still applies when
+`do_sample=False`. On the 10 usual prompts (fp16), 6 of 10 outputs change
+when the penalty is turned off. What this means for results so far:
+- KL and top-1 numbers are **not** affected, because `get_logits` returns raw scores.
+- Token-match and first-difference numbers for **HF vs llama.cpp are
+  affected**: HF penalised repeats and llama.cpp did not, so part of that
+  gap came from the settings, not from llama.cpp.
+- HF int8/int4 vs fp16 are not affected (both sides used the penalty).
+Suggested fix: pass `repetition_penalty=1.0` in `HFRunner.generate`, then rerun
+the comparison scripts. Related: HFRunner keeps the stop token in
+`token_ids` (so does ONNX), while LlamaCppRunner drops it. That's a small
+mismatch worth fixing at the same time.
+
+## Task 5: Layer activations from llama.cpp
+
+**What changed**
+- `LlamaCppRunner.get_activations`: opens a temporary llama.cpp context with
+  an "eval callback" (a Python function llama.cpp calls for each tensor it
+  computes) and copies out `embd`, `l_out-N` and `result_norm` for the last
+  prompt token. Keys match HFRunner: 0 = embeddings, last = after final norm.
+- `scripts/compare_layers.py`: per-layer cosine / relative L2, llama.cpp Q8
+  vs HF fp32, on the 21 category prompts; all rows go to
+  `results/layer_compare.csv`.
+- `docs/activations.md`: numbering table and how it works.
+
+**Results (21 prompts, one 0.5B model, CPU; no activation noise floor yet)**
+- Layer 0 ~0.5% apart everywhere. Hindi drifts earliest (~11-12% by layers
+  3-7, others ~6-8%). English ends furthest apart (cosine 0.988 after the
+  final norm).
+
+**Not verified**
+- GPU: the installed llama-cpp-python is a CPU-only build.
+- It calls `libggml-base.so` through ctypes; a llama-cpp-python upgrade
+  could break it (the tiny-model tests would fail).
+
+## Fix: plain greedy decoding and stop tokens in every runner
+
+**What changed** (the issue noted at the end of Task 4)
+- `HFRunner.generate` passes `repetition_penalty=1.0`, so Qwen's
+  `generation_config.json` (penalty 1.1) no longer changes the output.
+- No runner keeps the stop token in `token_ids` any more (HF and ONNX did,
+  llama.cpp did not).
+- `LlamaCppRunner` stops on every end-of-generation token
+  (`llama_vocab_is_eog`), not only `token_eos()`. Qwen has two (151645 and
+  151643); before, llama.cpp ignored 151643 while HF stopped on it.
+
+**Effect, measured** (scripts rerun on commit 7c0a6af = before, eb9270e =
+after; same GPU, same 10 or 21 prompts, 16 new tokens, reference HF fp16)
+
+`compare_all.py` (10 prompts):
+
+| setup | token match before -> after | avg first diff before -> after |
+|---|---|---|
+| hf int8 | 0.47 -> 0.57 | 7.3 -> 8.7 |
+| hf int4 | 0.28 -> 0.32 | 2.8 -> 2.8 |
+| llama.cpp q8 | 0.46 -> 0.57 | 5.3 -> 6.2 |
+
+- KL and top-1 are exactly the same before and after (they use raw logits).
+- Example: "The capital of France is", HF vs llama.cpp went from 3/16 to
+  15/16 matching tokens. With the penalty, HF wrote "It was founded in 789
+  AD..." instead of "It is the largest city..."; "is" was already in the
+  prompt, and the penalty marks down tokens that have appeared before.
+- `compare_by_category.py`: first-difference positions moved for every
+  category (e.g. llama.cpp q8 code 8.0 -> 12.0); KL and top-1 identical.
+- Correction to the note above (end of Task 4) and to what I said in chat:
+  int8/int4 vs fp16 **were** affected too. Both sides used the penalty, but
+  the penalty depends on the text each run has already written, so once two
+  runs differ by one token, the penalty pushes them further apart.
+- HF fp32 vs llama.cpp Q8, 21 prompts, 16 tokens, after the fix: 6/21
+  outputs identical, first difference at token 7.5 on average (no
+  "before" run for this one).
+- Small sample (10-21 prompts, one 0.5B model, one laptop GPU).
+
+## CI: runner tests on tiny models
+
+The light CI job only installs numpy, so it skips the real runner tests. A
+second job (`runners`) installs `requirements.txt` (CPU torch,
+llama-cpp-python, onnxruntime) and runs `tests/test_runners_tiny.py`.
+It is slower because llama.cpp is compiled from source; pip's cache helps.
+
+## A second model: Qwen2.5-1.5B-Instruct
+
+`scripts/compare_all.py` now takes `--model` and `--gguf` (defaults unchanged:
+the 0.5B model). The 1.5B Q8 GGUF is `models/qwen2.5-1.5b-instruct-q8_0.gguf`
+(downloaded from Qwen/Qwen2.5-1.5B-Instruct-GGUF; git-ignored).
+
+Same 10 prompts, 16 new tokens, reference HF fp16, laptop GPU, after the
+greedy-decoding fix:
+
+| setup | 0.5B token match | 1.5B token match | 0.5B mean KL | 1.5B mean KL | 0.5B top-1 | 1.5B top-1 |
+|---|---|---|---|---|---|---|
+| hf int8 | 0.57 | 0.79 | 0.0154 | 0.0161 | 0.90 | 1.00 |
+| hf int4 | 0.32 | 0.33 | 0.3700 | 0.2834 | 0.80 | 0.90 |
+| llama.cpp q8 | 0.57 | 0.69 | 0.0448 | 0.0194 | 0.80 | 0.80 |
+
+- On these prompts the 1.5B model's int8 and Q8 versions stay closer to fp16
+  than the 0.5B ones do; int4 is still far off on both.
+- Two models and 10 prompts: a hint that size matters, not a rule.
+- `compare_layers.py` was not run on 1.5B: HF fp32 on CPU needs about 6 GB
+  of RAM and this machine has about 5 GB free.
+
+## Review fixes (ONNX cache, CI strictness)
+
+**ONNX export cache** (`difftest/runners/onnxrt.py`)
+- `load` turns the revision ("main", a tag or a commit) into the exact commit
+  id (`self.model_sha`) and loads tokenizer, stop tokens and weights from that
+  commit, so they can never come from different versions.
+- The default cache folder is now
+  `models/onnx/<model>--<sha12>--export<N>--torch<version>`. A new model
+  commit, a change to the export code (bump `EXPORT_VERSION`) or a new torch
+  gives a fresh export instead of silently reusing an old file.
+- Each export writes `export_info.json` (model, full sha, export version,
+  torch, onnxruntime).
+- Old folders named `...--main` are no longer used; they can be deleted by hand.
+- Limitation: model_id must be a Hub model (a local folder is not supported).
+
+**CI cannot pass by skipping** (`tests/test_runners_tiny.py`, `ci.yml`)
+- With `DIFFTEST_REQUIRE_RUNNERS=1` (set in the CI `runners` job) a missing
+  torch / transformers / llama.cpp / onnxruntime is an import error, not a
+  skip. Without it (light CI job, laptops without the libraries) the file is
+  skipped as before. Checked both by simulating a missing onnxruntime.
+
+**Not done**
+- Docker image still not built: Docker is not installed on this machine.
+- `compare_layers.py` now takes `--model/--gguf/--device/--out`, but the 1.5B
+  run with `--device cuda` ran out of RAM while loading (HF loads fp32 on the
+  CPU first, then moves it to the GPU) and took the session down. Not retried.
+
+## Benchmark: speed and memory per configuration
+
+`scripts/benchmark.py` runs each configuration in its own process (so memory
+does not leak between them) and saves `results/benchmark.json`. Speed only:
+it does not say whether a configuration is correct enough; that needs the
+thresholds (Person B).
+
+First run: Qwen2.5-0.5B, 5 prompts, 32 new tokens, median of 3, RTX 5050
+Laptop + WSL2 CPU. ONNX row is the second run (export already cached).
+
+| config | load s | latency ms | tok/s | RAM MB | GPU MB |
+|---|---|---|---|---|---|
+| hf fp32 cpu | 3.34 | 87.2 | 14.6 | 3624 | - |
+| hf fp16 cuda | 3.38 | 20.0 | 51.9 | 2682 | 965 |
+| hf int8 cuda | 4.89 | 133.4 | 9.6 | 1949 | 617 |
+| hf int4 cuda | 3.88 | 36.4 | 32.6 | 1980 | 470 |
+| llama.cpp q8 cpu | 0.4 | 124.5 | 50.9 | 1436 | - |
+| onnxruntime fp32 cpu | 4.99 | 69.0 | 9.6 | 3079 | - |
+
+- int8 (bitsandbytes) is the slowest GPU option here; it saves GPU memory,
+  not time. int4 is faster than int8 but much less accurate (see above).
+- llama.cpp on CPU generates about as fast as HF fp16 on the GPU, with the
+  least RAM, but its single-pass latency is high. A likely cause (not
+  measured): the runner loads with `logits_all=True`, so every call computes
+  logits for every prompt position, not just the last one.
+- ONNX generation is slow because the runner has no KV cache (it re-runs the
+  whole sequence for every new token). That is a runner limitation, not ONNX
+  Runtime's speed.
+- One machine, one small model, 5 prompts: rough numbers only.
+
+## Activation noise floor (data for Person B's thresholds)
+
+`scripts/noise_layers.py` compares per-layer activations (last prompt token)
+against HF fp32 CPU for setups that should be harmless; all rows go to
+`results/noise_layers.csv`. The 21 category prompts now live in
+`scripts/category_prompts.py` (compare_layers.py uses it too; its output is
+byte-for-byte unchanged).
+
+Qwen2.5-0.5B, 21 prompts, layers 1-24, relative L2 difference:
+
+| comparison | worst prompt, any layer | typical (mean) |
+|---|---|---|
+| HF fp32 CPU, rerun | 0 (bit-identical) | 0 |
+| HF fp32 GPU (other kernels) | 5.9e-6 | ~2e-6 |
+| ONNX Runtime fp32 CPU (other engine) | 6.4e-6 | ~3e-6 |
+| HF fp16 GPU | 5.8e-3 | ~2e-3 |
+| HF bf16 GPU | 3.9e-2 | ~1.7e-2 |
+| llama.cpp Q8 CPU (from compare_layers.py) | - | ~4e-2 to 1.4e-1 |
+
+- Same precision, different engine or hardware: about 1e-5 at most. A
+  bigger gap between two fp32 stacks would point to a real problem.
+- Half precision moves activations by 0.2% (fp16) to 2% (bf16) on average;
+  bf16 is about 10x fp16, as expected from its fewer mantissa bits.
+- llama.cpp Q8's layer gap is several times bf16's and about 10^4 times the
+  engine noise, so it comes from 8-bit weights, not from llama.cpp's maths.
+- Layer 0 is exactly 0 for bf16: the checkpoint is stored in bf16, so the
+  embedding lookup loses nothing.
+- Which of these levels counts as "acceptable" is Person B's call; this is
+  only the measured data. One model, 21 prompts, one machine.
+
+## Recommender (shared with Person B): first version
+
+- `scripts/correctness.py`: for every configuration in benchmark.py, mean/max
+  KL, top-1 agreement and token match against HF fp32 CPU on the 21 category
+  prompts -> `results/correctness.json`. Both scripts build runners through
+  the same `make_runner()` in benchmark.py, so they measure the same setups.
+- `scripts/recommend.py`: joins benchmark.json and correctness.json and names
+  the fastest configuration inside the limits, with the reason, plus every
+  failure and why. The limits are required arguments with no defaults:
+  choosing them is Person B's noise-threshold work.
+
+First correctness run (Qwen2.5-0.5B, vs HF fp32 CPU, 21 prompts, 16 tokens):
+
+| config | mean KL | max KL | top-1 | token match |
+|---|---|---|---|---|
+| hf fp16 cuda | 0.0000 | 0.0001 | 1.00 | 1.00 |
+| hf int8 cuda | 0.0144 | 0.0435 | 0.90 | 0.63 |
+| hf int4 cuda | 0.3427 | 1.0183 | 0.71 | 0.31 |
+| llama.cpp q8 cpu | 0.0332 | 0.2062 | 0.90 | 0.58 |
+| onnxruntime fp32 cpu | 0.0000 | 0.0000 | 1.00 | 1.00 |
+
+With example limits (mean KL <= 0.05, top-1 >= 0.9, made up for testing):
+recommended hf fp16 cuda (51.9 tok/s); llama.cpp q8 cpu (50.9) is within 5%;
+int4 fails both limits.
+
+**Speed is noisy (important):** a second llama.cpp benchmark run gave 35.9
+tok/s instead of 50.9. On this laptop, speed changes far more than 5% between
+runs, so the "within 5%" tie note is too optimistic and one benchmark run
+cannot separate fp16 GPU from Q8 CPU. Next step: repeat the benchmark several
+times and report the spread, the same way correctness has a noise floor.

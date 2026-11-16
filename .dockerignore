@@ -1,0 +1,10 @@
+# Keep the build context small: Docker copies everything not listed here
+# into the build, and models/ alone is hundreds of MB.
+.git
+.venv
+models/
+results/
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info

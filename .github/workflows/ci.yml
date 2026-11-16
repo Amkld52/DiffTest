@@ -22,3 +22,31 @@ jobs:
         run: ruff check difftest scripts tests
       - name: Test
         run: pytest -q
+
+  # Runs the real runners (HF, llama.cpp, ONNX Runtime) on tiny models, on CPU,
+  # with the same pinned versions as the Dockerfile. Slower: llama.cpp is
+  # compiled from source, so pip's cache is kept between runs.
+  runners:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Cache tiny test models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-tiny-models-${{ hashFiles('tests/test_runners_tiny.py') }}
+      - name: Install
+        run: |
+          pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            -r requirements.txt
+          pip install -e . --no-deps
+      - name: Runner tests
+        env:
+          DIFFTEST_REQUIRE_RUNNERS: "1"  # missing library = failure, not skip
+        run: pytest -q tests/test_runners_tiny.py

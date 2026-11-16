@@ -21,7 +21,9 @@ class HFRunner(BaseRunner):
         self.device = "cpu"
 
     def load(self, model_id: str, precision: str = "fp16",
-             device: str | None = None, **options: Any) -> None:
+             device: str | None = None, revision: str | None = None,
+             **options: Any) -> None:
+        """revision: a Hub commit hash or branch, to pin exact model files."""
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         # int8/int4 use the bitsandbytes library, which only runs on an NVIDIA
         # GPU (CUDA). Check this first so the user gets a clear message instead
@@ -33,7 +35,7 @@ class HFRunner(BaseRunner):
                 f"but none is available (device='{self.device}'). "
                 "Use fp32, fp16 or bf16 on CPU instead."
             )
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
         if precision in ("int8", "int4"):
             from transformers import BitsAndBytesConfig
             cfg = BitsAndBytesConfig(
@@ -42,24 +44,36 @@ class HFRunner(BaseRunner):
                 bnb_4bit_compute_dtype=torch.float16,
             )
             self.model = AutoModelForCausalLM.from_pretrained(
-                model_id, quantization_config=cfg, device_map={"": 0}
+                model_id, revision=revision, quantization_config=cfg,
+                device_map={"": 0},
             )
         else:
             self.model = AutoModelForCausalLM.from_pretrained(
-                model_id, torch_dtype=_DTYPES[precision]
+                model_id, revision=revision, torch_dtype=_DTYPES[precision]
             ).to(self.device)
         self.model.eval()
 
     def generate(self, prompts: list[str],
                  max_new_tokens: int = 32) -> list[GenerationResult]:
+        # Stop tokens (Qwen has two). Like the other runners, we stop at one
+        # but do not include it in token_ids.
+        eos = self.model.generation_config.eos_token_id
+        eos_ids = set(eos if isinstance(eos, list) else [eos])
         results = []
         for prompt in prompts:  # one at a time, so batching never changes results
             inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
             with torch.no_grad():
+                # repetition_penalty=1.0: the model's generation_config.json can
+                # set a penalty (Qwen uses 1.1) that applies even without
+                # sampling. Turning it off gives plain greedy decoding, the
+                # same as llama.cpp and ONNX Runtime do.
                 out = self.model.generate(
-                    **inputs, max_new_tokens=max_new_tokens, do_sample=False
+                    **inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                    repetition_penalty=1.0,
                 )
             new_ids = out[0][inputs["input_ids"].shape[1]:].tolist()
+            if new_ids and new_ids[-1] in eos_ids:
+                new_ids = new_ids[:-1]
             text = self.tokenizer.decode(new_ids, skip_special_tokens=True)
             results.append(GenerationResult(prompt=prompt, text=text, token_ids=new_ids))
         return results
