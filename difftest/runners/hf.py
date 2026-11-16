@@ -24,9 +24,20 @@ class HFRunner(BaseRunner):
              device: str | None = None, **options: Any) -> None:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.tokenizer = AutoTokenizer.from_pretrained(model_id)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_id, torch_dtype=_DTYPES[precision]
-        ).to(self.device)
+        if precision in ("int8", "int4"):
+            from transformers import BitsAndBytesConfig
+            cfg = BitsAndBytesConfig(
+                load_in_8bit=(precision == "int8"),
+                load_in_4bit=(precision == "int4"),
+                bnb_4bit_compute_dtype=torch.float16,
+            )
+            self.model = AutoModelForCausalLM.from_pretrained(
+                model_id, quantization_config=cfg, device_map={"": 0}
+            )
+        else:
+            self.model = AutoModelForCausalLM.from_pretrained(
+                model_id, torch_dtype=_DTYPES[precision]
+            ).to(self.device)
         self.model.eval()
 
     def generate(self, prompts: list[str],
