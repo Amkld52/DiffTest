@@ -1,0 +1,41 @@
+import numpy as np
+
+
+def top_k_overlap(logits_a: np.ndarray, logits_b: np.ndarray, k: int = 5) -> float:
+    """Calculate the proportion of shared tokens in the top K predictions."""
+
+    # Make sure k is a valid integer
+    if not isinstance(k, int) or isinstance(k, bool):
+        raise ValueError("k must be an integer")
+
+    if k <= 0:
+        raise ValueError("k must be greater than zero")
+
+    # Both logits arrays should be one-dimensional
+    if logits_a.ndim != 1 or logits_b.ndim != 1:
+        raise ValueError("Logits must be one-dimensional arrays")
+
+    # Both models should have the same vocabulary size
+    if logits_a.shape != logits_b.shape:
+        raise ValueError("Logits must have the same vocabulary size")
+
+    # Empty arrays cannot be compared
+    if logits_a.size == 0:
+        raise ValueError("Logits arrays cannot be empty")
+
+    # Check that k does not exceed the vocabulary size
+    if k > logits_a.size:
+        raise ValueError("k cannot exceed the vocabulary size")
+
+    # Reject NaN and infinity values
+    if not np.all(np.isfinite(logits_a)) or not np.all(np.isfinite(logits_b)):
+        raise ValueError("Logits must contain only finite numbers")
+
+    # Find the token IDs with the highest scores
+    top_a = np.argsort(logits_a)[-k:]
+    top_b = np.argsort(logits_b)[-k:]
+        # Count how many top token IDs both models share
+    common_tokens = np.intersect1d(top_a, top_b)
+
+    # Return the proportion of shared tokens
+    return len(common_tokens) / k
