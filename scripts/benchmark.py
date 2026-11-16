@@ -48,21 +48,25 @@ CONFIGS = {
 }
 
 
-def measure(label):
-    """Runs inside the child process: benchmark one configuration."""
+def make_runner(label):
+    """An unloaded runner for a configuration, plus what to pass to load().
+    Shared with correctness.py so both measure exactly the same setups."""
     stack, options = CONFIGS[label]
-    import torch  # imported here so the parent process stays light
-
     if stack == "hf":
         from difftest.runners.hf import HFRunner
-        runner, model_id = HFRunner(), MODEL
-    elif stack == "llamacpp":
+        return HFRunner(), MODEL, options
+    if stack == "llamacpp":
         from difftest.runners.llamacpp import LlamaCppRunner
-        runner, model_id = LlamaCppRunner(), GGUF
-    else:
-        from difftest.runners.onnxrt import OnnxRuntimeRunner
-        runner, model_id = OnnxRuntimeRunner(), MODEL
+        return LlamaCppRunner(), GGUF, options
+    from difftest.runners.onnxrt import OnnxRuntimeRunner
+    return OnnxRuntimeRunner(), MODEL, options
 
+
+def measure(label):
+    """Runs inside the child process: benchmark one configuration."""
+    import torch  # imported here so the parent process stays light
+
+    runner, model_id, options = make_runner(label)
     start = time.perf_counter()
     runner.load(model_id, **options)
     load_s = time.perf_counter() - start

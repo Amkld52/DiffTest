@@ -324,3 +324,34 @@ Qwen2.5-0.5B, 21 prompts, layers 1-24, relative L2 difference:
   embedding lookup loses nothing.
 - Which of these levels counts as "acceptable" is Person B's call; this is
   only the measured data. One model, 21 prompts, one machine.
+
+## Recommender (shared with Person B): first version
+
+- `scripts/correctness.py`: for every configuration in benchmark.py, mean/max
+  KL, top-1 agreement and token match against HF fp32 CPU on the 21 category
+  prompts -> `results/correctness.json`. Both scripts build runners through
+  the same `make_runner()` in benchmark.py, so they measure the same setups.
+- `scripts/recommend.py`: joins benchmark.json and correctness.json and names
+  the fastest configuration inside the limits, with the reason, plus every
+  failure and why. The limits are required arguments with no defaults:
+  choosing them is Person B's noise-threshold work.
+
+First correctness run (Qwen2.5-0.5B, vs HF fp32 CPU, 21 prompts, 16 tokens):
+
+| config | mean KL | max KL | top-1 | token match |
+|---|---|---|---|---|
+| hf fp16 cuda | 0.0000 | 0.0001 | 1.00 | 1.00 |
+| hf int8 cuda | 0.0144 | 0.0435 | 0.90 | 0.63 |
+| hf int4 cuda | 0.3427 | 1.0183 | 0.71 | 0.31 |
+| llama.cpp q8 cpu | 0.0332 | 0.2062 | 0.90 | 0.58 |
+| onnxruntime fp32 cpu | 0.0000 | 0.0000 | 1.00 | 1.00 |
+
+With example limits (mean KL <= 0.05, top-1 >= 0.9, made up for testing):
+recommended hf fp16 cuda (51.9 tok/s); llama.cpp q8 cpu (50.9) is within 5%;
+int4 fails both limits.
+
+**Speed is noisy (important):** a second llama.cpp benchmark run gave 35.9
+tok/s instead of 50.9. On this laptop, speed changes far more than 5% between
+runs, so the "within 5%" tie note is too optimistic and one benchmark run
+cannot separate fp16 GPU from Q8 CPU. Next step: repeat the benchmark several
+times and report the spread, the same way correctness has a noise floor.
