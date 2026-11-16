@@ -1,0 +1,58 @@
+"""Hugging Face Transformers runner (the reference stack)."""
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from difftest.runners.base import BaseRunner, GenerationResult
+
+_DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
+
+
+class HFRunner(BaseRunner):
+    name = "hf"
+
+    def __init__(self) -> None:
+        self.model = None
+        self.tokenizer = None
+        self.device = "cpu"
+
+    def load(self, model_id: str, precision: str = "fp16",
+             device: str | None = None, **options: Any) -> None:
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_id, torch_dtype=_DTYPES[precision]
+        ).to(self.device)
+        self.model.eval()
+
+    def generate(self, prompts: list[str],
+                 max_new_tokens: int = 32) -> list[GenerationResult]:
+        results = []
+        for prompt in prompts:  # one at a time, so batching never changes results
+            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+            with torch.no_grad():
+                out = self.model.generate(
+                    **inputs, max_new_tokens=max_new_tokens, do_sample=False
+                )
+            new_ids = out[0][inputs["input_ids"].shape[1]:].tolist()
+            text = self.tokenizer.decode(new_ids, skip_special_tokens=True)
+            results.append(GenerationResult(prompt=prompt, text=text, token_ids=new_ids))
+        return results
+
+    def get_logits(self, prompt: str) -> np.ndarray:
+        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            logits = self.model(**inputs).logits[0, -1, :]
+        return logits.float().cpu().numpy()
+
+    def get_activations(self, prompt: str,
+                        layers: list[int] | None = None) -> dict[int, np.ndarray]:
+        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            hidden = self.model(**inputs, output_hidden_states=True).hidden_states
+        wanted = range(len(hidden)) if layers is None else layers
+        return {i: hidden[i][0, -1, :].float().cpu().numpy() for i in wanted}
