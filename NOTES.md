@@ -183,11 +183,31 @@ mismatch worth fixing at the same time.
   (`llama_vocab_is_eog`), not only `token_eos()`. Qwen has two (151645 and
   151643); before, llama.cpp ignored 151643 while HF stopped on it.
 
-**Effect**
-- Token-match / first-difference numbers from earlier HF vs llama.cpp runs
-  are out of date and should be rerun. KL and top-1 are unaffected.
-- After the fix, HF fp32 vs llama.cpp Q8, 21 prompts, 16 tokens: 6/21
-  outputs identical, first difference at token 7.5 on average.
+**Effect, measured** (scripts rerun on commit 7c0a6af = before, eb9270e =
+after; same GPU, same 10 or 21 prompts, 16 new tokens, reference HF fp16)
+
+`compare_all.py` (10 prompts):
+
+| setup | token match before -> after | avg first diff before -> after |
+|---|---|---|
+| hf int8 | 0.47 -> 0.57 | 7.3 -> 8.7 |
+| hf int4 | 0.28 -> 0.32 | 2.8 -> 2.8 |
+| llama.cpp q8 | 0.46 -> 0.57 | 5.3 -> 6.2 |
+
+- KL and top-1 are exactly the same before and after (they use raw logits).
+- Example: "The capital of France is", HF vs llama.cpp went from 3/16 to
+  15/16 matching tokens. With the penalty, HF avoided repeating "the" and
+  wrote a different sentence.
+- `compare_by_category.py`: first-difference positions moved for every
+  category (e.g. llama.cpp q8 code 8.0 -> 12.0); KL and top-1 identical.
+- Correction to the note above (end of Task 4) and to what I said in chat:
+  int8/int4 vs fp16 **were** affected too. Both sides used the penalty, but
+  the penalty depends on the text each run has already written, so once two
+  runs differ by one token, the penalty pushes them further apart.
+- HF fp32 vs llama.cpp Q8, 21 prompts, 16 tokens, after the fix: 6/21
+  outputs identical, first difference at token 7.5 on average (no
+  "before" run for this one).
+- Small sample (10-21 prompts, one 0.5B model, one laptop GPU).
 
 ## CI: runner tests on tiny models
 
