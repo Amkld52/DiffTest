@@ -264,3 +264,32 @@ greedy-decoding fix:
 - `compare_layers.py` now takes `--model/--gguf/--device/--out`, but the 1.5B
   run with `--device cuda` ran out of RAM while loading (HF loads fp32 on the
   CPU first, then moves it to the GPU) and took the session down. Not retried.
+
+## Benchmark: speed and memory per configuration
+
+`scripts/benchmark.py` runs each configuration in its own process (so memory
+does not leak between them) and saves `results/benchmark.json`. Speed only:
+it does not say whether a configuration is correct enough; that needs the
+thresholds (Person B).
+
+First run: Qwen2.5-0.5B, 5 prompts, 32 new tokens, median of 3, RTX 5050
+Laptop + WSL2 CPU. ONNX row is the second run (export already cached).
+
+| config | load s | latency ms | tok/s | RAM MB | GPU MB |
+|---|---|---|---|---|---|
+| hf fp32 cpu | 3.34 | 87.2 | 14.6 | 3624 | - |
+| hf fp16 cuda | 3.38 | 20.0 | 51.9 | 2682 | 965 |
+| hf int8 cuda | 4.89 | 133.4 | 9.6 | 1949 | 617 |
+| hf int4 cuda | 3.88 | 36.4 | 32.6 | 1980 | 470 |
+| llama.cpp q8 cpu | 0.4 | 124.5 | 50.9 | 1436 | - |
+| onnxruntime fp32 cpu | 4.99 | 69.0 | 9.6 | 3079 | - |
+
+- int8 (bitsandbytes) is the slowest GPU option here; it saves GPU memory,
+  not time. int4 is faster than int8 but much less accurate (see above).
+- llama.cpp on CPU generates about as fast as HF fp16 on the GPU, with the
+  least RAM, but its single-pass latency is high (`get_logits` re-runs the
+  whole prompt with logits for every position).
+- ONNX generation is slow because the runner has no KV cache (it re-runs the
+  whole sequence for every new token). That is a runner limitation, not ONNX
+  Runtime's speed.
+- One machine, one small model, 5 prompts: rough numbers only.
