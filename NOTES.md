@@ -237,3 +237,30 @@ greedy-decoding fix:
 - Two models and 10 prompts: a hint that size matters, not a rule.
 - `compare_layers.py` was not run on 1.5B: HF fp32 on CPU needs about 6 GB
   of RAM and this machine has about 5 GB free.
+
+## Review fixes (ONNX cache, CI strictness)
+
+**ONNX export cache** (`difftest/runners/onnxrt.py`)
+- `load` turns the revision ("main", a tag or a commit) into the exact commit
+  id (`self.model_sha`) and loads tokenizer, stop tokens and weights from that
+  commit, so they can never come from different versions.
+- The default cache folder is now
+  `models/onnx/<model>--<sha12>--export<N>--torch<version>`. A new model
+  commit, a change to the export code (bump `EXPORT_VERSION`) or a new torch
+  gives a fresh export instead of silently reusing an old file.
+- Each export writes `export_info.json` (model, full sha, export version,
+  torch, onnxruntime).
+- Old folders named `...--main` are no longer used; they can be deleted by hand.
+- Limitation: model_id must be a Hub model (a local folder is not supported).
+
+**CI cannot pass by skipping** (`tests/test_runners_tiny.py`, `ci.yml`)
+- With `DIFFTEST_REQUIRE_RUNNERS=1` (set in the CI `runners` job) a missing
+  torch / transformers / llama.cpp / onnxruntime is an import error, not a
+  skip. Without it (light CI job, laptops without the libraries) the file is
+  skipped as before. Checked both by simulating a missing onnxruntime.
+
+**Not done**
+- Docker image still not built: Docker is not installed on this machine.
+- `compare_layers.py` now takes `--model/--gguf/--device/--out`, but the 1.5B
+  run with `--device cuda` ran out of RAM while loading (HF loads fp32 on the
+  CPU first, then moves it to the GPU) and took the session down. Not retried.

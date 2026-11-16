@@ -5,14 +5,26 @@ that the runners follow the interface and behave consistently, not that the
 model is clever. The models are downloaded once into the Hugging Face cache
 (not into this repo). Pinned revisions mean the files never change under us.
 """
+import json
+import os
+
 import numpy as np
 import pytest
 
-# CI does not install torch/transformers/llama.cpp/onnxruntime, so skip this file there.
-torch = pytest.importorskip("torch")
-pytest.importorskip("transformers")
-pytest.importorskip("llama_cpp")
-pytest.importorskip("onnxruntime")
+# The light CI job does not install torch/transformers/llama.cpp/onnxruntime,
+# so this file is skipped there. The "runners" CI job sets
+# DIFFTEST_REQUIRE_RUNNERS=1: then a missing library is an error, not a silent
+# skip, so that job can never pass without actually running these tests.
+if os.environ.get("DIFFTEST_REQUIRE_RUNNERS") == "1":
+    import llama_cpp  # noqa: F401
+    import onnxruntime  # noqa: F401
+    import torch
+    import transformers  # noqa: F401
+else:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    pytest.importorskip("llama_cpp")
+    pytest.importorskip("onnxruntime")
 
 from huggingface_hub import hf_hub_download
 
@@ -181,6 +193,19 @@ def is_stop_token(runner, token_id):
         eos = runner.model.generation_config.eos_token_id
         return token_id in (eos if isinstance(eos, list) else [eos])
     return token_id in runner.eos_ids
+
+
+def test_onnx_records_the_exact_model_commit(ort):
+    # The pinned revision is already a commit id, so it resolves to itself,
+    # and the export folder says which commit the ONNX file was built from.
+    assert ort.model_sha == HF_REVISION
+    info = json.loads((ort.export_dir / "export_info.json").read_text())
+    assert info["model_sha"] == HF_REVISION
+
+
+def test_onnx_resolves_a_branch_name_to_a_commit():
+    sha = OnnxRuntimeRunner._resolve_sha(HF_MODEL, "main")
+    assert len(sha) == 40 and all(c in "0123456789abcdef" for c in sha)
 
 
 def test_onnx_rejects_other_precisions():

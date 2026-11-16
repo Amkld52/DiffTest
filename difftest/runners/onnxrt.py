@@ -7,15 +7,21 @@ This runner uses the CPU and fp32 only.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import onnxruntime as ort
 import torch
+from huggingface_hub import hf_hub_download
 from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
 from difftest.runners.base import BaseRunner, GenerationResult
+
+# Bump this whenever _LastPosition or the export settings in _export change,
+# so old exported files are not reused by mistake.
+EXPORT_VERSION = 1
 
 
 class _LastPosition(torch.nn.Module):
@@ -41,6 +47,8 @@ class OnnxRuntimeRunner(BaseRunner):
         self.session: ort.InferenceSession | None = None
         self.tokenizer = None
         self.eos_ids: set[int] = set()
+        self.model_sha: str | None = None  # exact Hub commit the model came from
+        self.export_dir: Path | None = None  # folder holding model.onnx
 
     def load(self, model_id: str, precision: str = "fp32",
              revision: str | None = None, export_dir: str | Path | None = None,
@@ -49,18 +57,33 @@ class OnnxRuntimeRunner(BaseRunner):
         and the file is reused after that (default folder: models/onnx/...)."""
         if precision != "fp32":
             raise ValueError(f"OnnxRuntimeRunner supports only fp32, not '{precision}'")
+        # A branch name like "main" can point to new files tomorrow. Turn it
+        # into the exact commit id and load everything from that commit.
+        self.model_sha = self._resolve_sha(model_id, revision)
         # Same tokenizer as HFRunner, so both stacks see identical token ids.
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
-        self.eos_ids = self._eos_ids(model_id, revision)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=self.model_sha)
+        self.eos_ids = self._eos_ids(model_id, self.model_sha)
         if export_dir is None:
-            safe_name = model_id.replace("/", "--") + "--" + (revision or "main")
+            # The folder name says exactly what was exported, so a different
+            # model commit, export code or torch version gets a fresh export.
+            safe_name = (f"{model_id.replace('/', '--')}--{self.model_sha[:12]}"
+                         f"--export{EXPORT_VERSION}--torch{torch.__version__}")
             export_dir = Path("models/onnx") / safe_name
         export_dir = Path(export_dir)
+        self.export_dir = export_dir
         if not (export_dir / "model.onnx").exists():
-            self._export(model_id, revision, export_dir)
+            self._export(model_id, self.model_sha, export_dir)
         self.session = ort.InferenceSession(
             str(export_dir / "model.onnx"), providers=["CPUExecutionProvider"]
         )
+
+    @staticmethod
+    def _resolve_sha(model_id: str, revision: str | None) -> str:
+        """The exact commit id behind a revision ("main", a tag or a commit).
+        Downloading one small file gives a path .../snapshots/<commit>/config.json;
+        this also works offline when the model is already in the local cache."""
+        path = hf_hub_download(model_id, "config.json", revision=revision)
+        return Path(path).parent.name
 
     def _eos_ids(self, model_id: str, revision: str | None) -> set[int]:
         """The token ids that mean "stop" (Qwen has two)."""
@@ -91,6 +114,11 @@ class OnnxRuntimeRunner(BaseRunner):
             dynamic_shapes={"input_ids": {1: torch.export.Dim("seq")}},
             dynamo=True,
         )
+        # A small record of what this file was built from, for later checks.
+        info = {"model": model_id, "model_sha": revision,
+                "export_version": EXPORT_VERSION, "torch": torch.__version__,
+                "onnxruntime": ort.__version__}
+        (partial / "export_info.json").write_text(json.dumps(info, indent=2))
         partial.rename(export_dir)
 
     def _run(self, ids: list[int]) -> tuple[np.ndarray, np.ndarray]:

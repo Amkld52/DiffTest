@@ -47,4 +47,6 @@ jobs:
             -r requirements.txt
           pip install -e . --no-deps
       - name: Runner tests
+        env:
+          DIFFTEST_REQUIRE_RUNNERS: "1"  # missing library = failure, not skip
         run: pytest -q tests/test_runners_tiny.py

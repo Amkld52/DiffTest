@@ -5,8 +5,15 @@ layer (key 0 = embedding output, last key = after the final norm) from both
 stacks and measure how far apart they are:
   cosine  - 1.0 means the two vectors point the same way
   rel_l2  - size of the difference divided by the size of the HF vector
-Every number is also written to results/layer_compare.csv for later analysis.
+Every number is also written to a CSV in results/ for later analysis.
+
+Defaults to Qwen2.5-0.5B with the HF reference on CPU. A bigger model, with
+the fp32 reference on the GPU to save RAM:
+  python scripts/compare_layers.py --model Qwen/Qwen2.5-1.5B-Instruct \
+      --gguf models/qwen2.5-1.5b-instruct-q8_0.gguf --device cuda \
+      --out results/layer_compare_1.5b.csv
 """
+import argparse
 import csv
 import gc
 import os
@@ -17,9 +24,16 @@ import numpy as np
 from difftest.runners.hf import HFRunner
 from difftest.runners.llamacpp import LlamaCppRunner
 
-MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-GGUF = "models/qwen2.5-0.5b-instruct-q8_0.gguf"
-OUT = "results/layer_compare.csv"
+parser = argparse.ArgumentParser()
+parser.add_argument("--model", default="Qwen/Qwen2.5-0.5B-Instruct",
+                    help="Hugging Face model id")
+parser.add_argument("--gguf", default="models/qwen2.5-0.5b-instruct-q8_0.gguf",
+                    help="path to the matching llama.cpp Q8 file")
+parser.add_argument("--device", default="cpu",
+                    help="where HF fp32 runs: cpu or cuda")
+parser.add_argument("--out", default="results/layer_compare.csv")
+args = parser.parse_args()
+MODEL, GGUF, OUT = args.model, args.gguf, args.out
 # Same prompts as compare_by_category.py, so the two reports line up.
 PROMPTS = [
     ("english", "The capital of France is"),
@@ -46,10 +60,10 @@ PROMPTS = [
 ]
 TEXTS = [t for _, t in PROMPTS]
 
-# Reference: HF fp32 on CPU (runs on any machine). Load one model at a time
-# and free it afterwards, so a laptop's memory is enough.
+# Reference: HF fp32 (CPU by default, so it runs on any machine). Load one
+# model at a time and free it afterwards, so a laptop's memory is enough.
 hf = HFRunner()
-hf.load(MODEL, precision="fp32", device="cpu")
+hf.load(MODEL, precision="fp32", device=args.device)
 hf_tokens = [hf.tokenizer(t)["input_ids"] for t in TEXTS]
 ref = [hf.get_activations(t) for t in TEXTS]
 del hf
@@ -72,7 +86,7 @@ for (cat, text), a, b in zip(PROMPTS, test, ref):
         rows.append({"category": cat, "prompt": text, "layer": layer,
                      "cosine": cos, "rel_l2": rel})
 
-os.makedirs("results", exist_ok=True)
+os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
 with open(OUT, "w", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(f, fieldnames=list(rows[0]))
     writer.writeheader()
@@ -86,7 +100,7 @@ for metric, label in [("cosine", "Mean cosine (1.0 = identical direction)"),
     groups = defaultdict(list)
     for r in rows:
         groups[(r["category"], r["layer"])].append(r[metric])
-    print(f"\n{label}, llama.cpp Q8 vs HF fp32, 3-4 prompts per category")
+    print(f"\n{label}, llama.cpp Q8 vs HF fp32, {MODEL}, 3-4 prompts per category")
     print(f"{'layer':>5}" + "".join(f"{c:>10}" for c in cats))
     for layer in layers:
         print(f"{layer:>5}" + "".join(f"{np.mean(groups[(c, layer)]):>10.4f}"
