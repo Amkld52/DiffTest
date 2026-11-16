@@ -82,3 +82,70 @@ Short notes on what changed and why, one section per task.
 - One mistake on the way: I first assumed every vocabulary has more than
   1000 tokens. The tiny llama has 512, so the test now compares against the
   model's own vocabulary size, which is a stricter check anyway.
+
+## Task 4: Third stack, ONNX Runtime
+
+**What changed**
+- `difftest/runners/onnxrt.py` (new): `OnnxRuntimeRunner`, which follows the
+  same interface as the other two runners.
+  - `load(model_id)` takes a normal Hugging Face model, converts it to an ONNX
+    file the first time (about 40 s for Qwen 0.5B, 1.9 GB in
+    `models/onnx/`, which git ignores), then reuses that file.
+  - `generate`, `get_logits` and **`get_activations`** all work. The exported
+    graph returns every layer's output too, so this stack is ready for layer
+    bisection. llama.cpp is not.
+- `tests/test_runners_tiny.py`: every shared test now also runs on ONNX
+  Runtime, plus three new tests. ONNX logits and activations match HF
+  (within 1e-4), ONNX generation matches plain greedy HF, and asking for
+  anything other than fp32 gives a clear error.
+- `requirements.txt`: onnxruntime, onnx, onnxscript and their dependencies,
+  pinned. They were checked to resolve with the existing pins on Python 3.12.
+
+**Why ONNX Runtime and not vLLM**
+- vLLM needs a Linux GPU with a lot of memory and pins its own torch version.
+  ONNX Runtime runs on this laptop's CPU, in CI and in the Docker image.
+- I did not use Hugging Face's `optimum-onnx` exporter: it only supports
+  transformers older than 4.58, and we use 5.23. The runner exports the model
+  itself with `torch.onnx.export` instead, about 20 lines.
+
+**How it works, in plain words**
+- ONNX is a standard file format for neural networks. ONNX Runtime is a
+  separate engine that runs those files with its own maths code, so it is a
+  genuinely different stack from PyTorch, even with the same weights.
+- To keep the code simple there is no "KV cache": each new token re-runs the
+  whole sequence. It is slower (about 16 s for 10 prompts x 16 tokens on CPU),
+  but easy to follow, and fine for short tests.
+
+**Measured result (Qwen2.5-0.5B-Instruct, 10 prompts, laptop CPU)**
+ONNX Runtime fp32 vs HF fp32:
+- mean KL 1.8e-11, max KL 7.0e-11
+- top-1 agreement 10/10
+- largest logit difference 9.4e-05
+- identical 16-token outputs 10/10
+- all 25 activation layers within 1.1e-04
+
+So a straight ONNX export is essentially exact, much closer than fp16 vs bf16.
+This is a useful "should be identical" control. Small sample, one model.
+
+**Limits**
+- fp32 and CPU only for now. fp16 or GPU would need `onnxruntime-gpu`, and int8
+  could use ONNX Runtime's own quantiser. Both are possible next steps.
+- With 7 GB RAM, the HF fp32 model and the ONNX model don't fit in memory at
+  the same time (my first attempt was killed). The comparison above loaded one
+  model at a time.
+
+**Something important found on the way (not changed, needs a decision)**
+`HFRunner.generate` is not plain greedy decoding. Hugging Face's
+`generate()` also applies settings from the model's `generation_config.json`,
+and Qwen's file sets `repetition_penalty: 1.1`, which still applies when
+`do_sample=False`. On the 10 usual prompts (fp16), 6 of 10 outputs change
+when the penalty is turned off. What this means for results so far:
+- KL and top-1 numbers are **not** affected, because `get_logits` returns raw scores.
+- Token-match and first-difference numbers for **HF vs llama.cpp are
+  affected**: HF penalised repeats and llama.cpp did not, so part of that
+  gap came from the settings, not from llama.cpp.
+- HF int8/int4 vs fp16 are not affected (both sides used the penalty).
+Suggested fix: pass `repetition_penalty=1.0` in `HFRunner.generate`, then rerun
+the comparison scripts. Related: HFRunner keeps the stop token in
+`token_ids` (so does ONNX), while LlamaCppRunner drops it. That's a small
+mismatch worth fixing at the same time.
