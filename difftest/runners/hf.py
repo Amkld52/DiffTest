@@ -23,6 +23,16 @@ class HFRunner(BaseRunner):
     def load(self, model_id: str, precision: str = "fp16",
              device: str | None = None, **options: Any) -> None:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        # int8/int4 use the bitsandbytes library, which only runs on an NVIDIA
+        # GPU (CUDA). Check this first so the user gets a clear message instead
+        # of a confusing error from deep inside bitsandbytes or transformers.
+        on_gpu = torch.cuda.is_available() and self.device.startswith("cuda")
+        if precision in ("int8", "int4") and not on_gpu:
+            raise RuntimeError(
+                f"precision '{precision}' needs a CUDA GPU (bitsandbytes), "
+                f"but none is available (device='{self.device}'). "
+                "Use fp32, fp16 or bf16 on CPU instead."
+            )
         self.tokenizer = AutoTokenizer.from_pretrained(model_id)
         if precision in ("int8", "int4"):
             from transformers import BitsAndBytesConfig
