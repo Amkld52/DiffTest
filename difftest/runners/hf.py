@@ -21,7 +21,9 @@ class HFRunner(BaseRunner):
         self.device = "cpu"
 
     def load(self, model_id: str, precision: str = "fp16",
-             device: str | None = None, **options: Any) -> None:
+             device: str | None = None, revision: str | None = None,
+             **options: Any) -> None:
+        """revision: a Hub commit hash or branch, to pin exact model files."""
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         # int8/int4 use the bitsandbytes library, which only runs on an NVIDIA
         # GPU (CUDA). Check this first so the user gets a clear message instead
@@ -33,7 +35,7 @@ class HFRunner(BaseRunner):
                 f"but none is available (device='{self.device}'). "
                 "Use fp32, fp16 or bf16 on CPU instead."
             )
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
         if precision in ("int8", "int4"):
             from transformers import BitsAndBytesConfig
             cfg = BitsAndBytesConfig(
@@ -42,11 +44,12 @@ class HFRunner(BaseRunner):
                 bnb_4bit_compute_dtype=torch.float16,
             )
             self.model = AutoModelForCausalLM.from_pretrained(
-                model_id, quantization_config=cfg, device_map={"": 0}
+                model_id, revision=revision, quantization_config=cfg,
+                device_map={"": 0},
             )
         else:
             self.model = AutoModelForCausalLM.from_pretrained(
-                model_id, torch_dtype=_DTYPES[precision]
+                model_id, revision=revision, torch_dtype=_DTYPES[precision]
             ).to(self.device)
         self.model.eval()
 
