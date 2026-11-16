@@ -216,3 +216,24 @@ The light CI job only installs numpy, so it skips the real runner tests. A
 second job (`runners`) installs `requirements.txt` (CPU torch,
 llama-cpp-python, onnxruntime) and runs `tests/test_runners_tiny.py`.
 It is slower because llama.cpp is compiled from source; pip's cache helps.
+
+## A second model: Qwen2.5-1.5B-Instruct
+
+`scripts/compare_all.py` now takes `--model` and `--gguf` (defaults unchanged:
+the 0.5B model). The 1.5B Q8 GGUF is `models/qwen2.5-1.5b-instruct-q8_0.gguf`
+(downloaded from Qwen/Qwen2.5-1.5B-Instruct-GGUF; git-ignored).
+
+Same 10 prompts, 16 new tokens, reference HF fp16, laptop GPU, after the
+greedy-decoding fix:
+
+| setup | 0.5B token match | 1.5B token match | 0.5B mean KL | 1.5B mean KL | 0.5B top-1 | 1.5B top-1 |
+|---|---|---|---|---|---|---|
+| hf int8 | 0.57 | 0.79 | 0.0154 | 0.0161 | 0.90 | 1.00 |
+| hf int4 | 0.32 | 0.33 | 0.3700 | 0.2834 | 0.80 | 0.90 |
+| llama.cpp q8 | 0.57 | 0.69 | 0.0448 | 0.0194 | 0.80 | 0.80 |
+
+- On these prompts the 1.5B model's int8 and Q8 versions stay closer to fp16
+  than the 0.5B ones do; int4 is still far off on both.
+- Two models and 10 prompts: a hint that size matters, not a rule.
+- `compare_layers.py` was not run on 1.5B: HF fp32 on CPU needs about 6 GB
+  of RAM and this machine has about 5 GB free.
