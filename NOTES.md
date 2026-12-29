@@ -491,3 +491,23 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   pattern (code lowest, numbers highest) does not repeat on SmolLM2.
 - Limits: two small models, one laptop, CPU only, no int8/int4. SmolLM2 is
   mostly English, so its non-English prompts are unusual input for it.
+
+## Noise floor on 129 prompts, two models (data for the thresholds)
+
+**What changed**
+- `scripts/noise_stats.py` (new): against the saved HF fp32 CPU run, a
+  fresh-process rerun, ONNX fp32 and HF bf16 (CPU). Per layer: relative L2
+  and 1 - cosine; logits: KL and top-token change. Mean, 95th and 99th
+  percentile and max over prompts, written to `results/<model>/noise_stats.csv`.
+  Both models' tables are in `docs/figures/noise_stats.csv` (360 rows, 46 KB).
+- Summary: `docs/noise_floor.md`. Data only, no thresholds.
+
+**Results**
+- Rerun: exactly 0 everywhere, both models.
+- ONNX fp32: about 1e-6 to 1e-5 relative L2 per layer, KL about 1e-11, no
+  top-token change.
+- bf16: about 1-2% per layer (Qwen) and 0.4-1.4% (SmolLM2). KL mean 1.8e-3
+  and 5.0e-4. The top token changed on 3 of 129 (Qwen) and 1 of 129 (SmolLM2).
+- 99th percentiles are 2-8 times the means, and noise differs between
+  models.
+- Limits: CPU only, two small models, last token only.

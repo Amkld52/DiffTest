@@ -56,3 +56,16 @@ def test_subset_keeps_only_the_chosen_prompts(runs):
     ref, other = runs
     result = compare(subset(ref, {0, 1}), subset(other, {0, 1}))
     assert result["top1"] == 1.0 and list(result["per_category"]) == ["a"]
+
+
+def test_noise_stats_per_prompt_and_summary(runs):
+    from noise_stats import per_prompt, summarise
+    ref, other = runs
+    values = per_prompt(ref, ref)  # a run against itself: no noise at all
+    assert values[("logits", "kl")] == pytest.approx([0, 0, 0], abs=1e-12)
+    assert values[("logits", "top1_diff")] == [0, 0, 0]
+    diff = per_prompt(ref, other)[("logits", "top1_diff")]
+    assert diff == [0, 0, 1]
+    s = summarise(diff)
+    assert s["prompts"] == 3 and s["mean"] == pytest.approx(1 / 3) and s["max"] == 1
+    assert s["p95"] <= s["p99"] <= s["max"]
