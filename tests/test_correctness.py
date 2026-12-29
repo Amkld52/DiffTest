@@ -1,0 +1,58 @@
+"""Tests for scripts/correctness.py and sample_compare.py on hand-made runs."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+from correctness import compare
+from sample_compare import subset
+
+from difftest.collect import Record, Run
+
+
+def make_run(tmp_path, name, rows):
+    """rows: [(category, logits, token_ids)] -> a Run, logits saved to disk."""
+    folder = tmp_path / name
+    folder.mkdir()
+    records = []
+    for i, (cat, logits, ids) in enumerate(rows):
+        path = folder / f"p{i:03d}_logits.npy"
+        np.save(path, np.asarray(logits, dtype=np.float32))
+        records.append(Record(f"p{i:03d}", cat, f"prompt {i}", "", ids, path, None))
+    return Run({"meta": {"max_new_tokens": 2}}, records)
+
+
+@pytest.fixture
+def runs(tmp_path):
+    ref = make_run(tmp_path, "ref", [("a", [3, 0, 0], [1, 2]), ("a", [0, 3, 0], [1, 2]),
+                                     ("b", [0, 0, 3], [5, 6])])
+    # Prompt 3 (category b) has a different top token and different tokens.
+    other = make_run(tmp_path, "other", [("a", [3, 0, 0], [1, 2]),
+                                         ("a", [0, 3, 0], [1, 2]),
+                                         ("b", [3, 0, 0], [5, 7])])
+    return ref, other
+
+
+def test_per_category_splits_the_prompts(runs):
+    result = compare(*runs)
+    a, b = result["per_category"]["a"], result["per_category"]["b"]
+    assert (a["prompts"], b["prompts"]) == (2, 1)
+    assert a["mean_kl"] == pytest.approx(0) and a["top1"] == 1.0
+    assert b["mean_kl"] > 0 and b["top1"] == 0.0 and b["token_match"] == 0.5
+    assert result["top1"] == pytest.approx(2 / 3)
+
+
+def test_every_mean_has_an_interval_around_it(runs):
+    result = compare(*runs)
+    for key in ["mean_kl", "top1", "token_match"]:
+        low, high = result[f"{key}_ci"]
+        assert low <= result[key] <= high
+
+
+def test_subset_keeps_only_the_chosen_prompts(runs):
+    ref, other = runs
+    result = compare(subset(ref, {0, 1}), subset(other, {0, 1}))
+    assert result["top1"] == 1.0 and list(result["per_category"]) == ["a"]

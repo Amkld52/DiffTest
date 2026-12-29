@@ -398,3 +398,33 @@ times and report the spread, the same way correctness has a noise floor.
 
 **Not verified**
 - `bench_all.py` has not been run end to end; the steps were run one by one.
+
+## Bigger sample: 129 prompts (CPU setups, Qwen2.5-0.5B)
+
+**What changed**
+- `scripts/extended_prompts.py` (new): 108 short prompts, 18 per category,
+  none repeating the 21.
+- `collect_runs.py`, `correctness.py`, `pareto.py`, `recommend.py`:
+  `--prompt-set extended` (21 + 108 = 129 prompts, saved separately so the
+  21-prompt results are kept).
+- `correctness.py`: 95% bootstrap confidence intervals and a per-category
+  breakdown (`difftest.bench.bootstrap_ci`). `pareto.py` shows the intervals.
+- `scripts/sample_compare.py` (new): first 21 vs new 108 vs all 129.
+
+**Results** (vs HF fp32 CPU, 16 tokens; full write-up in `docs/sample_size.md`)
+
+| setup | 21 prompts: mean KL, top-1 | 129 prompts: mean KL [95% CI], top-1 [95% CI] |
+|---|---|---|
+| llama.cpp Q8 CPU | 0.0332, 0.90 | 0.0298 [0.0244, 0.0357], 0.90 [0.84, 0.95] |
+| ONNX Runtime fp32 CPU | 0.0000, 1.00 | 2.3e-11, 1.00 |
+
+- The main conclusions hold; the llama.cpp interval is about 3x narrower.
+- Changed: English is not llama.cpp's worst category (one prompt, "Roses are
+  red, violets are", carried the 4-prompt mean), and Hindi/Arabic/Chinese do
+  have first-token changes (top-1 0.86-0.90, not 1.00).
+- Lead, not a finding: code lowest KL (0.015), numbers highest (0.042),
+  intervals do not overlap.
+- The 21 old prompts gave bit-identical logits and tokens in the new runs.
+- Limits: one model, one machine, CPU only; GPU setups (fp16, int8, int4)
+  keep their 21-prompt numbers. Speeds in the Pareto table are the earlier
+  `--runs 3` benchmark, not re-measured.

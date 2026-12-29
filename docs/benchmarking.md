@@ -91,12 +91,25 @@ whose speed ranges overlap cannot honestly be ranked by speed.
 | `pareto.py` | table and chart of the best trade-offs |
 | `recommend.py --max-mean-kl X --min-top1 Y` | fastest setup within limits |
 | `noise_layers.py` | per-layer activation noise floor |
+| `sample_compare.py` | first 21 vs new 108 vs all 129 prompts, with CIs |
 
-All accept `--model` and `--gguf` to switch model.
+All accept `--model` and `--gguf` to switch model. `collect_runs.py`,
+`correctness.py`, `pareto.py` and `recommend.py` also take
+`--prompt-set extended`: the 21 prompts plus 108 more
+(`scripts/extended_prompts.py`), saved in `runs-extended/` and
+`*-extended.json/.md/.svg`, so the 21-prompt results stay as they were.
+
+## Uncertainty
+
+`correctness.py` gives every mean (KL, top-1, token match) a 95% bootstrap
+confidence interval over prompts (`difftest.bench.bootstrap_ci`), overall and
+per category. The interval covers prompt-to-prompt variation only, not other
+models or machines. Results for 129 prompts: [sample_size.md](sample_size.md).
 
 ## Known limits
 
-- One machine (laptop GPU, WSL2), small Qwen models, 21 prompts.
+- One machine (laptop GPU, WSL2), small Qwen models, 21 prompts (129 for the
+  CPU setups of Qwen2.5-0.5B).
 - llama.cpp runs CPU-only here (the installed build has no CUDA).
 - Speed varies run to run; compare ranges, not single numbers.
 - fp32 on CPU for models above about 1B needs more RAM than this machine has.

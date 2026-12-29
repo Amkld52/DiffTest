@@ -10,7 +10,10 @@ difference that small is rounding, not a change in behaviour. The Pareto
 front is the set of setups that nothing else beats on both speed and
 correctness (difftest.bench.pareto_front).
 
-Usage: python scripts/pareto.py [--model ... --gguf ...]
+--prompt-set extended reads correctness-extended.json and writes
+pareto-extended.md / .svg (speed comes from the same benchmark.json).
+
+Usage: python scripts/pareto.py [--model ... --gguf ...] [--prompt-set extended]
 """
 import argparse
 import json
@@ -19,6 +22,7 @@ import sys
 from html import escape
 
 import benchmark as b
+from collect_runs import add_prompt_set_arg, suffix
 
 from difftest.bench import pareto_front
 
@@ -52,7 +56,9 @@ def build_points(bench, corr):
                        "tokens_per_s_min": s.get("tokens_per_s_min", s["tokens_per_s"]),
                        "tokens_per_s_max": s.get("tokens_per_s_max", s["tokens_per_s"]),
                        "mean_kl": q["mean_kl"], "max_kl": q["max_kl"],
-                       "top1": q["top1"], "token_match": q["token_match"]})
+                       "top1": q["top1"], "token_match": q["token_match"],
+                       # 95% intervals, when correctness.py computed them
+                       "mean_kl_ci": q.get("mean_kl_ci"), "top1_ci": q.get("top1_ci")})
     return points
 
 
@@ -76,6 +82,13 @@ def times_floor(kl, floor):
     return f"10^{math.log10(ratio):.0f}x"
 
 
+def ci(interval, fmt):
+    """' [low, high]' for a table cell, or '' when there is no interval."""
+    if not interval:
+        return ""
+    return f" [{interval[0]:{fmt}}, {interval[1]:{fmt}}]"
+
+
 def render_markdown(model, reference, points, front, floor, runs):
     names = {p["config"] for p in front}
     lines = [f"# Speed vs correctness: {model}", "",
@@ -89,9 +102,12 @@ def render_markdown(model, reference, points, front, floor, runs):
     for p in sorted(points, key=lambda p: p["tokens_per_s"], reverse=True):
         lines.append(f"| {p['config']} | {p['tokens_per_s']} | "
                      f"{p['tokens_per_s_min']}-{p['tokens_per_s_max']} | "
-                     f"{p['mean_kl']:.2e} | {times_floor(p['mean_kl'], floor)} | "
-                     f"{p['top1']:.2f} | {p['token_match']:.2f} | "
+                     f"{p['mean_kl']:.2e}{ci(p['mean_kl_ci'], '.2e')} | "
+                     f"{times_floor(p['mean_kl'], floor)} | "
+                     f"{p['top1']:.2f}{ci(p['top1_ci'], '.2f')} | {p['token_match']:.2f} | "
                      f"{'yes' if p['config'] in names else ''} |")
+    if any(p["mean_kl_ci"] for p in points):
+        lines += ["", "Square brackets: 95% bootstrap confidence interval over prompts."]
     lines += ["", ("Best trade-off = no other setup is both at least as fast and at "
               "least as correct (by mean KL; KL at or below the noise floor counts as "
               "equal). Speeds whose ranges overlap cannot be told apart.")]
@@ -215,12 +231,14 @@ def render_svg(model, points, front, floor, width=760, height=460):
 def main():
     parser = argparse.ArgumentParser()
     b.add_model_args(parser)
+    add_prompt_set_arg(parser)
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
     folder = b.results_dir()
+    tag = suffix(args.prompt_set)
     try:
         bench = json.loads((folder / "benchmark.json").read_text(encoding="utf-8"))
-        corr = json.loads((folder / "correctness.json").read_text(encoding="utf-8"))
+        corr = json.loads((folder / f"correctness{tag}.json").read_text(encoding="utf-8"))
     except FileNotFoundError as err:
         sys.exit(f"missing {err.filename}: run benchmark.py and correctness.py first")
     points = build_points(bench, corr)
@@ -230,13 +248,13 @@ def main():
     # KL at or below the noise floor counts as equal: rounding must not
     # decide which of two equally correct setups is the better trade-off.
     front = pareto_front(points, tolerance=floor or 0.0)
-    (folder / "pareto.md").write_text(
+    (folder / f"pareto{tag}.md").write_text(
         render_markdown(b.MODEL, corr["reference"], points, front, floor,
                         bench.get("runs", 1)), encoding="utf-8")
-    (folder / "pareto.svg").write_text(render_svg(b.MODEL, points, front, floor),
+    (folder / f"pareto{tag}.svg").write_text(render_svg(b.MODEL, points, front, floor),
                                        encoding="utf-8")
-    print((folder / "pareto.md").read_text(encoding="utf-8"))
-    print(f"saved {folder / 'pareto.md'} and {folder / 'pareto.svg'}")
+    print((folder / f"pareto{tag}.md").read_text(encoding="utf-8"))
+    print(f"saved {folder / f'pareto{tag}.md'} and {folder / f'pareto{tag}.svg'}")
 
 
 if __name__ == "__main__":

@@ -6,8 +6,14 @@ run the 21 category prompts, and save everything with difftest.collect:
 The exact model version is recorded: the Hub commit for Hugging Face and
 ONNX, the file's SHA-256 for a GGUF file.
 
+With --prompt-set extended it runs the 21 prompts plus the 108 in
+extended_prompts.py (129 in all, the 21 keep ids p001-p021) and saves to
+results/<model>/runs-extended/<config>/ instead, so the 21-prompt runs are
+left untouched.
+
 Usage: python scripts/collect_runs.py
        python scripts/collect_runs.py --only "llama.cpp q8 cpu"
+       python scripts/collect_runs.py --prompt-set extended
 """
 import argparse
 import gc
@@ -15,26 +21,44 @@ import gc
 import benchmark as b
 import torch
 from category_prompts import PROMPTS
+from extended_prompts import EXTENDED
 
 from difftest.collect import collect, file_sha256, hub_commit, prompts_from
 
 N_NEW = 16
+# Prompt sets: name -> [(category, text), ...]. The extended set starts with
+# the 21 original prompts, so their ids (p001-p021) mean the same prompts.
+PROMPT_SETS = {"category": PROMPTS, "extended": PROMPTS + EXTENDED}
 
 
-def run_dir(label):
-    """results/<model>/runs/<config>, with spaces made safe for file names."""
-    return b.results_dir() / "runs" / label.replace(" ", "-")
+def suffix(prompt_set):
+    """'' for the original 21 prompts, '-extended' etc. for other sets; used
+    in folder and file names so each set keeps its own results."""
+    return "" if prompt_set == "category" else f"-{prompt_set}"
+
+
+def add_prompt_set_arg(parser):
+    """--prompt-set, shared by collect_runs, correctness and pareto."""
+    parser.add_argument("--prompt-set", default="category", choices=list(PROMPT_SETS),
+                        help="category = the 21 prompts; extended = those plus 108 more")
+
+
+def run_dir(label, prompt_set="category"):
+    """results/<model>/runs<suffix>/<config>, with spaces made safe for file names."""
+    return b.results_dir() / f"runs{suffix(prompt_set)}" / label.replace(" ", "-")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="comma-separated configurations to collect")
     b.add_model_args(parser)
+    add_prompt_set_arg(parser)
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
 
     labels = [c.strip() for c in args.only.split(",")] if args.only else list(b.CONFIGS)
-    prompts = prompts_from(PROMPTS)
+    prompts = prompts_from(PROMPT_SETS[args.prompt_set])
+    out = {label: run_dir(label, args.prompt_set) for label in labels}
     for label in labels:
         stack, options = b.CONFIGS[label]
         if options.get("device") == "cuda" and not torch.cuda.is_available():
@@ -51,10 +75,10 @@ def main():
             version = hub_commit(b.MODEL)
         # The GGUF file decides llama.cpp's precision; ONNX is always fp32.
         precision = options.get("precision") or ("q8_0" if stack == "llamacpp" else "fp32")
-        run = collect(runner, prompts, run_dir(label), model=model_id,
+        run = collect(runner, prompts, out[label], model=model_id,
                       precision=precision, device=options.get("device", "cpu"),
                       model_version=version, max_new_tokens=N_NEW)
-        print(f"  saved {len(run.records)} prompts to {run_dir(label)}")
+        print(f"  saved {len(run.records)} prompts to {out[label]}")
         del runner, run
         gc.collect()
         if torch.cuda.is_available():

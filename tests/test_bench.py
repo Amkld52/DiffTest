@@ -111,3 +111,25 @@ def test_pareto_tolerance_keeps_real_differences():
 
 def test_pareto_of_nothing_is_nothing():
     assert pareto_front([]) == []
+
+
+def test_bootstrap_ci_contains_the_mean_and_is_repeatable():
+    from difftest.bench import bootstrap_ci
+    values = [0.0, 0.1, 0.2, 0.3, 0.4, 1.0]
+    low, high = bootstrap_ci(values)
+    assert low < sum(values) / len(values) < high
+    assert bootstrap_ci(values) == (low, high)  # fixed seed
+
+
+def test_bootstrap_ci_narrows_with_more_prompts():
+    from difftest.bench import bootstrap_ci
+    few = bootstrap_ci([0, 1] * 5)
+    many = bootstrap_ci([0, 1] * 100)
+    assert many[1] - many[0] < few[1] - few[0]
+
+
+def test_bootstrap_ci_of_equal_values_is_that_value():
+    from difftest.bench import bootstrap_ci
+    assert bootstrap_ci([0.9] * 7) == pytest.approx((0.9, 0.9))
+    with pytest.raises(ValueError):
+        bootstrap_ci([])

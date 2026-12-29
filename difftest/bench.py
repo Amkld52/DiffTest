@@ -6,6 +6,8 @@ measure_speed()  times one loaded runner on a prompt set, fairly: warm-up
 peak_memory()    highest RAM (whole process) and GPU memory (PyTorch) so far.
 pareto_front()   the setups where nothing else is both faster and at least as
                  correct: the best trade-offs.
+bootstrap_ci()   a 95% confidence interval for a mean over prompts, so a
+                 result on a small prompt sample comes with its uncertainty.
 
 Memory note: peak RAM is for the whole process since it started, so measure
 one configuration per process (scripts/benchmark.py does this).
@@ -17,6 +19,8 @@ import statistics
 import sys
 import time
 from collections.abc import Callable
+
+import numpy as np
 
 from difftest.runners.base import BaseRunner
 
@@ -115,3 +119,24 @@ def pareto_front(points: list[dict], speed: str = "tokens_per_s",
 
     front = [p for p in points if not any(dominates(q, p) for q in points)]
     return sorted(front, key=lambda p: p[speed], reverse=True)
+
+
+def bootstrap_ci(values, level: float = 0.95, resamples: int = 10_000,
+                 seed: int = 0) -> tuple[float, float]:
+    """Percentile bootstrap confidence interval for the mean of `values`.
+
+    In plain words: pretend the prompts we have are the whole population,
+    draw `resamples` new prompt sets of the same size from them (with
+    replacement), and take the mean of each. The middle `level` share of
+    those means is the interval. A fixed seed makes the answer repeatable.
+    With one value (or all values equal) the interval is just that value.
+    """
+    v = np.asarray(values, dtype=np.float64)
+    if v.size == 0:
+        raise ValueError("need at least one value")
+    rng = np.random.default_rng(seed)
+    picks = rng.integers(0, v.size, size=(resamples, v.size))
+    means = v[picks].mean(axis=1)
+    tail = (1 - level) / 2
+    low, high = np.quantile(means, [tail, 1 - tail])
+    return float(low), float(high)

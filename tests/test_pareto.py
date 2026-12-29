@@ -124,3 +124,15 @@ def test_bench_all_csv_has_one_row_per_saved_run(tmp_path, monkeypatch):
     assert [r["run"] for r in rows] == [1, 2, 3]
     assert all(r["mean_kl"] == 0.03 and r["stack"] == "llamacpp" for r in rows)
     assert set(rows[0]) == set(bench_all.CSV_FIELDS)
+
+
+def test_table_shows_confidence_intervals_when_present():
+    corr = {**CORR, "results": [{**r, "mean_kl_ci": [0.02, 0.04], "top1_ci": [0.8, 1.0]}
+                                if r["config"] == "llama.cpp q8 cpu" else r
+                                for r in CORR["results"]]}
+    points = build_points(BENCH, corr)
+    md = render_markdown("m", "hf fp32 cpu", points, [], None, 3)
+    assert "3.00e-02 [2.00e-02, 4.00e-02]" in md and "0.90 [0.80, 1.00]" in md
+    assert "95% bootstrap" in md
+    # Without intervals the table looks exactly as before.
+    assert "bootstrap" not in render_markdown("m", "r", build_points(BENCH, CORR), [], None, 3)
