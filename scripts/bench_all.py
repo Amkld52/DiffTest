@@ -36,6 +36,10 @@ MODELS = [
     {"model": "Qwen/Qwen2.5-1.5B-Instruct",
      "gguf": "models/qwen2.5-1.5b-instruct-q8_0.gguf",
      "reference": "hf fp32 cuda", "skip": ["hf fp32 cpu", "onnxruntime fp32 cpu"]},
+    # A second model family (Llama architecture), small enough for CPU fp32.
+    {"model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+     "gguf": "models/smollm2-360m-instruct-q8_0.gguf",
+     "reference": "hf fp32 cpu", "skip": []},
 ]
 CSV_FIELDS = ["model", "config", "stack", "run", "load_s", "latency_ms",
               "tokens_per_s", "new_tokens", "peak_ram_mb", "peak_gpu_mb",

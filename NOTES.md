@@ -467,3 +467,27 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - `check_layers.py`: llama.cpp layer i is closest to HF layer i on both
   models (no off-by-one), 29 entries for 1.5B, 25 for 0.5B.
 - Limits: one machine, CPU, 3-4 prompts per category, last token only.
+
+## A second model family: SmolLM2-360M-Instruct (CPU, 129 prompts)
+
+**What changed**
+- Ran collect, correctness, benchmark (`--runs 3`) and pareto on
+  `HuggingFaceTB/SmolLM2-360M-Instruct` (Llama architecture, Apache-2.0) and
+  its official Q8 GGUF. No runner changes were needed: the HF and llama.cpp
+  tokenizers agree on all 129 prompts. `bench_all.py` lists the model.
+- Full write-up: `docs/second_model.md`.
+
+**Results** (vs HF fp32 CPU)
+
+| model | llama.cpp Q8 mean KL [95% CI] | top-1 [95% CI] | ONNX fp32 KL |
+|---|---|---|---|
+| Qwen2.5-0.5B | 0.0298 [0.0244, 0.0357] | 0.90 [0.84, 0.95] | 2.3e-11 |
+| SmolLM2-360M | 0.0032 [0.0026, 0.0039] | 0.94 [0.89, 0.98] | 4.3e-12 |
+
+- Holds on both: ONNX fp32 = HF fp32 up to rounding; Q8 changes the top
+  token on some prompts; Q8 is the fastest CPU setup.
+- Differs: Q8's KL is about 9x larger on Qwen (intervals far apart), so a
+  KL limit cannot be moved between models unmeasured. The Qwen per-category
+  pattern (code lowest, numbers highest) does not repeat on SmolLM2.
+- Limits: two small models, one laptop, CPU only, no int8/int4. SmolLM2 is
+  mostly English, so its non-English prompts are unusual input for it.
