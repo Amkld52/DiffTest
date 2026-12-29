@@ -526,3 +526,32 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Known gap: `bench_all.py` includes `llama.cpp q8 cuda` on any machine with
   a CUDA GPU and stops if that setup fails (e.g. CPU-only llama.cpp build);
   `gpu_run.py` skips failing setups instead.
+
+## A third model family: Granite-4.0-350M (CPU, 129 prompts)
+
+**What changed**
+- Ran the same pipeline on `ibm-granite/granite-4.0-350m` (IBM, Apache-2.0,
+  dense 28-layer transformer) and its official Q8 GGUF; tokens, vocabulary
+  and activation layout match between HF and llama.cpp, no runner changes.
+  `bench_all.py` lists it. Noise data (rerun, bf16) collected too.
+- `scripts/results_figures.py` (new): recomputes every headline number from
+  the saved runs (cross-checked against `correctness-extended.json`), writes
+  `docs/figures/results_summary.json` and three SVG charts.
+- Write-up: `docs/three_models.md`.
+
+**Results** (llama.cpp Q8 vs HF fp32 CPU)
+
+| model | mean KL [95% CI] | top-1 | Q8 KL / bf16 KL |
+|---|---|---|---|
+| Qwen2.5-0.5B | 0.0298 [0.0244, 0.0357] | 0.90 | 17 |
+| SmolLM2-360M | 0.0032 [0.0026, 0.0039] | 0.94 | 6.4 |
+| Granite-4.0-350M | 0.0055 [0.0040, 0.0078] | 0.96 | 6.4 |
+
+- Q8's error is model-dependent: Qwen is the outlier (5-9x the others), and
+  it is more sensitive to Q8 relative to bf16 than the other two.
+- Same on all three: ONNX fp32 = HF fp32 (~1e-11 KL); Q8 changes the top
+  token on 4-10% of prompts; Q8 is the fastest CPU setup (3.6-4.9x HF fp32).
+- No category is worst on every model.
+- Limits: three small models, one laptop, CPU only, no int8/int4. Cannot say
+  why Qwen differs (vocabulary size ranks the same way, but three points
+  cannot separate causes).

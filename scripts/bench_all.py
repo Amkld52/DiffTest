@@ -40,6 +40,10 @@ MODELS = [
     {"model": "HuggingFaceTB/SmolLM2-360M-Instruct",
      "gguf": "models/smollm2-360m-instruct-q8_0.gguf",
      "reference": "hf fp32 cpu", "skip": []},
+    # A third family (IBM Granite, dense transformer).
+    {"model": "ibm-granite/granite-4.0-350m",
+     "gguf": "models/granite-4.0-350m-Q8_0.gguf",
+     "reference": "hf fp32 cpu", "skip": []},
 ]
 CSV_FIELDS = ["model", "config", "stack", "run", "load_s", "latency_ms",
               "tokens_per_s", "new_tokens", "peak_ram_mb", "peak_gpu_mb",
