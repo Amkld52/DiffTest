@@ -69,6 +69,9 @@ CONFIGS = {
     "hf int8 cuda": ("hf", {"precision": "int8", "device": "cuda"}),
     "hf int4 cuda": ("hf", {"precision": "int4", "device": "cuda"}),
     "llama.cpp q8 cpu": ("llamacpp", {}),
+    # Every layer on the GPU; needs llama-cpp-python built with CUDA
+    # (docs/gpu_run.md). "device" only labels the run for the scripts.
+    "llama.cpp q8 cuda": ("llamacpp", {"n_gpu_layers": -1, "device": "cuda"}),
     "onnxruntime fp32 cpu": ("onnx", {}),
 }
 

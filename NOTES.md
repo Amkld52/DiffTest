@@ -511,3 +511,18 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - 99th percentiles are 2-8 times the means, and noise differs between
   models.
 - Limits: CPU only, two small models, last token only.
+
+## GPU run guide (untested)
+
+- `docs/gpu_run.md` and `scripts/gpu_run.py`: how to run HF fp32 GPU, fp16,
+  int8, int4 and GPU llama.cpp on the 129 prompts on a free Colab/Kaggle GPU,
+  for both models, and bring back only the small summary files. **Written on a
+  CPU-only machine and not run yet.**
+- New setup `llama.cpp q8 cuda` in `benchmark.py` (`n_gpu_layers=-1`).
+- `LlamaCppRunner.load` now refuses `n_gpu_layers` when the installed
+  llama-cpp-python has no GPU support. Before, a CPU-only build ignored it
+  without a word, so a "GPU" result would have come from the CPU. Tested
+  in `test_runners_tiny.py`.
+- Known gap: `bench_all.py` includes `llama.cpp q8 cuda` on any machine with
+  a CUDA GPU and stops if that setup fails (e.g. CPU-only llama.cpp build);
+  `gpu_run.py` skips failing setups instead.

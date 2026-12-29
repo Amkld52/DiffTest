@@ -43,7 +43,14 @@ class LlamaCppRunner(BaseRunner):
 
     def load(self, model_id: str, n_ctx: int = 2048,
              n_gpu_layers: int = 0, **options: Any) -> None:
-        """model_id is the path to a .gguf file."""
+        """model_id is the path to a .gguf file. n_gpu_layers=-1 puts every
+        layer on the GPU; that needs a llama-cpp-python built with CUDA."""
+        # A CPU-only build silently ignores n_gpu_layers, so a "GPU" result
+        # would really come from the CPU. Refuse instead.
+        if n_gpu_layers != 0 and not llama_cpp.llama_supports_gpu_offload():
+            raise RuntimeError(
+                "n_gpu_layers was set, but this llama-cpp-python build has no GPU "
+                "support. Reinstall it with CMAKE_ARGS=\"-DGGML_CUDA=on\".")
         self.llm = Llama(model_path=model_id, n_ctx=n_ctx,
                          n_gpu_layers=n_gpu_layers, logits_all=True, verbose=False)
 

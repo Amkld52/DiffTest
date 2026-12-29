@@ -229,3 +229,12 @@ def test_onnx_resolves_a_branch_name_to_a_commit():
 def test_onnx_rejects_other_precisions():
     with pytest.raises(ValueError, match="only fp32"):
         OnnxRuntimeRunner().load(HF_MODEL, precision="fp16")
+
+
+def test_llamacpp_gpu_layers_need_a_gpu_build(monkeypatch):
+    # With a CPU-only build, asking for GPU layers must fail, not silently
+    # run on the CPU under a "GPU" label.
+    import llama_cpp
+    monkeypatch.setattr(llama_cpp, "llama_supports_gpu_offload", lambda: False)
+    with pytest.raises(RuntimeError, match="no GPU support"):
+        LlamaCppRunner().load("unused.gguf", n_gpu_layers=-1)
