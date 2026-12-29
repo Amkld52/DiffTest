@@ -10,8 +10,8 @@ engines it tests.
 > **Status: early research code.** The runners, comparison scripts and
 > benchmarks work. The metrics library, thresholds, layer bisection, prompt
 > minimisation, reports and the `difftest` command are still being built.
-> All results so far come from small samples (10-21 prompts, two small Qwen
-> models, one laptop).
+> All results so far come from small samples (10-129 prompts, three small
+> models from two families, one laptop).
 
 ## What it can do today
 
@@ -26,12 +26,18 @@ engines it tests.
 
 ## Quick start
 
-Python 3.10+ (CI uses 3.12). Install the pinned versions (CPU build of torch):
+Python 3.12 or newer: the pinned versions have no packages for older Pythons
+(CI uses 3.12; also run on 3.14). In a fresh virtual environment, install the
+pinned versions (CPU build of torch):
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 pip install -e . --no-deps
 ```
+
+llama-cpp-python is compiled from source during the install, which needs a
+C/C++ compiler (`build-essential` on Debian/Ubuntu).
 
 int8/int4 need an NVIDIA GPU and `bitsandbytes`, which the CPU requirements
 leave out. The llama.cpp scripts expect a Q8 GGUF in `models/`, for example:
@@ -41,15 +47,22 @@ python -c "from huggingface_hub import hf_hub_download as d; \
 d('Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q8_0.gguf', local_dir='models')"
 ```
 
-Then:
+Then, on any machine (CPU is enough):
 
 ```bash
-python scripts/compare_all.py                 # HF int8 / int4 / llama.cpp vs HF fp16
 python scripts/compare_layers.py              # layer by layer, llama.cpp vs HF fp32
+python scripts/collect_runs.py                # save every setup's outputs once
+python scripts/correctness.py                 # closeness to HF fp32, from the saved runs
 python scripts/benchmark.py --runs 3          # speed and memory
-python scripts/correctness.py                 # closeness to HF fp32
 python scripts/recommend.py --max-mean-kl 0.05 --min-top1 0.9
 ```
+
+Setups that need a GPU are skipped, with a message, when there is none.
+`python scripts/compare_all.py` (HF int8 / int4 / llama.cpp vs HF fp16) needs
+a CUDA GPU. For the GPU setups on a free cloud GPU, see
+[docs/gpu_run.md](docs/gpu_run.md) (untested). Add `--prompt-set extended`
+to `collect_runs.py`, `correctness.py`, `pareto.py` and `recommend.py` for
+the 129-prompt set.
 
 The limits in the last line are examples only; DiffTest does not yet ship
 calibrated thresholds. Scripts write to `results/` (git-ignored).
@@ -93,6 +106,13 @@ Qwen2.5-0.5B-Instruct, compared with HF fp32 on CPU, 21 prompts:
 - int4 changes the first generated token on roughly 3 prompts in 10.
 - Speed changes a lot between runs on a laptop, so compare speeds only over
   repeated runs (`benchmark.py --runs 3`).
+
+On 129 prompts (CPU setups, 95% confidence intervals) the llama.cpp Q8 and
+ONNX conclusions hold, and the same holds for a second model family
+(SmolLM2-360M), though Q8's KL there is about 9 times smaller:
+[docs/sample_size.md](docs/sample_size.md),
+[docs/second_model.md](docs/second_model.md). Noise-floor data:
+[docs/noise_floor.md](docs/noise_floor.md).
 
 Full numbers and method notes are in [NOTES.md](NOTES.md).
 
