@@ -428,3 +428,22 @@ times and report the spread, the same way correctness has a noise floor.
 - Limits: one model, one machine, CPU only; GPU setups (fp16, int8, int4)
   keep their 21-prompt numbers. Speeds in the Pareto table are the earlier
   `--runs 3` benchmark, not re-measured.
+
+## Recommender: known-answer tests and two fixes
+
+Tests in `tests/test_recommend.py` with answers known in advance (numbers
+shaped like the real 0.5B results): a tight limit must exclude int4 even
+though it is fastest; a loose limit must pick the fastest setup; zero
+tolerance leaves only the reference; passed setups come fastest first.
+
+Two bugs found and fixed in `recommend()` (`scripts/recommend.py`):
+- **NaN passed every limit.** `nan > 0.05` and `nan < 0.9` are both False,
+  so a setup with NaN KL (e.g. broken logits) was recommended. The checks now
+  ask "is it inside the limit?" (`not kl <= limit`), which NaN fails.
+- **Unchecked setups vanished.** A setup with a speed result but no
+  correctness result was silently left out. It is now listed as failed with
+  "no correctness result". With `--prompt-set extended` this shows the four
+  GPU setups that were not re-run on 129 prompts.
+
+`recommend.py` also takes `--prompt-set extended`. Example (made-up limits,
+mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.

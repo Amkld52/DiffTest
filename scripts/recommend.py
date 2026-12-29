@@ -9,12 +9,14 @@ that pass, the one with the most generated tokens per second wins.
 The limits have no defaults on purpose: choosing them is the job of the noise
 thresholds (Person B). Example with made-up limits:
   python scripts/recommend.py --max-mean-kl 0.05 --min-top1 0.9
+Add --prompt-set extended to use the 129-prompt correctness results.
 """
 import argparse
 import json
 import sys
 
 import benchmark as b
+from collect_runs import add_prompt_set_arg, suffix
 
 
 def load(path):
@@ -47,16 +49,20 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
             failed.append((config, "no benchmark result"))
             continue
         reasons = []
-        if q["mean_kl"] > max_mean_kl:
+        # Written as "not inside the limit" so that NaN (from broken logits)
+        # fails: NaN > x and NaN < x are both False.
+        if not q["mean_kl"] <= max_mean_kl:
             reasons.append(f"mean KL {q['mean_kl']:.4f} > {max_mean_kl}")
-        if q["top1"] < min_top1:
+        if not q["top1"] >= min_top1:
             reasons.append(f"top-1 {q['top1']:.2f} < {min_top1}")
-        if min_token_match is not None and q["token_match"] < min_token_match:
+        if min_token_match is not None and not q["token_match"] >= min_token_match:
             reasons.append(f"token match {q['token_match']:.2f} < {min_token_match}")
         if reasons:
             failed.append((config, "; ".join(reasons)))
         else:
             passed.append((config, speed[config], q))
+    # A setup that was benchmarked but never checked must not vanish silently.
+    failed += [(c, "no correctness result") for c in speed if c not in quality]
     passed.sort(key=lambda p: p[1]["tokens_per_s"], reverse=True)
 
     # Speed varies from run to run, so a small lead may not be real. With 2+
@@ -86,11 +92,12 @@ def main():
     parser.add_argument("--min-token-match", type=float, default=None,
                         help="optional: smallest allowed token match (0-1)")
     b.add_model_args(parser)
+    add_prompt_set_arg(parser)
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
 
     bench = load(b.results_dir() / "benchmark.json")
-    corr = load(b.results_dir() / "correctness.json")
+    corr = load(b.results_dir() / f"correctness{suffix(args.prompt_set)}.json")
     try:
         result = recommend(bench, corr, args.max_mean_kl, args.min_top1,
                            args.min_token_match)

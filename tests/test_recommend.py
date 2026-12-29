@@ -123,3 +123,57 @@ def test_combine_takes_medians_and_keeps_the_speed_spread():
     assert row["load_s"] == 2.0 and row["tokens_per_s"] == 40.0
     assert (row["tokens_per_s_min"], row["tokens_per_s_max"]) == (30.0, 50.0)
     assert row["peak_gpu_mb"] is None  # CPU-only configs have no GPU memory
+
+
+# Cases where the right answer is known in advance. The numbers are shaped
+# like the real Qwen2.5-0.5B results (NOTES.md), with made-up speeds.
+REAL_SPEEDS = {"ref": 12, "hf fp16": 34, "hf int8": 6, "hf int4": 80, "llama.cpp q8": 19}
+REAL_QUALITY = {"hf fp16": (3e-5, 1.0, 1.0), "hf int8": (0.014, 0.90, 0.63),
+                "hf int4": (0.343, 0.71, 0.31), "llama.cpp q8": (0.033, 0.90, 0.58)}
+
+
+def test_tight_limit_excludes_int4_even_though_it_is_fastest():
+    result = recommend(bench(REAL_SPEEDS), corr(REAL_QUALITY),
+                       max_mean_kl=0.05, min_top1=0.9)
+    assert result["passed"][0][0] == "hf fp16"
+    assert "hf int4" in dict(result["failed"])
+
+
+def test_loose_limit_picks_the_fastest_setup():
+    result = recommend(bench(REAL_SPEEDS), corr(REAL_QUALITY),
+                       max_mean_kl=10, min_top1=0)
+    assert result["passed"][0][0] == "hf int4"
+    assert result["failed"] == []
+
+
+def test_zero_tolerance_leaves_only_the_reference():
+    result = recommend(bench(REAL_SPEEDS), corr(REAL_QUALITY),
+                       max_mean_kl=0, min_top1=1)
+    assert [c for c, _, _ in result["passed"]] == ["ref"]
+
+
+def test_passed_list_is_sorted_fastest_first():
+    result = recommend(bench(REAL_SPEEDS), corr(REAL_QUALITY),
+                       max_mean_kl=10, min_top1=0)
+    speeds = [s["tokens_per_s"] for _, s, _ in result["passed"]]
+    assert speeds == sorted(speeds, reverse=True)
+
+
+def test_nan_correctness_never_passes():
+    # A broken engine can give NaN logits, hence NaN KL. NaN compares False
+    # with everything, so a plain "> limit" check would let it through.
+    nan = float("nan")
+    result = recommend(bench({"ref": 10, "broken": 99}),
+                       corr({"broken": (nan, nan, nan)}),
+                       max_mean_kl=0.05, min_top1=0.9, min_token_match=0.5)
+    assert result["passed"][0][0] == "ref"
+    assert "broken" in dict(result["failed"])
+
+
+def test_setup_with_speed_but_no_correctness_is_reported_not_dropped():
+    # The fastest setup was never checked for correctness: it must not win,
+    # and the report must say why it is missing.
+    result = recommend(bench({"ref": 10, "unchecked": 99}), corr({}),
+                       max_mean_kl=1, min_top1=0)
+    assert result["passed"][0][0] == "ref"
+    assert ("unchecked", "no correctness result") in result["failed"]
