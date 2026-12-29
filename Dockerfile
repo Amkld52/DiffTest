@@ -29,6 +29,8 @@ RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu \
 COPY pyproject.toml ./
 COPY difftest/ difftest/
 COPY tests/ tests/
+# Some tests import helpers from scripts/ (recommend, pareto, correctness).
+COPY scripts/ scripts/
 RUN pip install --no-deps .
 
 CMD ["pytest", "-q"]

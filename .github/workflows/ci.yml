@@ -60,3 +60,15 @@ jobs:
         env:
           DIFFTEST_REQUIRE_RUNNERS: "1"  # missing library = failure, not skip
         run: pytest -q tests/test_runners_tiny.py
+
+  # Builds the CPU Dockerfile and runs the light tests inside the image, so
+  # the image is checked even on machines without Docker. The runner tests
+  # (tiny models) are left to the "runners" job above.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU image
+        run: docker build -t difftest:ci .
+      - name: Light tests inside the image
+        run: docker run --rm difftest:ci pytest -q --ignore=tests/test_runners_tiny.py
