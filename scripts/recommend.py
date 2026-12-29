@@ -54,9 +54,9 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
         if not q["mean_kl"] <= max_mean_kl:
             reasons.append(f"mean KL {q['mean_kl']:.4f} > {max_mean_kl}")
         if not q["top1"] >= min_top1:
-            reasons.append(f"top-1 {q['top1']:.2f} < {min_top1}")
+            reasons.append(f"top-1 {q['top1']:.3f} < {min_top1}")
         if min_token_match is not None and not q["token_match"] >= min_token_match:
-            reasons.append(f"token match {q['token_match']:.2f} < {min_token_match}")
+            reasons.append(f"token match {q['token_match']:.3f} < {min_token_match}")
         if reasons:
             failed.append((config, "; ".join(reasons)))
         else:

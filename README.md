@@ -126,7 +126,13 @@ pytest -q
 The runner tests use tiny models (a few MB, downloaded once). CI runs a light
 job (lint, unit tests) and a `runners` job that runs the real runners on those
 tiny models with the pinned versions; in that job a missing library is an
-error, not a skip. A CPU [Dockerfile](Dockerfile) pins every version.
+error, not a skip. A CPU [Dockerfile](Dockerfile) pins every version; a
+third CI job (`docker`) builds it and runs the light tests inside it:
+
+```bash
+docker build -t difftest .
+docker run --rm difftest pytest -q --ignore=tests/test_runners_tiny.py
+```
 
 ## Layout
 

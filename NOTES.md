@@ -569,3 +569,22 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - `docs/figures/noise_stats.csv` now includes Granite (540 rows).
 - Checked while writing: HF and llama.cpp give identical token ids for
   Qwen2.5-0.5B on all 129 prompts too (before, only the 21 were checked).
+
+## CI: three jobs, and the "Illegal instruction" fix
+
+- Jobs: `test` (Ruff + pytest, no torch), `runners` (real runners on tiny
+  models, pinned versions) and `docker` (builds the Dockerfile, runs the light
+  tests inside it).
+- `runners` crashed now and then with "Illegal instruction". Cause: pip's
+  cache, restored between runs, held a llama-cpp-python wheel compiled for
+  one runner's CPU ("native"). On a runner with an older CPU it crashed. A
+  first fix (GGML_NATIVE=OFF plus a new cache key) did not work, because
+  setup-python falls back to the newest older cache and pip reuses the
+  cached wheel whatever CMAKE_ARGS says. The working fix installs
+  llama-cpp-python with `--no-cache-dir`, so it is compiled fresh with
+  GGML_NATIVE=OFF every run (about 3 minutes slower). It was green on two
+  runs in a row after that.
+- `collect_runs.py` imports torch inside `main()`, so the light job (no torch)
+  can import it through correctness.py, pareto.py and recommend.py.
+- `recommend.py` failure reasons show 3 decimals: 116/129 = 0.899 used to
+  print as "top-1 0.90 < 0.9".

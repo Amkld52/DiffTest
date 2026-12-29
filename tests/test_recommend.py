@@ -177,3 +177,10 @@ def test_setup_with_speed_but_no_correctness_is_reported_not_dropped():
                        max_mean_kl=1, min_top1=0)
     assert result["passed"][0][0] == "ref"
     assert ("unchecked", "no correctness result") in result["failed"]
+
+
+def test_failure_reason_shows_enough_digits_to_see_why():
+    # 116/129 = 0.899 fails a 0.9 limit; "0.90 < 0.9" would look wrong.
+    result = recommend(bench({"ref": 10, "x": 20}), corr({"x": (0.0, 116 / 129, 1.0)}),
+                       max_mean_kl=1, min_top1=0.9)
+    assert "top-1 0.899 < 0.9" in dict(result["failed"])["x"]
