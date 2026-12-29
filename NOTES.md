@@ -499,7 +499,7 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   fresh-process rerun, ONNX fp32 and HF bf16 (CPU). Per layer: relative L2
   and 1 - cosine; logits: KL and top-token change. Mean, 95th and 99th
   percentile and max over prompts, written to `results/<model>/noise_stats.csv`.
-  Both models' tables are in `docs/figures/noise_stats.csv` (360 rows, 46 KB).
+  Tables in `docs/figures/noise_stats.csv` (now 540 rows with Granite, 68 KB).
 - Summary: `docs/noise_floor.md`. Data only, no thresholds.
 
 **Results**
@@ -555,3 +555,17 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Limits: three small models, one laptop, CPU only, no int8/int4. Cannot say
   why Qwen differs (vocabulary size ranks the same way, but three points
   cannot separate causes).
+
+## Results write-up for readers outside the team
+
+- `docs/results.md`: what DiffTest measures, setups, models, the 129-prompt
+  set, the main table for all three models (plus the 21-prompt GPU numbers
+  for Qwen), per-category findings, the per-layer view, the noise floor,
+  speed, the recommender in one paragraph, limitations and how to reproduce.
+  Each table cites the file its numbers come from.
+- Figures (`docs/figures/`, drawn by `scripts/results_figures.py`):
+  `kl-by-setup.svg`, `q8-kl-by-category.svg`, `layer-gap.svg`. Checked by
+  rendering them to PNG and looking (label overlaps fixed).
+- `docs/figures/noise_stats.csv` now includes Granite (540 rows).
+- Checked while writing: HF and llama.cpp give identical token ids for
+  Qwen2.5-0.5B on all 129 prompts too (before, only the 21 were checked).

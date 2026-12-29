@@ -30,7 +30,8 @@ Metrics, per prompt:
 
 For each (model, comparison, layer, metric), the table
 [figures/noise_stats.csv](figures/noise_stats.csv) holds the mean, the 95th
-and 99th percentile over the 129 prompts, and the max (360 rows). With 129
+and 99th percentile over the 129 prompts, and the max (540 rows; the file also holds Granite-4.0-350M, added later and
+summarised in `docs/results.md`). With 129
 values, the 99th percentile lies between the two largest values, so it is
 nearly the max. For `top1_diff` only the mean (the share of prompts) is
 meaningful.
