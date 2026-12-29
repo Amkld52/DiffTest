@@ -1,2 +1,125 @@
 # DiffTest
-A Python-based differential testing framework for comparing LLM inference engines, detecting model inconsistencies, and analysing quantisation effects.
+
+Run the same language model through different inference stacks and precisions,
+measure where their outputs diverge, and find the fastest setup that stays
+correct.
+
+DiffTest only **detects and explains** differences. It does not fix the
+engines it tests.
+
+> **Status: early research code.** The runners, comparison scripts and
+> benchmarks work. The metrics library, thresholds, layer bisection, prompt
+> minimisation, reports and the `difftest` command are still being built.
+> All results so far come from small samples (10-21 prompts, two small Qwen
+> models, one laptop).
+
+## What it can do today
+
+| Piece | Where | What it does |
+|---|---|---|
+| Runners | `difftest/runners/` | One interface for Hugging Face (fp32, fp16, bf16, int8, int4), llama.cpp (GGUF) and ONNX Runtime (fp32): greedy generation, next-token logits, per-layer activations |
+| Comparisons | `scripts/compare*.py` | Token match, first difference, KL divergence and top-1 agreement between stacks, overall and per language category |
+| Layer comparison | `scripts/compare_layers.py` | Cosine similarity and relative L2 of every layer's output, llama.cpp vs Hugging Face |
+| Noise floor | `scripts/noise_check.py`, `scripts/noise_layers.py` | How far apart outputs and activations are when nothing is wrong (reruns, other hardware, other engine, half precision) |
+| Benchmark | `scripts/benchmark.py` | Load time, latency, tokens per second and peak RAM/GPU memory per configuration, repeated runs with spread |
+| Recommender | `scripts/correctness.py`, `scripts/recommend.py` | The fastest configuration that stays inside the correctness limits you give, with the reason |
+
+## Quick start
+
+Python 3.10+ (CI uses 3.12). Install the pinned versions (CPU build of torch):
+
+```bash
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+pip install -e . --no-deps
+```
+
+int8/int4 need an NVIDIA GPU and `bitsandbytes`, which the CPU requirements
+leave out. The llama.cpp scripts expect a Q8 GGUF in `models/`, for example:
+
+```bash
+python -c "from huggingface_hub import hf_hub_download as d; \
+d('Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q8_0.gguf', local_dir='models')"
+```
+
+Then:
+
+```bash
+python scripts/compare_all.py                 # HF int8 / int4 / llama.cpp vs HF fp16
+python scripts/compare_layers.py              # layer by layer, llama.cpp vs HF fp32
+python scripts/benchmark.py --runs 3          # speed and memory
+python scripts/correctness.py                 # closeness to HF fp32
+python scripts/recommend.py --max-mean-kl 0.05 --min-top1 0.9
+```
+
+The limits in the last line are examples only; DiffTest does not yet ship
+calibrated thresholds. Scripts write to `results/` (git-ignored).
+
+## Using a runner from Python
+
+```python
+from difftest.runners.llamacpp import LlamaCppRunner
+
+r = LlamaCppRunner()
+r.load("models/qwen2.5-0.5b-instruct-q8_0.gguf")
+r.generate(["The capital of France is"], max_new_tokens=8)[0].text
+r.get_logits("2 + 2 =")                 # next-token scores, 1-D float32
+r.get_activations("2 + 2 =", layers=[0, 12, 24])
+```
+
+Every runner decodes greedily with no repetition penalty, stops at any of the
+model's stop tokens and leaves the stop token out of `token_ids`, so
+differences come from the engines, not from settings. Activations are numbered
+the same way in every stack: key 0 is the embedding output and the last key is
+after the final norm (see [docs/activations.md](docs/activations.md)). The
+interface is described in [docs/interface.md](docs/interface.md).
+
+## Selected findings (small samples)
+
+Qwen2.5-0.5B-Instruct, compared with HF fp32 on CPU, 21 prompts:
+
+| Configuration | Mean KL | Top-1 agreement | Token match (16 tokens) |
+|---|---|---|---|
+| HF fp16 (GPU) | 0.0000 | 1.00 | 1.00 |
+| ONNX Runtime fp32 | 0.0000 | 1.00 | 1.00 |
+| HF int8 (GPU) | 0.014 | 0.90 | 0.63 |
+| llama.cpp Q8 | 0.033 | 0.90 | 0.58 |
+| HF int4 (GPU) | 0.343 | 0.71 | 0.31 |
+
+- Two fp32 stacks (HF on CPU or GPU, ONNX Runtime) agree to about 1e-5 at
+  every layer; repeat runs are bit-identical. That is the noise floor.
+- llama.cpp Q8's layer outputs differ by 4-14%, about 10,000 times the
+  engine noise, so the gap comes from 8-bit weights, not from llama.cpp's
+  maths.
+- int4 changes the first generated token on roughly 3 prompts in 10.
+- Speed changes a lot between runs on a laptop, so compare speeds only over
+  repeated runs (`benchmark.py --runs 3`).
+
+Full numbers and method notes are in [NOTES.md](NOTES.md).
+
+## Tests
+
+```bash
+ruff check difftest scripts tests
+pytest -q
+```
+
+The runner tests use tiny models (a few MB, downloaded once). CI runs a light
+job (lint, unit tests) and a `runners` job that runs the real runners on those
+tiny models with the pinned versions; in that job a missing library is an
+error, not a skip. A CPU [Dockerfile](Dockerfile) pins every version.
+
+## Layout
+
+```
+difftest/runners/   inference stacks behind one interface (BaseRunner)
+difftest/metrics/   reusable metrics (in progress)
+scripts/            experiments, benchmark, recommender
+tests/              unit tests and tiny-model runner tests
+docs/               interface and activation notes
+```
+
+## Team
+
+- Engines, benchmarking, tests, CI, Docker: Person A
+- Metrics, thresholds, layer bisection, prompt minimisation, reports, CLI:
+  Person B

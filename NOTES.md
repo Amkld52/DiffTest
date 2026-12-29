@@ -355,3 +355,46 @@ tok/s instead of 50.9. On this laptop, speed changes far more than 5% between
 runs, so the "within 5%" tie note is too optimistic and one benchmark run
 cannot separate fp16 GPU from Q8 CPU. Next step: repeat the benchmark several
 times and report the spread, the same way correctness has a noise floor.
+
+## Pipeline: collect once, then correctness, benchmark and best trade-offs
+
+**What changed**
+- `difftest/collect.py` (new): `collect()` runs one loaded runner over a
+  prompt list and saves a run folder: `run.json` (stack, model, exact model
+  version, precision, decoding settings, library versions, machine) plus one
+  `pNNN.json` record per prompt with its logits (`.npy`) and activations
+  (`.npz`). `load_run()` reads it back. Analyses no longer need to load a model.
+- `scripts/collect_runs.py` (new): saves a run for every configuration in
+  `benchmark.py` under `results/<model>/runs/<config>/`. The model version is
+  the Hub commit (HF, ONNX) or the GGUF file's SHA-256.
+- `scripts/correctness.py`: now reads saved runs instead of loading models,
+  so it takes seconds. `--reference` picks the reference (default HF fp32 CPU).
+- `difftest/bench.py` (new): `measure_speed()` (one warm-up, 3 timed
+  repeats, GPU sync, median), `peak_memory()`, `pareto_front()`.
+- `scripts/benchmark.py`: uses `difftest.bench`, writes
+  `results/<model>/benchmark.json`, `--runs N` fresh processes per setup with
+  the slowest-to-fastest range, `--only` takes a comma-separated list, and a
+  `raw` list keeps every single run. Adds `hf fp32 cuda` (noise-floor setup).
+- `scripts/pareto.py` (new): table (`pareto.md`) and chart (`pareto.svg`)
+  of speed against mean KL. KL at or below the noise floor (largest mean KL of
+  HF fp32 GPU and ONNX fp32) counts as equal, so rounding never picks a winner.
+- `scripts/recommend.py`: the decision is now a function, `recommend()`,
+  that returns its answer instead of printing (so it can be tested). It works
+  per model folder and treats setups whose speed ranges overlap (over 2+
+  runs) as tied; with one run it falls back to "within 5%".
+- `scripts/bench_all.py` (new): collect, correctness, benchmark and pareto
+  for every model whose GGUF is present, one process per step, then
+  `results/bench.csv` with one row per benchmark run.
+- `scripts/check_layers.py` (new): checks that llama.cpp layer *i* matches
+  HF layer *i* better than *i-1* or *i+1*, i.e. that the layer numbering in
+  `docs/activations.md` really lines up.
+- Full description: `docs/benchmarking.md`.
+
+**Bug fixed before committing**
+- `bench_all.py` called `benchmark.py --only "a,b,c"` and read
+  `benchmark.json["raw"]`, but `benchmark.py` took one label only and saved no
+  per-run list, so `bench_all.py` would have stopped at its benchmark step.
+  Fixed in `benchmark.py`; a test in `tests/test_pareto.py` covers it.
+
+**Not verified**
+- `bench_all.py` has not been run end to end; the steps were run one by one.
