@@ -1,7 +1,8 @@
 """Recommend the fastest configuration that stays correct enough.
 
-Reads results/benchmark.json (speed, from benchmark.py) and
-results/correctness.json (closeness to the reference, from correctness.py).
+Reads results/<model>/benchmark.json (speed, from benchmark.py) and
+results/<model>/correctness.json (closeness to the reference, from
+correctness.py).
 A configuration passes when it stays inside every limit you give; among those
 that pass, the one with the most generated tokens per second wins.
 
@@ -13,6 +14,8 @@ import argparse
 import json
 import sys
 
+import benchmark as b
+
 
 def load(path):
     try:
@@ -22,21 +25,16 @@ def load(path):
         sys.exit(f"missing {path}: run the script that writes it first")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--max-mean-kl", type=float, required=True,
-                        help="largest allowed mean KL vs the reference")
-    parser.add_argument("--min-top1", type=float, required=True,
-                        help="smallest allowed top-1 agreement (0-1)")
-    parser.add_argument("--min-token-match", type=float, default=None,
-                        help="optional: smallest allowed token match (0-1)")
-    args = parser.parse_args()
-
-    bench = load("results/benchmark.json")
-    corr = load("results/correctness.json")
+def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
+    """Decide, without printing. Returns a dict with:
+      passed  [(config, speed row, quality row)], fastest first
+      failed  [(config, reason)]
+      tied    configs whose speed cannot be told apart from the winner's
+      tie_rule  how "tied" was decided, in words
+    """
     if bench["model"] != corr["model"]:
-        sys.exit(f"model mismatch: benchmark {bench['model']} vs "
-                 f"correctness {corr['model']}")
+        raise ValueError(f"model mismatch: benchmark {bench['model']} vs "
+                         f"correctness {corr['model']}")
     speed = {r["config"]: r for r in bench["results"]}
     # The reference is correct by definition (it is what we compare against).
     quality = {r["config"]: r for r in corr["results"]}
@@ -49,23 +47,62 @@ def main():
             failed.append((config, "no benchmark result"))
             continue
         reasons = []
-        if q["mean_kl"] > args.max_mean_kl:
-            reasons.append(f"mean KL {q['mean_kl']:.4f} > {args.max_mean_kl}")
-        if q["top1"] < args.min_top1:
-            reasons.append(f"top-1 {q['top1']:.2f} < {args.min_top1}")
-        if args.min_token_match is not None and q["token_match"] < args.min_token_match:
-            reasons.append(f"token match {q['token_match']:.2f} < {args.min_token_match}")
+        if q["mean_kl"] > max_mean_kl:
+            reasons.append(f"mean KL {q['mean_kl']:.4f} > {max_mean_kl}")
+        if q["top1"] < min_top1:
+            reasons.append(f"top-1 {q['top1']:.2f} < {min_top1}")
+        if min_token_match is not None and q["token_match"] < min_token_match:
+            reasons.append(f"token match {q['token_match']:.2f} < {min_token_match}")
         if reasons:
             failed.append((config, "; ".join(reasons)))
         else:
             passed.append((config, speed[config], q))
-
     passed.sort(key=lambda p: p[1]["tokens_per_s"], reverse=True)
+
+    # Speed varies from run to run, so a small lead may not be real. With 2+
+    # runs (benchmark.py --runs N) two configs are tied when their
+    # slowest-to-fastest ranges overlap; with one run we can only guess (5%).
+    tied, tie_rule = [], None
+    if passed:
+        best = passed[0][1]
+        runs = bench.get("runs", 1)
+        if runs >= 2 and "tokens_per_s_min" in best:
+            tied = [c for c, s, _ in passed[1:]
+                    if s["tokens_per_s_max"] >= best["tokens_per_s_min"]]
+            tie_rule = f"speed ranges overlap over {runs} runs"
+        else:
+            tied = [c for c, s, _ in passed[1:]
+                    if s["tokens_per_s"] >= 0.95 * best["tokens_per_s"]]
+            tie_rule = "within 5% in a single run; use benchmark.py --runs 3"
+    return {"passed": passed, "failed": failed, "tied": tied, "tie_rule": tie_rule}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--max-mean-kl", type=float, required=True,
+                        help="largest allowed mean KL vs the reference")
+    parser.add_argument("--min-top1", type=float, required=True,
+                        help="smallest allowed top-1 agreement (0-1)")
+    parser.add_argument("--min-token-match", type=float, default=None,
+                        help="optional: smallest allowed token match (0-1)")
+    b.add_model_args(parser)
+    args = parser.parse_args()
+    b.use_model(args.model, args.gguf)
+
+    bench = load(b.results_dir() / "benchmark.json")
+    corr = load(b.results_dir() / "correctness.json")
+    try:
+        result = recommend(bench, corr, args.max_mean_kl, args.min_top1,
+                           args.min_token_match)
+    except ValueError as err:
+        sys.exit(str(err))
+
     limits = f"mean KL <= {args.max_mean_kl}, top-1 >= {args.min_top1}"
     if args.min_token_match is not None:
         limits += f", token match >= {args.min_token_match}"
     print(f"{bench['model']} | reference: {corr['reference']} | limits: {limits}\n")
 
+    passed = result["passed"]
     if not passed:
         print("No configuration stays inside the limits.")
     else:
@@ -74,20 +111,18 @@ def main():
         print(f"  {s['tokens_per_s']} tokens/s, mean KL {q['mean_kl']:.4f}, "
               f"top-1 {q['top1']:.2f}, token match {q['token_match']:.2f}")
         print("  Reason: fastest of the configurations inside every limit.")
-        # Speed varies a little from run to run, so a small lead is not a
-        # real difference. Name the runners-up that are almost as fast.
-        close = [c for c, s2, _ in passed[1:]
-                 if s2["tokens_per_s"] >= 0.95 * s["tokens_per_s"]]
-        if close:
-            print(f"  Note: within 5% of it (effectively tied): {', '.join(close)}")
-        print()
-        print("Passed (fastest first):")
+        if result["tied"]:
+            print(f"  Note: effectively tied ({result['tie_rule']}): "
+                  f"{', '.join(result['tied'])}")
+        print("\nPassed (fastest first):")
         for config, s, q in passed:
-            print(f"  {config:<22}{s['tokens_per_s']:>8} tok/s  "
+            spread = (f" ({s['tokens_per_s_min']}-{s['tokens_per_s_max']})"
+                      if "tokens_per_s_min" in s else "")
+            print(f"  {config:<22}{s['tokens_per_s']:>8} tok/s{spread}  "
                   f"mean KL {q['mean_kl']:.4f}  top-1 {q['top1']:.2f}")
-    if failed:
+    if result["failed"]:
         print("\nFailed:")
-        for config, why in failed:
+        for config, why in result["failed"]:
             print(f"  {config:<22}{why}")
     print(f"\nSpeed measured on: {bench['machine'].get('gpu') or 'CPU only'}; "
           "speeds from another machine can rank differently.")
