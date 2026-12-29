@@ -34,11 +34,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          # The workflow is part of the key: a change to how llama.cpp is built
-          # (CMAKE_ARGS below) must not reuse a wheel built the old way.
-          cache-dependency-path: |
-            requirements.txt
-            .github/workflows/ci.yml
+          cache-dependency-path: requirements.txt
       - name: Cache tiny test models
         uses: actions/cache@v4
         with:
@@ -47,12 +43,16 @@ jobs:
       - name: Install
         env:
           # Build llama.cpp for a generic x86-64 CPU, as the Dockerfile does.
-          # A "native" build uses the build machine's newest instructions; when
-          # pip's cache hands that wheel to a runner with an older CPU, loading
-          # a model crashes with "Illegal instruction".
+          # A "native" build uses the build machine's newest instructions; on a
+          # runner with an older CPU, loading a model then crashes with
+          # "Illegal instruction".
           CMAKE_ARGS: "-DGGML_NATIVE=OFF"
         run: |
           pip install --upgrade pip
+          # Compile llama-cpp-python fresh every time (slower, about 3 min).
+          # pip's cache, restored between runs, may hold a wheel built with
+          # other flags, and pip would reuse it without looking at CMAKE_ARGS.
+          pip install --no-cache-dir llama_cpp_python==$(grep -i '^llama_cpp_python==' requirements.txt | cut -d= -f3)
           pip install --extra-index-url https://download.pytorch.org/whl/cpu \
             -r requirements.txt
           pip install -e . --no-deps
