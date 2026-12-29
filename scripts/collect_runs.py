@@ -19,7 +19,6 @@ import argparse
 import gc
 
 import benchmark as b
-import torch
 from category_prompts import PROMPTS
 from extended_prompts import EXTENDED
 
@@ -49,6 +48,10 @@ def run_dir(label, prompt_set="category"):
 
 
 def main():
+    # Imported here, not at the top: correctness.py, pareto.py and recommend.py
+    # import this module for run_dir() and must work without torch installed.
+    import torch
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="comma-separated configurations to collect")
     b.add_model_args(parser)
