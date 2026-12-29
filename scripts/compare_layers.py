@@ -12,6 +12,10 @@ the fp32 reference on the GPU to save RAM:
   python scripts/compare_layers.py --model Qwen/Qwen2.5-1.5B-Instruct \
       --gguf models/qwen2.5-1.5b-instruct-q8_0.gguf --device cuda \
       --out results/layer_compare_1.5b.csv
+Without a GPU and with too little RAM for fp32 (1.5B needs about 6 GB), the
+reference can be HF bf16 instead (--precision bf16). That reference is itself
+about 2% away from fp32 (NOTES.md, activation noise floor), so read the
+numbers as approximate.
 """
 import argparse
 import csv
@@ -32,6 +36,8 @@ parser.add_argument("--gguf", default="models/qwen2.5-0.5b-instruct-q8_0.gguf",
                     help="path to the matching llama.cpp Q8 file")
 parser.add_argument("--device", default="cpu",
                     help="where HF fp32 runs: cpu or cuda")
+parser.add_argument("--precision", default="fp32", choices=["fp32", "bf16"],
+                    help="HF reference precision (bf16 halves the RAM)")
 parser.add_argument("--out", default="results/layer_compare.csv")
 args = parser.parse_args()
 MODEL, GGUF, OUT = args.model, args.gguf, args.out
@@ -40,7 +46,7 @@ TEXTS = [t for _, t in PROMPTS]
 # Reference: HF fp32 (CPU by default, so it runs on any machine). Load one
 # model at a time and free it afterwards, so a laptop's memory is enough.
 hf = HFRunner()
-hf.load(MODEL, precision="fp32", device=args.device)
+hf.load(MODEL, precision=args.precision, device=args.device)
 hf_tokens = [hf.tokenizer(t)["input_ids"] for t in TEXTS]
 ref = [hf.get_activations(t) for t in TEXTS]
 del hf
@@ -77,7 +83,8 @@ for metric, label in [("cosine", "Mean cosine (1.0 = identical direction)"),
     groups = defaultdict(list)
     for r in rows:
         groups[(r["category"], r["layer"])].append(r[metric])
-    print(f"\n{label}, llama.cpp Q8 vs HF fp32, {MODEL}, 3-4 prompts per category")
+    print(f"\n{label}, llama.cpp Q8 vs HF {args.precision}, {MODEL}, "
+          "3-4 prompts per category")
     print(f"{'layer':>5}" + "".join(f"{c:>10}" for c in cats))
     for layer in layers:
         print(f"{layer:>5}" + "".join(f"{np.mean(groups[(c, layer)]):>10.4f}"

@@ -447,3 +447,23 @@ Two bugs found and fixed in `recommend()` (`scripts/recommend.py`):
 
 `recommend.py` also takes `--prompt-set extended`. Example (made-up limits,
 mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
+
+## Layer comparison on Qwen2.5-1.5B (CPU, bf16 reference)
+
+**What changed**
+- `compare_layers.py`: `--precision bf16` for the HF reference (1.5B fp32
+  needs about 6 GB of RAM; bf16 peaked at 3.9 GB, 30 s).
+- `check_layers.py`: `--model/--gguf/--precision` (was fixed to 0.5B fp32);
+  loads one model at a time.
+- `scripts/layer_summary.py` (new): per-category mean relative L2 over the
+  hidden layers from several compare_layers CSVs, side by side.
+
+**Results** (21 prompts; full write-up in `docs/layers_1.5b.md`)
+- A bf16 reference is good enough here: on 0.5B, fp32 vs bf16 reference
+  gives 0.077 vs 0.078 mean relative L2.
+- 1.5B Q8 vs HF bf16: 0.075 per hidden layer (0.5B: 0.077). Most of it
+  appears in layer 1. Hindi is again the furthest apart (0.100 on both
+  models).
+- `check_layers.py`: llama.cpp layer i is closest to HF layer i on both
+  models (no off-by-one), 29 entries for 1.5B, 25 for 0.5B.
+- Limits: one machine, CPU, 3-4 prompts per category, last token only.
