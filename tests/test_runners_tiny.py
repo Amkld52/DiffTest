@@ -122,6 +122,24 @@ def test_first_generated_token_is_argmax_of_logits(runner):
             assert tokens[0] == int(np.argmax(runner.get_logits(prompt)))
 
 
+def test_collected_run_matches_live_outputs(runner, tmp_path):
+    # Saving a run and loading it back must give exactly what the runner
+    # returns live, for every stack.
+    from difftest.collect import collect, prompts_from
+    pairs = [("test", p) for p in PROMPTS]
+    run = collect(runner, prompts_from(pairs), tmp_path, model="tiny",
+                  precision="fp32", max_new_tokens=N_NEW)
+    live = runner.generate(PROMPTS, max_new_tokens=N_NEW)
+    for rec, prompt, gen in zip(run.records, PROMPTS, live):
+        assert rec.token_ids == gen.token_ids
+        np.testing.assert_array_equal(rec.logits, runner.get_logits(prompt))
+        acts = runner.get_activations(prompt)
+        assert sorted(rec.activations) == sorted(acts)
+        for i in acts:
+            np.testing.assert_array_equal(rec.activations[i], acts[i])
+    assert run.info["stack"] == runner.name
+
+
 def test_hf_activations_cover_every_layer(hf):
     acts = hf.get_activations(PROMPTS[0])
     # hidden_states = the embedding output + one entry per transformer layer.

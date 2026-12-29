@@ -1,0 +1,125 @@
+"""Tests for the recommender's decision logic and for merging benchmark runs.
+
+They use small hand-made results, not real models, so they run in a fraction
+of a second and in the light CI job.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+# The scripts are not part of the difftest package, so make them importable.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+from benchmark import combine
+from recommend import recommend
+
+MODEL = "tiny/model"
+
+
+def bench(speeds, runs=1, ranges=None):
+    """benchmark.json-like data. speeds: {config: tokens/s};
+    ranges: {config: (slowest, fastest)} for multi-run files."""
+    rows = []
+    for config, tps in speeds.items():
+        row = {"config": config, "tokens_per_s": tps}
+        if ranges:
+            row["tokens_per_s_min"], row["tokens_per_s_max"] = ranges[config]
+        rows.append(row)
+    return {"model": MODEL, "runs": runs, "results": rows,
+            "machine": {"gpu": None}}
+
+
+def corr(quality, reference="ref"):
+    """correctness.json-like data. quality: {config: (mean_kl, top1, token_match)}."""
+    rows = [{"config": c, "mean_kl": kl, "max_kl": kl, "top1": t1, "token_match": tm}
+            for c, (kl, t1, tm) in quality.items()]
+    return {"model": MODEL, "reference": reference, "results": rows}
+
+
+def test_picks_the_fastest_configuration_inside_the_limits():
+    result = recommend(bench({"ref": 10, "fast_bad": 90, "fast_ok": 50}),
+                       corr({"fast_bad": (0.5, 0.6, 0.2), "fast_ok": (0.01, 1.0, 1.0)}),
+                       max_mean_kl=0.05, min_top1=0.9)
+    assert [c for c, _, _ in result["passed"]] == ["fast_ok", "ref"]
+    assert result["failed"][0][0] == "fast_bad"
+
+
+def test_failure_reasons_name_every_broken_limit():
+    result = recommend(bench({"ref": 10, "x": 20}), corr({"x": (0.5, 0.6, 0.2)}),
+                       max_mean_kl=0.05, min_top1=0.9, min_token_match=0.5)
+    reason = dict(result["failed"])["x"]
+    assert "mean KL" in reason and "top-1" in reason and "token match" in reason
+
+
+def test_token_match_limit_is_only_used_when_given():
+    data = (bench({"ref": 10, "x": 20}), corr({"x": (0.0, 1.0, 0.1)}))
+    assert recommend(*data, max_mean_kl=0.05, min_top1=0.9)["passed"][0][0] == "x"
+    with_limit = recommend(*data, max_mean_kl=0.05, min_top1=0.9, min_token_match=0.5)
+    assert with_limit["passed"][0][0] == "ref"
+
+
+def test_limits_are_inclusive():
+    # Exactly at the limit counts as inside it.
+    result = recommend(bench({"ref": 10, "x": 20}), corr({"x": (0.05, 0.9, 1.0)}),
+                       max_mean_kl=0.05, min_top1=0.9)
+    assert result["passed"][0][0] == "x"
+
+
+def test_configuration_without_a_speed_result_fails_with_a_reason():
+    result = recommend(bench({"ref": 10}), corr({"x": (0.0, 1.0, 1.0)}),
+                       max_mean_kl=0.05, min_top1=0.9)
+    assert ("x", "no benchmark result") in result["failed"]
+
+
+def test_nothing_passes_gives_an_empty_answer_not_a_crash():
+    result = recommend(bench({"x": 20}), corr({"x": (1.0, 0.0, 0.0)}),
+                       max_mean_kl=0.05, min_top1=0.9)
+    assert result["passed"] == [] and result["tied"] == []
+
+
+def test_results_from_different_models_are_refused():
+    other = corr({"x": (0.0, 1.0, 1.0)})
+    other["model"] = "another/model"
+    with pytest.raises(ValueError, match="model mismatch"):
+        recommend(bench({"ref": 10, "x": 20}), other, max_mean_kl=1, min_top1=0)
+
+
+def test_single_run_tie_uses_five_percent():
+    quality = corr({"a": (0, 1, 1), "b": (0, 1, 1), "c": (0, 1, 1)})
+    result = recommend(bench({"ref": 1, "a": 100, "b": 96, "c": 90}), quality,
+                       max_mean_kl=1, min_top1=0)
+    assert result["tied"] == ["b"]  # 96 is within 5% of 100; 90 is not
+    assert "single run" in result["tie_rule"]
+
+
+def test_multi_run_tie_uses_overlapping_speed_ranges():
+    quality = corr({"a": (0, 1, 1), "b": (0, 1, 1), "c": (0, 1, 1)})
+    ranges = {"ref": (1, 1), "a": (80, 120), "b": (60, 85), "c": (40, 70)}
+    result = recommend(bench({"ref": 1, "a": 100, "b": 70, "c": 55}, runs=3,
+                             ranges=ranges),
+                       quality, max_mean_kl=1, min_top1=0)
+    # b's fastest run (85) beats a's slowest (80): cannot tell them apart.
+    # c's fastest (70) is below a's slowest (80): a really is faster.
+    assert result["tied"] == ["b"]
+    assert "3 runs" in result["tie_rule"]
+
+
+def test_one_run_with_ranges_still_uses_five_percent():
+    # With one run, min == max, so "overlap" would almost never happen.
+    quality = corr({"a": (0, 1, 1), "b": (0, 1, 1)})
+    ranges = {"ref": (1, 1), "a": (100, 100), "b": (97, 97)}
+    result = recommend(bench({"ref": 1, "a": 100, "b": 97}, runs=1, ranges=ranges),
+                       quality, max_mean_kl=1, min_top1=0)
+    assert result["tied"] == ["b"]
+
+
+def test_combine_takes_medians_and_keeps_the_speed_spread():
+    runs = [{"config": "x", "load_s": s, "latency_ms": 10.0, "tokens_per_s": t,
+             "new_tokens": 32, "peak_ram_mb": 100, "peak_gpu_mb": None}
+            for s, t in [(1.0, 50.0), (3.0, 30.0), (2.0, 40.0)]]
+    row = combine(runs)
+    assert row["runs"] == 3
+    assert row["load_s"] == 2.0 and row["tokens_per_s"] == 40.0
+    assert (row["tokens_per_s_min"], row["tokens_per_s_max"]) == (30.0, 50.0)
+    assert row["peak_gpu_mb"] is None  # CPU-only configs have no GPU memory
