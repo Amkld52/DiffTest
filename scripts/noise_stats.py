@@ -22,6 +22,8 @@ Writes results/<model>/noise_stats.csv (one row per comparison, layer and
 metric). Choosing thresholds from these numbers is a separate decision.
 
 Usage: python scripts/noise_stats.py [--model ... --gguf ...]
+       python scripts/noise_stats.py --comparisons rerun,onnx ...
+(--comparisons leaves some out, e.g. bf16 where it is too slow on a CPU.)
 """
 import argparse
 import csv
@@ -93,14 +95,17 @@ def summarise(values):
 def main():
     parser = argparse.ArgumentParser()
     b.add_model_args(parser)
+    parser.add_argument("--comparisons", default=",".join(COMPARISONS),
+                        help="comma-separated subset of: " + ", ".join(COMPARISONS))
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
+    chosen = {name: COMPARISONS[name] for name in args.comparisons.split(",")}
 
-    for label, precision in COMPARISONS.values():
+    for label, precision in chosen.values():
         ensure_run(label, precision)
     ref = load_run(run_dir(REFERENCE, PROMPT_SET))
     rows = []
-    for name, (label, _) in COMPARISONS.items():
+    for name, (label, _) in chosen.items():
         other = load_run(run_dir(label, PROMPT_SET))
         for (layer, metric), vals in per_prompt(ref, other).items():
             rows.append({"model": b.MODEL, "comparison": name, "layer": layer,

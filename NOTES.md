@@ -605,3 +605,16 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - `LlamaCppRunner.get_activations`: index 0 comes from `inpL` (embeddings +
   learned positions) when the model has it. Needed for GPT-2, whose index 0
   was 66% off; other models have no `inpL` and are unchanged.
+
+## GPT-2 Medium, and a re-check of the llama.cpp runner change
+
+- GPT-2 Medium (MIT, community Q8 GGUF) on the 129 prompts: Q8 mean KL
+  0.0253 [0.0222, 0.0285], top-1 0.79, the most top-token changes of all five
+  models (27 of 129). ONNX KL 3.3e-11. `docs/more_models.md`.
+- No bf16 noise data for GPT-2: bf16 generation on this CPU took 20-40 s
+  per prompt (fp32: 1-5 s), so the 129 prompts would exceed the 15-minute job
+  limit. `noise_stats.py` gained `--comparisons` to leave it out.
+- The `inpL` change in the llama.cpp runner was re-checked on Qwen2.5-0.5B
+  and 1.5B: `compare_layers.py` CSVs are byte-identical to those saved before
+  the change, and `check_layers.py` prints the same as before.
+  `docs/llamacpp_position_embeddings.md` explains the fix and the checks.

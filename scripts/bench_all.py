@@ -48,6 +48,10 @@ MODELS = [
     {"model": "EleutherAI/pythia-410m",
      "gguf": "models/pythia-410m.Q8_0.gguf",
      "reference": "hf fp32 cpu", "skip": []},
+    # GPT-2 architecture (learned position embeddings); community GGUF.
+    {"model": "openai-community/gpt2-medium",
+     "gguf": "models/gpt2-medium.Q8_0.gguf",
+     "reference": "hf fp32 cpu", "skip": []},
 ]
 CSV_FIELDS = ["model", "config", "stack", "run", "load_s", "latency_ms",
               "tokens_per_s", "new_tokens", "peak_ram_mb", "peak_gpu_mb",
