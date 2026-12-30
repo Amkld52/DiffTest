@@ -1,0 +1,26 @@
+{
+ "hf fp32 rerun": {
+  "mean_kl": 0.0,
+  "max_kl": 0.0,
+  "top1": 1.0,
+  "token_match": 1.0
+ },
+ "hf bf16": {
+  "mean_kl": 5.823663590371085e-09,
+  "max_kl": 1.3812410643791464e-08,
+  "top1": 1.0,
+  "token_match": 1.0
+ },
+ "onnxruntime fp32": {
+  "mean_kl": 4.877607467239748e-16,
+  "max_kl": 1.0098161642321017e-15,
+  "top1": 1.0,
+  "token_match": 1.0
+ },
+ "llama.cpp rerun": {
+  "mean_kl": 0.0,
+  "max_kl": 0.0,
+  "top1": 1.0,
+  "token_match": 1.0
+ }
+}

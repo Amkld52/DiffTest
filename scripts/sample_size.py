@@ -72,7 +72,8 @@ def smallest_stable(sizes, values, ok):
     return best
 
 
-def main():
+def main(out=OUT):
+    """Write sample_size.json and sample-size.svg into `out`."""
     rng = np.random.default_rng(0)
     names = [s for _, s in MODELS]
     q8 = {s: per_prompt(m, "llama.cpp q8 cpu") for m, s in MODELS}
@@ -120,9 +121,9 @@ def main():
         result["pairs"][key] = {"share_same_order": shares,
                                 "n_stable": smallest_stable(SIZES, shares,
                                                             lambda v: v >= STABLE_SHARE)}
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "sample_size.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
-    (OUT / "sample-size.svg").write_text(figure(result, names), encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "sample_size.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    (out / "sample-size.svg").write_text(figure(result, names), encoding="utf-8")
     for s in names:
         m = result["models"][s]
         print(f"{s:<18} rel CI width {[round(v, 2) for v in m['rel_ci_width']]} "
@@ -131,7 +132,7 @@ def main():
     for key, v in result["pairs"].items():
         print(f"{key:<36} same order {[round(x, 2) for x in v['share_same_order']]} "
               f"stable from n={v['n_stable']}")
-    print(f"saved {OUT}/sample_size.json and sample-size.svg")
+    print(f"saved {out}/sample_size.json and sample-size.svg")
 
 
 def figure(result, names):

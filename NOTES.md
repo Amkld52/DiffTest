@@ -640,3 +640,15 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   the category chart is now one colour with model names (five colours would
   not stay distinguishable). Palette slots 4-5 added in `pareto.py`.
 - `docs/results.md` rewritten for five models with all of the above.
+
+## One-command reproduction
+
+- `scripts/reproduce.py` rebuilds `results_summary.json`, `analysis.json`,
+  `sample_size.json` and the seven figures from the saved runs in a temporary
+  folder and compares them with `docs/figures/` (numbers to 1e-9 relative,
+  SVGs byte for byte). `--write` updates `docs/figures/`. `--fast` runs the
+  tiny test models (HF fp32 rerun, bf16, ONNX, llama.cpp rerun) and compares
+  with `tests/data/reproduce_fast.json`. Doc: `docs/reproduce.md`.
+- `results_figures.py`, `deep_analysis.py` and `sample_size.py` take an output
+  folder (`main(out)`), default `docs/figures`.
+- Checked: full mode reports "everything matches" right after generation.
