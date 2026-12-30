@@ -681,3 +681,16 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Tiny-model KLs can be about -1e-17: float rounding when two distributions
   agree to ~16 digits. Left as computed (not clamped), so committed numbers
   stay comparable.
+
+## Clean-install checks
+
+- Fresh Python 3.12.16 venv outside the repo (Python from uv; this machine
+  only has 3.14): pinned `requirements.txt` installed in 2 min 51 s
+  (llama-cpp-python compiled, GGML_NATIVE=OFF), then
+  `pip install git+file://<repo>@claude/work --no-deps`. `difftest` was on the
+  PATH and the scripts were installed as `difftest_scripts`. The tiny example,
+  run from a separate folder against the installed package, finished with
+  "scores match"; the light tests passed (93) in that venv.
+- CI `docker` job: the image now also copies `examples/`, and a new step runs
+  the example inside it. CI run 52659466928 (0759990) had failed because
+  `tests/test_example.py` could not find `examples/` in the image.

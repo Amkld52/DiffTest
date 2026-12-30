@@ -31,6 +31,8 @@ COPY difftest/ difftest/
 COPY tests/ tests/
 # Some tests import helpers from scripts/ (recommend, pareto, correctness).
 COPY scripts/ scripts/
+# The worked example (tests/test_example.py runs it too).
+COPY examples/ examples/
 RUN pip install --no-deps .
 
 CMD ["pytest", "-q"]
