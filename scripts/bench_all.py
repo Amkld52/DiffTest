@@ -44,6 +44,10 @@ MODELS = [
     {"model": "ibm-granite/granite-4.0-350m",
      "gguf": "models/granite-4.0-350m-Q8_0.gguf",
      "reference": "hf fp32 cpu", "skip": []},
+    # GPT-NeoX architecture; community GGUF (EleutherAI publishes none).
+    {"model": "EleutherAI/pythia-410m",
+     "gguf": "models/pythia-410m.Q8_0.gguf",
+     "reference": "hf fp32 cpu", "skip": []},
 ]
 CSV_FIELDS = ["model", "config", "stack", "run", "load_s", "latency_ms",
               "tokens_per_s", "new_tokens", "peak_ram_mb", "peak_gpu_mb",

@@ -103,9 +103,13 @@ class LlamaCppRunner(BaseRunner):
         n_layer = llama_cpp.llama_model_n_layer(model)
         # llama.cpp's tensor names -> HF-style index. The embedding output is
         # called "embd" in recent llama.cpp and "inp_embd" in older versions.
-        wanted = {"embd": 0, "inp_embd": 0, "result_norm": n_layer}
+        # Models with learned position embeddings (GPT-2) add them next, and
+        # llama.cpp names that sum "inpL". HF's index 0 includes them, so
+        # "inpL" wins over "embd" when a model has it.
+        wanted = {"embd": 0, "inp_embd": 0, "inpL": 0, "result_norm": n_layer}
         wanted.update({f"l_out-{i}": i + 1 for i in range(n_layer - 1)})
         acts: dict[int, np.ndarray] = {}
+        with_positions: list[bool] = []  # non-empty once "inpL" was seen
 
         def on_tensor(tensor, ask, user_data):
             name = ggml.ggml_get_name(tensor).decode()
@@ -117,6 +121,10 @@ class LlamaCppRunner(BaseRunner):
             buf = (ctypes.c_float * n)()
             ggml.ggml_backend_tensor_get(tensor, buf, 0, 4 * n)
             rows = np.frombuffer(buf, dtype=np.float32).reshape(-1, n_embd)
+            if name == "inpL":
+                with_positions.append(True)
+            elif name in ("embd", "inp_embd") and with_positions:
+                return True  # index 0 already holds embeddings + positions
             acts[wanted[name]] = rows[-1].copy()  # one row per token; keep the last
             return True  # carry on computing
 

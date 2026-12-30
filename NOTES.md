@@ -588,3 +588,20 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   can import it through correctness.py, pareto.py and recommend.py.
 - `recommend.py` failure reasons show 3 decimals: 116/129 = 0.899 used to
   print as "top-1 0.90 < 0.9".
+
+## Families four and five: Pythia-410M (and GPT-2 Medium, see below)
+
+- Pythia-410M (EleutherAI, GPT-NeoX, Apache-2.0) with a community Q8 GGUF
+  (mradermacher): tokens match on all 129 prompts. Q8 mean KL 0.0016
+  [0.0014, 0.0019], top-1 0.99 (1 of 129 changed): the closest of all models.
+  bf16 is *further* from fp32 than Q8 here (KL 0.0089, 11 top-token changes),
+  unlike the first three models. ONNX KL 1.5e-9. Write-up:
+  `docs/more_models.md`.
+- H2O Danube3-500M was dropped: its official HF tokenizer and official GGUF
+  give different token ids on all 129 prompts (the GGUF adds a leading-space
+  token), so the engines would not see the same input. Documented as a
+  finding; a fair comparison needs llama.cpp to take HF's token ids (runner
+  interface change, not done).
+- `LlamaCppRunner.get_activations`: index 0 comes from `inpL` (embeddings +
+  learned positions) when the model has it. Needed for GPT-2, whose index 0
+  was 66% off; other models have no `inpL` and are unchanged.
