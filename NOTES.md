@@ -652,3 +652,18 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - `results_figures.py`, `deep_analysis.py` and `sample_size.py` take an output
   folder (`main(out)`), default `docs/figures`.
 - Checked: full mode reports "everything matches" right after generation.
+
+## The `difftest` command and docs/usage.md
+
+- `difftest/cli.py`: `difftest compare | bench | recommend | reproduce`, a thin
+  wrapper that runs the existing scripts in fresh processes with the same
+  options (their behaviour is unchanged). `--config file.toml` supplies
+  defaults; command-line options win. Problems the user can fix are reported
+  before anything heavy starts, with exit code 2: missing GGUF, missing GPU
+  for a cuda setup, unknown setup, missing limits, bad config file.
+- `pyproject.toml`: entry point `difftest`, and `scripts/` is shipped as the
+  package `difftest_scripts` (empty `scripts/__init__.py`), so the command
+  works after a plain pip install. Packages are now listed explicitly: add
+  `difftest.metrics` there when PR #2 merges.
+- `docs/usage.md`: CLI options, config file and the public Python API
+  (runners, `difftest.collect`, `difftest.bench`). `tests/test_cli.py`: 11 tests.
