@@ -694,3 +694,11 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - CI `docker` job: the image now also copies `examples/`, and a new step runs
   the example inside it. CI run 52659466928 (0759990) had failed because
   `tests/test_example.py` could not find `examples/` in the image.
+
+## How many prompts are enough
+
+- `docs/prompt_count.md` (from `docs/figures/sample_size.json`): 10-30
+  prompts rank models whose Q8 errors differ clearly; 10 settle Q8-vs-bf16
+  on each model; 40-100 pin the mean to about +-25%; Granite never does,
+  because one prompt (KL 0.119, ~21x its mean) dominates. Subsets agreeing
+  with the full sample does not prove the true order (Qwen vs GPT-2).
