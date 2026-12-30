@@ -1,0 +1,393 @@
+{
+ "limits": [
+  [
+   0.0,
+   1.0
+  ],
+  [
+   0.001,
+   0.95
+  ],
+  [
+   0.005,
+   0.9
+  ],
+  [
+   0.01,
+   0.9
+  ],
+  [
+   0.03,
+   0.85
+  ],
+  [
+   Infinity,
+   0.0
+  ]
+ ],
+ "picks": {
+  "Qwen2.5-0.5B": [
+   {
+    "max_mean_kl": 0.0,
+    "min_top1": 1.0,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.001,
+    "min_top1": 0.95,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.005,
+    "min_top1": 0.9,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.01,
+    "min_top1": 0.9,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.03,
+    "min_top1": 0.85,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": Infinity,
+    "min_top1": 0.0,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   }
+  ],
+  "SmolLM2-360M": [
+   {
+    "max_mean_kl": 0.0,
+    "min_top1": 1.0,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.001,
+    "min_top1": 0.95,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.005,
+    "min_top1": 0.9,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.01,
+    "min_top1": 0.9,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.03,
+    "min_top1": 0.85,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": Infinity,
+    "min_top1": 0.0,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   }
+  ],
+  "Granite-4.0-350M": [
+   {
+    "max_mean_kl": 0.0,
+    "min_top1": 1.0,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.001,
+    "min_top1": 0.95,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.005,
+    "min_top1": 0.9,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.01,
+    "min_top1": 0.9,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.03,
+    "min_top1": 0.85,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": Infinity,
+    "min_top1": 0.0,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   }
+  ],
+  "Pythia-410M": [
+   {
+    "max_mean_kl": 0.0,
+    "min_top1": 1.0,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.001,
+    "min_top1": 0.95,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.005,
+    "min_top1": 0.9,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.01,
+    "min_top1": 0.9,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.03,
+    "min_top1": 0.85,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": Infinity,
+    "min_top1": 0.0,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   }
+  ],
+  "GPT-2-Medium": [
+   {
+    "max_mean_kl": 0.0,
+    "min_top1": 1.0,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.001,
+    "min_top1": 0.95,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.005,
+    "min_top1": 0.9,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.01,
+    "min_top1": 0.9,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": 0.03,
+    "min_top1": 0.85,
+    "pick": "hf fp32 cpu",
+    "expected": "hf fp32 cpu",
+    "agree": true,
+    "tied": []
+   },
+   {
+    "max_mean_kl": Infinity,
+    "min_top1": 0.0,
+    "pick": "llama.cpp q8 cpu",
+    "expected": "llama.cpp q8 cpu",
+    "agree": true,
+    "tied": []
+   }
+  ]
+ },
+ "agree": true,
+ "leave_one_out": {
+  "Qwen2.5-0.5B": {
+   "median of others": {
+    "max_mean_kl": 0.004363078327005363,
+    "min_top1": 0.9496124031007752,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.02978302766072173,
+     "top1": 0.8992248062015504
+    }
+   },
+   "strictest of others": {
+    "max_mean_kl": 0.0016233588177361263,
+    "min_top1": 0.9922480620155039,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.02978302766072173,
+     "top1": 0.8992248062015504
+    }
+   }
+  },
+  "SmolLM2-360M": {
+   "median of others": {
+    "max_mean_kl": 0.015399928210254689,
+    "min_top1": 0.930232558139535,
+    "pick": "llama.cpp q8 cpu",
+    "q8_passes": true,
+    "q8": {
+     "mean_kl": 0.0031857714996106038,
+     "top1": 0.937984496124031
+    }
+   },
+   "strictest of others": {
+    "max_mean_kl": 0.0016233588177361263,
+    "min_top1": 0.9922480620155039,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.0031857714996106038,
+     "top1": 0.937984496124031
+    }
+   }
+  },
+  "Granite-4.0-350M": {
+   "median of others": {
+    "max_mean_kl": 0.014222621382859929,
+    "min_top1": 0.9186046511627908,
+    "pick": "llama.cpp q8 cpu",
+    "q8_passes": true,
+    "q8": {
+     "mean_kl": 0.005540385154400122,
+     "top1": 0.9612403100775194
+    }
+   },
+   "strictest of others": {
+    "max_mean_kl": 0.0016233588177361263,
+    "min_top1": 0.9922480620155039,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.005540385154400122,
+     "top1": 0.9612403100775194
+    }
+   }
+  },
+  "Pythia-410M": {
+   "median of others": {
+    "max_mean_kl": 0.015399928210254689,
+    "min_top1": 0.9186046511627908,
+    "pick": "llama.cpp q8 cpu",
+    "q8_passes": true,
+    "q8": {
+     "mean_kl": 0.0016233588177361263,
+     "top1": 0.9922480620155039
+    }
+   },
+   "strictest of others": {
+    "max_mean_kl": 0.0031857714996106038,
+    "min_top1": 0.9612403100775194,
+    "pick": "llama.cpp q8 cpu",
+    "q8_passes": true,
+    "q8": {
+     "mean_kl": 0.0016233588177361263,
+     "top1": 0.9922480620155039
+    }
+   }
+  },
+  "GPT-2-Medium": {
+   "median of others": {
+    "max_mean_kl": 0.004363078327005363,
+    "min_top1": 0.9496124031007752,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.025259471266109255,
+     "top1": 0.7906976744186046
+    }
+   },
+   "strictest of others": {
+    "max_mean_kl": 0.0016233588177361263,
+    "min_top1": 0.9922480620155039,
+    "pick": "hf fp32 cpu",
+    "q8_passes": false,
+    "q8": {
+     "mean_kl": 0.025259471266109255,
+     "top1": 0.7906976744186046
+    }
+   }
+  }
+ }
+}

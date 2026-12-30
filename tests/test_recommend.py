@@ -184,3 +184,64 @@ def test_failure_reason_shows_enough_digits_to_see_why():
     result = recommend(bench({"ref": 10, "x": 20}), corr({"x": (0.0, 116 / 129, 1.0)}),
                        max_mean_kl=1, min_top1=0.9)
     assert "top-1 0.899 < 0.9" in dict(result["failed"])["x"]
+
+
+# --- Stress tests (docs/recommender_eval.md) -------------------------------
+
+def test_mixed_single_run_and_multi_run_rows_do_not_crash():
+    # Before: KeyError 'tokens_per_s_max' when the fastest setup had a speed
+    # range but another passing setup had only a single-run speed.
+    b = bench({"ref": 10, "x": 20, "y": 15}, runs=3)
+    b["results"][0].update(tokens_per_s_min=9, tokens_per_s_max=11)
+    b["results"][1].update(tokens_per_s_min=19, tokens_per_s_max=21)
+    result = recommend(b, corr({"x": (0, 1, 1), "y": (0, 1, 1)}), max_mean_kl=1, min_top1=0)
+    assert result["passed"][0][0] == "x" and result["tied"] == []
+
+
+def test_duplicate_rows_are_refused_not_silently_overwritten():
+    b = bench({"ref": 10, "x": 20})
+    b["results"].append({"config": "x", "tokens_per_s": 5})
+    with pytest.raises(ValueError, match="x more than once"):
+        recommend(b, corr({"x": (0, 1, 1)}), max_mean_kl=1, min_top1=0)
+    c = corr({"x": (0, 1, 1)})
+    c["results"].append(dict(c["results"][0]))
+    with pytest.raises(ValueError, match="correctness results list x"):
+        recommend(bench({"ref": 10, "x": 20}), c, max_mean_kl=1, min_top1=0)
+
+
+def test_nan_limit_is_refused():
+    with pytest.raises(ValueError, match="NaN"):
+        recommend(bench({"ref": 10}), corr({}), max_mean_kl=float("nan"), min_top1=0.9)
+
+
+def test_limit_exactly_at_the_measured_value_passes_and_one_step_below_fails():
+    import math
+    value = 0.0298
+    data = (bench({"ref": 10, "x": 20}), corr({"x": (value, 1, 1)}))
+    assert recommend(*data, max_mean_kl=value, min_top1=1)["passed"][0][0] == "x"
+    below = recommend(*data, max_mean_kl=math.nextafter(value, 0), min_top1=1)
+    assert below["passed"][0][0] == "ref"
+    # The same for top-1: 116/129 must fail a 0.9 limit and pass 116/129.
+    t1 = (bench({"ref": 10, "x": 20}), corr({"x": (0, 116 / 129, 1)}))
+    assert recommend(*t1, max_mean_kl=1, min_top1=0.9)["passed"][0][0] == "ref"
+    assert recommend(*t1, max_mean_kl=1, min_top1=116 / 129)["passed"][0][0] == "x"
+
+
+def test_extreme_limits():
+    data = (bench({"ref": 10, "x": 20}), corr({"x": (5.0, 0.0, 0.0)}))
+    # Infinitely loose: everything passes, the fastest wins.
+    assert recommend(*data, max_mean_kl=float("inf"), min_top1=0)["passed"][0][0] == "x"
+    # Impossible: nothing passes, not even the reference, and every setup says why.
+    impossible = recommend(*data, max_mean_kl=-1, min_top1=1.5)
+    assert impossible["passed"] == [] and len(impossible["failed"]) == 2
+
+
+def test_missing_data():
+    # No benchmark rows: nothing can be recommended, each setup says why.
+    none = recommend(bench({}), corr({"x": (0, 1, 1)}), max_mean_kl=1, min_top1=0)
+    assert none["passed"] == []
+    assert dict(none["failed"]) == {"x": "no benchmark result", "ref": "no benchmark result"}
+    # No correctness rows: only the reference (correct by definition) can pass.
+    only_ref = recommend(bench({"ref": 10, "x": 20}), corr({}), max_mean_kl=1, min_top1=0)
+    assert [c for c, _, _ in only_ref["passed"]] == ["ref"]
+    assert ("x", "no correctness result") in only_ref["failed"]

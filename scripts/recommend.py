@@ -13,6 +13,7 @@ Add --prompt-set extended to use the 129-prompt correctness results.
 """
 import argparse
 import json
+import math
 import sys
 
 import benchmark as b
@@ -37,6 +38,16 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
     if bench["model"] != corr["model"]:
         raise ValueError(f"model mismatch: benchmark {bench['model']} vs "
                          f"correctness {corr['model']}")
+    # A NaN limit would make every setup fail, even the reference.
+    limits = [max_mean_kl, min_top1] + ([] if min_token_match is None else [min_token_match])
+    if any(math.isnan(v) for v in limits):
+        raise ValueError("a limit is NaN (not a number)")
+    # Two rows for the same setup would silently keep only the last one.
+    for name, rows in [("benchmark", bench["results"]), ("correctness", corr["results"])]:
+        configs = [r["config"] for r in rows]
+        repeated = sorted({c for c in configs if configs.count(c) > 1})
+        if repeated:
+            raise ValueError(f"{name} results list {', '.join(repeated)} more than once")
     speed = {r["config"]: r for r in bench["results"]}
     # The reference is correct by definition (it is what we compare against).
     quality = {r["config"]: r for r in corr["results"]}
@@ -73,8 +84,9 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
         best = passed[0][1]
         runs = bench.get("runs", 1)
         if runs >= 2 and "tokens_per_s_min" in best:
+            # A row measured once has no range: its single speed is its max.
             tied = [c for c, s, _ in passed[1:]
-                    if s["tokens_per_s_max"] >= best["tokens_per_s_min"]]
+                    if s.get("tokens_per_s_max", s["tokens_per_s"]) >= best["tokens_per_s_min"]]
             tie_rule = f"speed ranges overlap over {runs} runs"
         else:
             tied = [c for c, s, _ in passed[1:]

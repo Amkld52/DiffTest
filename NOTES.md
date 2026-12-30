@@ -712,3 +712,14 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   error in `generate`/`get_logits` (before: a numpy broadcast error).
   Unicode, whitespace runs, one-token prompts and an immediate stop token
   already worked. No saved result is affected.
+
+## Recommender evaluation and stress tests
+
+- `scripts/recommend_eval.py` -> `docs/figures/recommender_eval.json`: on all
+  five models and six example limit pairs, every pick (30/30) matches an
+  independent pick from the raw numbers. Leave-one-model-out: limits from the
+  other models' median accept Q8 for SmolLM2, Granite and Pythia but not for
+  Qwen and GPT-2.
+- Fixed in `recommend()`: KeyError with mixed single-run/multi-run speed rows;
+  duplicate rows silently overwritten (now refused); NaN limits (now refused).
+  `docs/recommender_eval.md`.
