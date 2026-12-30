@@ -56,7 +56,20 @@ class LlamaCppRunner(BaseRunner):
 
     def _tokens(self, prompt: str) -> list[int]:
         # add_bos=False to match the Hugging Face tokenizer for Qwen
-        return self.llm.tokenize(prompt.encode("utf-8"), add_bos=False)
+        ids = self.llm.tokenize(prompt.encode("utf-8"), add_bos=False)
+        # Without this check llama.cpp returns a meaningless row of scores
+        # for an empty prompt. (_check_room covers prompts that are too long:
+        # generate and get_logits call it; get_activations does not need it,
+        # because it makes a context exactly as long as the prompt.)
+        if not ids:
+            raise ValueError("empty prompt: there is no token to predict from")
+        return ids
+
+    def _check_room(self, n_tokens: int) -> None:
+        """Clear error when the tokens will not fit in the context window."""
+        if n_tokens > self.llm.n_ctx():
+            raise ValueError(f"{n_tokens} tokens do not fit in the context size "
+                             f"n_ctx={self.llm.n_ctx()}; load with a larger n_ctx")
 
     def _last_logits(self) -> np.ndarray:
         return np.array(self.llm.scores[self.llm.n_tokens - 1, :], dtype=np.float32)
@@ -69,13 +82,16 @@ class LlamaCppRunner(BaseRunner):
         results = []
         for prompt in prompts:
             self.llm.reset()
-            self.llm.eval(self._tokens(prompt))
+            tokens = self._tokens(prompt)
+            self._check_room(len(tokens))
+            self.llm.eval(tokens)
             new_ids: list[int] = []
             for _ in range(max_new_tokens):
                 next_id = int(np.argmax(self._last_logits()))  # greedy
                 if llama_cpp.llama_vocab_is_eog(vocab, next_id):
                     break
                 new_ids.append(next_id)
+                self._check_room(self.llm.n_tokens + 1)
                 self.llm.eval([next_id])
             text = self.llm.detokenize(new_ids).decode("utf-8", errors="ignore")
             results.append(GenerationResult(prompt=prompt, text=text, token_ids=new_ids))
@@ -83,7 +99,9 @@ class LlamaCppRunner(BaseRunner):
 
     def get_logits(self, prompt: str) -> np.ndarray:
         self.llm.reset()
-        self.llm.eval(self._tokens(prompt))
+        tokens = self._tokens(prompt)
+        self._check_room(len(tokens))
+        self.llm.eval(tokens)
         return self._last_logits()
 
     def get_activations(self, prompt: str,

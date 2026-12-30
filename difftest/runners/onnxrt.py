@@ -129,7 +129,10 @@ class OnnxRuntimeRunner(BaseRunner):
         return logits[0], hidden[:, 0, :]
 
     def _tokens(self, prompt: str) -> list[int]:
-        return self.tokenizer(prompt)["input_ids"]
+        ids = self.tokenizer(prompt)["input_ids"]
+        if not ids:  # same message as the other runners
+            raise ValueError("empty prompt: there is no token to predict from")
+        return ids
 
     def generate(self, prompts: list[str],
                  max_new_tokens: int = 32) -> list[GenerationResult]:

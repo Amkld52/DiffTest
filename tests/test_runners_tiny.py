@@ -238,3 +238,61 @@ def test_llamacpp_gpu_layers_need_a_gpu_build(monkeypatch):
     monkeypatch.setattr(llama_cpp, "llama_supports_gpu_offload", lambda: False)
     with pytest.raises(RuntimeError, match="no GPU support"):
         LlamaCppRunner().load("unused.gguf", n_gpu_layers=-1)
+
+
+# --- Awkward inputs (docs/runner_edge_cases.md) ----------------------------
+
+def test_empty_prompt_is_refused_clearly(runner):
+    # Before: HF and ONNX failed deep inside the model, and llama.cpp
+    # returned a meaningless row of scores. Now all three say why.
+    for call in (lambda: runner.generate([""], N_NEW), lambda: runner.get_logits(""),
+                 lambda: runner.get_activations("")):
+        with pytest.raises(ValueError, match="empty prompt"):
+            call()
+
+
+@pytest.mark.parametrize("prompt", [
+    "h\u00e9llo \U0001F44B\U0001F3FD \u0645\u0631\u062d\u0628\u0627 \u4f60\u597d \u200b\u0301 \U0001F9EA",  # emoji, RTL, CJK, zero-width, combining
+    "a   \n\n\n   b\t\t",                            # repeated spaces, newlines, tabs
+    "a",                                             # a single token
+])
+def test_unusual_prompts_work_and_agree_with_logits(runner, prompt):
+    gen = runner.generate([prompt], N_NEW)[0]
+    logits = runner.get_logits(prompt)
+    assert np.all(np.isfinite(logits))
+    if gen.token_ids:
+        assert gen.token_ids[0] == int(np.argmax(logits))
+    assert len(runner.get_activations(prompt)) >= 2
+
+
+def test_long_prompt(runner):
+    prompt = "word " * 400  # about 400 tokens
+    if runner.name == "llamacpp":
+        # The tiny llama context is 128 tokens: a clear error, not a numpy one.
+        with pytest.raises(ValueError, match="do not fit in the context size"):
+            runner.get_logits(prompt)
+        with pytest.raises(ValueError, match="do not fit in the context size"):
+            runner.generate([prompt], N_NEW)
+        # Activations use a context as long as the prompt, so they still work.
+        assert len(runner.get_activations(prompt)) >= 2
+    else:
+        assert np.all(np.isfinite(runner.get_logits(prompt)))
+        assert len(runner.generate([prompt], N_NEW)[0].token_ids) <= N_NEW
+
+
+def test_stop_token_as_first_token_gives_empty_output(runner, monkeypatch):
+    # Make the token the model would pick first count as a stop token: the
+    # generation must then be empty (stop token not kept), without errors.
+    prompt = PROMPTS[0]
+    first = int(np.argmax(runner.get_logits(prompt)))
+    if runner.name == "hf":
+        monkeypatch.setattr(runner.model.generation_config, "eos_token_id", first)
+    elif runner.name == "onnxruntime":
+        monkeypatch.setattr(runner, "eos_ids", {first})
+    else:
+        import llama_cpp
+        real = llama_cpp.llama_vocab_is_eog
+        monkeypatch.setattr(llama_cpp, "llama_vocab_is_eog",
+                            lambda vocab, tok: tok == first or real(vocab, tok))
+    gen = runner.generate([prompt], N_NEW)[0]
+    assert gen.token_ids == [] and gen.text == ""

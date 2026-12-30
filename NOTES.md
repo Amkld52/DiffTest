@@ -702,3 +702,13 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   on each model; 40-100 pin the mean to about +-25%; Granite never does,
   because one prompt (KL 0.119, ~21x its mean) dominates. Subsets agreeing
   with the full sample does not prove the true order (Qwen vs GPT-2).
+
+## Runner robustness on awkward inputs
+
+- `docs/runner_edge_cases.md`, tests in `tests/test_runners_tiny.py`. Fixed:
+  empty prompts now raise the same clear `ValueError` in all three runners
+  (before: HF/ONNX crashed inside the model, llama.cpp silently returned
+  meaningless scores); llama.cpp prompts longer than `n_ctx` give a clear
+  error in `generate`/`get_logits` (before: a numpy broadcast error).
+  Unicode, whitespace runs, one-token prompts and an immediate stop token
+  already worked. No saved result is affected.

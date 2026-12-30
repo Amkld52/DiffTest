@@ -53,6 +53,14 @@ class HFRunner(BaseRunner):
             ).to(self.device)
         self.model.eval()
 
+    def _encode(self, prompt: str):
+        """Prompt -> model inputs. An empty prompt has no token to predict
+        from; say so instead of failing deep inside the model."""
+        inputs = self.tokenizer(prompt, return_tensors="pt")
+        if inputs["input_ids"].shape[1] == 0:
+            raise ValueError("empty prompt: there is no token to predict from")
+        return inputs.to(self.device)
+
     def generate(self, prompts: list[str],
                  max_new_tokens: int = 32) -> list[GenerationResult]:
         # Stop tokens (Qwen has two). Like the other runners, we stop at one
@@ -61,7 +69,7 @@ class HFRunner(BaseRunner):
         eos_ids = set(eos if isinstance(eos, list) else [eos])
         results = []
         for prompt in prompts:  # one at a time, so batching never changes results
-            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+            inputs = self._encode(prompt)
             with torch.no_grad():
                 # repetition_penalty=1.0: the model's generation_config.json can
                 # set a penalty (Qwen uses 1.1) that applies even without
@@ -79,14 +87,14 @@ class HFRunner(BaseRunner):
         return results
 
     def get_logits(self, prompt: str) -> np.ndarray:
-        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+        inputs = self._encode(prompt)
         with torch.no_grad():
             logits = self.model(**inputs).logits[0, -1, :]
         return logits.float().cpu().numpy()
 
     def get_activations(self, prompt: str,
                         layers: list[int] | None = None) -> dict[int, np.ndarray]:
-        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+        inputs = self._encode(prompt)
         with torch.no_grad():
             hidden = self.model(**inputs, output_hidden_states=True).hidden_states
         wanted = range(len(hidden)) if layers is None else layers
