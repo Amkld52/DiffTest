@@ -1,0 +1,13 @@
+$ difftest recommend --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --max-mean-kl 0.001 --min-top1 0.9
+$ python recommend.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --gguf models/qwen2.5-0.5b-instruct-q8_0.gguf --prompt-set category --max-mean-kl 0.001 --min-top1 0.9
+trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 | reference: hf fp32 cpu | limits: mean KL <= 0.001, top-1 >= 0.9
+
+Recommended: onnxruntime fp32 cpu
+  419.4 tokens/s, mean KL 0.0000, top-1 1.00, token match 1.00
+  Reason: fastest of the configurations inside every limit.
+
+Passed (fastest first):
+  onnxruntime fp32 cpu     419.4 tok/s (419.4-419.4)  mean KL 0.0000  top-1 1.00
+  hf fp32 cpu              246.0 tok/s (246.0-246.0)  mean KL 0.0000  top-1 1.00
+
+Speed measured on: CPU only; speeds from another machine can rank differently.

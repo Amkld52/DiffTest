@@ -1,0 +1,25 @@
+$ difftest compare --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --setups "hf fp32 cpu,onnxruntime fp32 cpu"
+$ python collect_runs.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --gguf models/qwen2.5-0.5b-instruct-q8_0.gguf --prompt-set category --only hf fp32 cpu
+collecting hf fp32 cpu ...
+  saved 21 prompts to results/trl-internal-testing--tiny-Qwen2ForCausalLM-2.5/runs/hf-fp32-cpu
+$ python collect_runs.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --gguf models/qwen2.5-0.5b-instruct-q8_0.gguf --prompt-set category --only onnxruntime fp32 cpu
+collecting onnxruntime fp32 cpu ...
+  saved 21 prompts to results/trl-internal-testing--tiny-Qwen2ForCausalLM-2.5/runs/onnxruntime-fp32-cpu
+$ python correctness.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --gguf models/qwen2.5-0.5b-instruct-q8_0.gguf --prompt-set category --reference hf fp32 cpu
+skip hf fp32 cuda: no saved run
+skip hf fp16 cuda: no saved run
+skip hf int8 cuda: no saved run
+skip hf int4 cuda: no saved run
+skip llama.cpp q8 cpu: no saved run
+skip llama.cpp q8 cuda: no saved run
+vs hf fp32 cpu | trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 | 21 prompts | 16 new tokens
+config                          mean KL [95% CI]   max KL        top-1 [95% CI]  tok match
+onnxruntime fp32 cpu    0.0000 [-0.0000, 0.0000]   0.0000    1.00 [1.00, 1.00]       1.00
+    english   n=4   mean KL -0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+    code      n=4   mean KL -0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+    numbers   n=4   mean KL 0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+    hindi     n=3   mean KL 0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+    arabic    n=3   mean KL 0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+    chinese   n=3   mean KL 0.0000 [-0.0000, 0.0000]  top-1 1.00 [1.00, 1.00]
+
+saved results/trl-internal-testing--tiny-Qwen2ForCausalLM-2.5/correctness.json

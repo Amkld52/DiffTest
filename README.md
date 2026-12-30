@@ -67,6 +67,19 @@ the 129-prompt set.
 The limits in the last line are examples only; DiffTest does not yet ship
 calibrated thresholds. Scripts write to `results/` (git-ignored).
 
+**A first run in a few minutes, on any CPU:**
+[examples/tiny/](examples/tiny/README.md) walks through compare, bench and
+recommend on a 5 MB test model and checks the output:
+
+```bash
+python examples/tiny/run_example.py
+```
+
+The same steps are available as one command, `difftest` (installed by
+`pip install -e .`): `difftest compare`, `difftest bench`,
+`difftest recommend`, `difftest reproduce`. See [docs/usage.md](docs/usage.md)
+for every option, the config file and the Python API.
+
 ## Using a runner from Python
 
 ```python

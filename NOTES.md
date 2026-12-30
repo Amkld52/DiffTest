@@ -667,3 +667,17 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   `difftest.metrics` there when PR #2 merges.
 - `docs/usage.md`: CLI options, config file and the public Python API
   (runners, `difftest.collect`, `difftest.bench`). `tests/test_cli.py`: 11 tests.
+
+## Worked example on the tiny model
+
+- `examples/tiny/`: `run_example.py` runs `difftest compare` (HF fp32 vs ONNX
+  fp32, 21 prompts), `difftest bench` and `difftest recommend` with strict and
+  loose limits on the 5 MB test model, then checks the scores against
+  `expected/correctness.json` (top-1 and token match equal, KL within 1e-6).
+  `README.md` explains how to read each output; `expected/*.txt` are sample
+  console output. 1-3 minutes on a laptop CPU. `tests/test_example.py` runs it.
+- `recommend.py` failure reasons show KL with 3 significant figures: a KL of
+  4e-17 against a limit of 0 used to print as "0.0000 > 0.0".
+- Tiny-model KLs can be about -1e-17: float rounding when two distributions
+  agree to ~16 digits. Left as computed (not clamped), so committed numbers
+  stay comparable.
