@@ -618,3 +618,25 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   and 1.5B: `compare_layers.py` CSVs are byte-identical to those saved before
   the change, and `check_layers.py` prints the same as before.
   `docs/llamacpp_position_embeddings.md` explains the fix and the checks.
+
+## Five models, varied prompts, deeper analysis (results.md rewritten)
+
+- `scripts/varied_prompts.py`: 105 prompts in five new categories (long,
+  instruction, JSON, reasoning, translation), prompt set `varied`. HF fp32 and
+  llama.cpp Q8 ran on them for all five models (ONNX left out: it has no KV
+  cache, so long prompts are slow, and it matched HF to <=1.5e-9 everywhere).
+  Model ranking is the same as on the 129 prompts; long prompts are not
+  harder; translation/reasoning tend to be highest.
+- `scripts/deep_analysis.py` -> `docs/figures/analysis.json` and
+  `margin-vs-change.svg`: paired model comparisons (Qwen and GPT-2 tied,
+  all other pairs differ), where generated text first diverges, the
+  reference's top-1/top-2 margin predicts top-token changes (AUC 0.85-0.95)
+  while layer deviation does not, which prompts diverge most, and Q8 vs the
+  noise floor (all Q8 differences are above engine noise).
+- `scripts/sample_size.py` -> `docs/figures/sample_size.json` and
+  `sample-size.svg`: 10 prompts rank clearly different models; 40-100
+  prompts pin the mean to +-25%; Granite never does (one outlier prompt).
+- `results_figures.py` covers five models and draws the varied-set chart;
+  the category chart is now one colour with model names (five colours would
+  not stay distinguishable). Palette slots 4-5 added in `pareto.py`.
+- `docs/results.md` rewritten for five models with all of the above.

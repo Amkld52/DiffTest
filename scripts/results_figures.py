@@ -12,6 +12,7 @@ and writes
                                       with the file it came from
   docs/figures/kl-by-setup.svg        mean KL per model and setup, 95% CI
   docs/figures/q8-kl-by-category.svg  llama.cpp Q8 mean KL per category
+  docs/figures/q8-kl-varied-by-category.svg  the same for the varied prompts
   docs/figures/layer-gap.svg          per-layer relative L2 for each setup
 
 Usage: python scripts/results_figures.py
@@ -32,13 +33,14 @@ from difftest.collect import load_run
 
 MODELS = [("Qwen/Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B"),
           ("HuggingFaceTB/SmolLM2-360M-Instruct", "SmolLM2-360M"),
-          ("ibm-granite/granite-4.0-350m", "Granite-4.0-350M")]
+          ("ibm-granite/granite-4.0-350m", "Granite-4.0-350M"),
+          ("EleutherAI/pythia-410m", "Pythia-410M"),
+          ("openai-community/gpt2-medium", "GPT-2-Medium")]
 # setup label -> (short name, colour slot). Slots 1-3 of the reference
 # palette, which stay distinguishable for colour-blind readers in any pairing.
 SETUPS = {"llama.cpp q8 cpu": ("llama.cpp Q8", "s1"),
           "hf bf16 cpu": ("HF bf16", "s2"),
           "onnxruntime fp32 cpu": ("ONNX Runtime fp32", "s3")}
-MODEL_SLOTS = ["s1", "s2", "s3"]  # colour per model in the category chart
 REFERENCE = "hf fp32 cpu"
 OUT = Path("docs/figures")
 
@@ -53,6 +55,8 @@ def model_data(model_id):
     data = {"model": model_id, "model_version": ref.info["model_version"],
             "prompts": len(ref.records), "setups": {}, "layers": {}}
     for label in SETUPS:
+        if not (run_dir(label, "extended") / "run.json").exists():
+            continue  # e.g. no bf16 run for GPT-2 (too slow on this CPU)
         run = load_run(run_dir(label, "extended"))
         result = compare(ref, run)  # same function as correctness.py
         result["source"] = str(run_dir(label, "extended"))
@@ -73,6 +77,13 @@ def model_data(model_id):
     data["noise_source"] = str(folder / "noise_stats.csv")
     with open(folder / "noise_stats.csv", encoding="utf-8") as f:
         data["noise"] = [row for row in csv.DictReader(f) if row["layer"] == "logits"]
+    # The varied prompt set (105 prompts, five new categories), when collected.
+    if all((run_dir(label, "varied") / "run.json").exists()
+           for label in [REFERENCE, "llama.cpp q8 cpu"]):
+        varied = compare(load_run(run_dir(REFERENCE, "varied")),
+                         load_run(run_dir("llama.cpp q8 cpu", "varied")))
+        varied["source"] = str(run_dir("llama.cpp q8 cpu", "varied"))
+        data["varied"] = varied
     return data
 
 
@@ -158,7 +169,7 @@ def fig_kl_by_setup(models):
     axis = LogAxis(-13, 0, left, width - right)
     out = svg_open(width, height, "Mean KL vs HF fp32, 129 prompts (log scale)",
                    "Mean KL divergence from HF fp32 for llama.cpp Q8, HF bf16 and "
-                   "ONNX Runtime fp32, three models, with 95% confidence intervals")
+                   "ONNX Runtime fp32, five models, with 95% confidence intervals")
     legend(out, [(n, s) for n, s in SETUPS.values()], 16, 50)
     bottom = top + row * len(models) - 10
     x_grid(out, axis, top - 6, bottom)
@@ -170,6 +181,8 @@ def fig_kl_by_setup(models):
         out.append(f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" '
                    f'font-weight="600" {paint("f", "ink")}>{escape(short)}</text>')
         for label, (name, slot) in SETUPS.items():
+            if label not in data["setups"]:
+                continue
             s = data["setups"][label]
             lo, hi = s["mean_kl_ci"]
             dot_with_ci(out, axis(s["mean_kl"]), axis(lo), axis(hi), y, slot,
@@ -186,31 +199,41 @@ def fig_kl_by_setup(models):
     return "\n".join(out) + "\n"
 
 
-def fig_q8_by_category(models):
-    """One row per category; one dot+CI per model, slightly offset."""
-    cats = list(models[0][0]["setups"]["llama.cpp q8 cpu"]["per_category"])
-    width, left, right, top, row = 760, 110, 40, 70, 40
-    height = top + row * len(cats) + 50
-    axis = LogAxis(-4, -1, left, width - right)
-    out = svg_open(width, height, "llama.cpp Q8: mean KL per prompt category (log scale)",
-                   "llama.cpp Q8 mean KL per prompt category for three models, "
-                   "with 95% confidence intervals")
-    legend(out, [(short, MODEL_SLOTS[i]) for i, (_, short) in enumerate(models)], 16, 50)
-    x_grid(out, axis, top - 6, top + row * len(cats) - 6)
-    out.append(f'<text x="{(left + width - right) / 2}" y="{height - 8}" text-anchor="middle" '
-               f'{paint("f", "ink2")}>mean KL vs HF fp32 over the category\'s prompts '
-               "(18-22 each), log scale</text>")
-    for c, cat in enumerate(cats):
-        base = top + row * c + row / 2 - 6
-        out.append(f'<text x="{left - 12}" y="{base + 4:.1f}" text-anchor="end" '
+def fig_q8_by_category(models, key="setups", title_set="129 prompts"):
+    """llama.cpp Q8 mean KL per category: one group of rows per category,
+    one row per model (named in text), one colour, log x. key="varied" draws
+    the varied prompt set instead."""
+    rows_data = [(data, short) for data, short in models if key == "setups" or data.get("varied")]
+    per_cat = (lambda d: d["setups"]["llama.cpp q8 cpu"]["per_category"]) if key == "setups" \
+        else (lambda d: d["varied"]["per_category"])
+    cats = list(per_cat(rows_data[0][0]))
+    width, left, right, top, line, gap = 760, 200, 40, 64, 15, 14
+    height = top + len(cats) * (len(rows_data) * line + gap) + 40
+    axis = LogAxis(-4, 0, left, width - right)
+    out = svg_open(width, height, f"llama.cpp Q8: mean KL per prompt category, {title_set} "
+                   "(log scale)", f"llama.cpp Q8 mean KL per prompt category for "
+                   f"{len(rows_data)} models, {title_set}, with 95% confidence intervals")
+    out.append(f'<text x="16" y="46" {paint("f", "ink2")}>dot = mean KL vs HF fp32, '
+               "line = 95% confidence interval</text>")
+    bottom = height - 40
+    x_grid(out, axis, top - 6, bottom - 6)
+    out.append(f'<text x="{(left + width - right) / 2}" y="{height - 6}" text-anchor="middle" '
+               f'{paint("f", "ink2")}>mean KL over the category\'s prompts, log scale</text>')
+    y = top
+    for cat in cats:
+        out.append(f'<text x="16" y="{y + 10:.1f}" font-weight="600" '
                    f'{paint("f", "ink")}>{escape(cat)}</text>')
-        for m, (data, short) in enumerate(models):
-            s = data["setups"]["llama.cpp q8 cpu"]["per_category"][cat]
+        for data, short in rows_data:
+            s = per_cat(data)[cat]
             lo, hi = s["mean_kl_ci"]
-            y = base + (m - 1) * 10
-            dot_with_ci(out, axis(s["mean_kl"]), axis(lo), axis(hi), y, MODEL_SLOTS[m],
+            yy = y + line / 2 + 2
+            out.append(f'<text x="{left - 10}" y="{yy + 4:.1f}" text-anchor="end" '
+                       f'font-size="11" {paint("f", "ink2")}>{escape(short)}</text>')
+            dot_with_ci(out, axis(s["mean_kl"]), axis(lo), axis(hi), yy, "s1",
                         f"{short}, {cat} (n={s['prompts']}): mean KL {s['mean_kl']:.4f} "
                         f"(95% CI {lo:.4f} to {hi:.4f})", r=4)
+            y += line
+        y += gap
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -221,7 +244,7 @@ def fig_layer_gap(models):
     height = top + len(models) * (panel + gap) + 10
     out = svg_open(width, height, "Hidden-state difference from HF fp32, by layer",
                    "Mean relative L2 difference from HF fp32 at every layer, for "
-                   "llama.cpp Q8, HF bf16 and ONNX Runtime fp32, three models")
+                   "llama.cpp Q8, HF bf16 and ONNX Runtime fp32, five models")
     legend(out, [(n, s) for n, s in SETUPS.values()], 16, 50)
     for i, (data, short) in enumerate(models):
         y0 = top + i * (panel + gap)
@@ -246,6 +269,8 @@ def fig_layer_gap(models):
                        f'font-size="11" {paint("f", "ink2")}>{tick}</text>')
         end_labels = []  # (y, name), placed after the lines so they never overlap
         for label, (name, slot) in SETUPS.items():
+            if label not in data["layers"]:
+                continue
             pts = data["layers"][label]
             # Layer 0 can be exactly 0 (same embedding lookup): start at 1.
             keys = [k for k in sorted(pts) if pts[k] > 0]
@@ -271,25 +296,30 @@ def fig_layer_gap(models):
     return "\n".join(out) + "\n"
 
 
-def main():
+def main(out=OUT):
+    """Write the summary and figures into `out` (default docs/figures)."""
     models = [(model_data(model_id), short) for model_id, short in MODELS]
     summary = []
     for data, short in models:
         summary.append({"name": short, **{k: v for k, v in data.items() if k != "layers"},
                         "layers": {label: {str(k): v for k, v in layers.items()}
                                    for label, layers in data["layers"].items()}})
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "results_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    (OUT / "kl-by-setup.svg").write_text(fig_kl_by_setup(models), encoding="utf-8")
-    (OUT / "q8-kl-by-category.svg").write_text(fig_q8_by_category(models), encoding="utf-8")
-    (OUT / "layer-gap.svg").write_text(fig_layer_gap(models), encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (out / "kl-by-setup.svg").write_text(fig_kl_by_setup(models), encoding="utf-8")
+    (out / "q8-kl-by-category.svg").write_text(fig_q8_by_category(models), encoding="utf-8")
+    if any(data.get("varied") for data, _ in models):
+        (out / "q8-kl-varied-by-category.svg").write_text(
+            fig_q8_by_category(models, key="varied", title_set="105 varied prompts"),
+            encoding="utf-8")
+    (out / "layer-gap.svg").write_text(fig_layer_gap(models), encoding="utf-8")
     for data, short in models:
         for label, s in data["setups"].items():
             print(f"{short:<18}{label:<22}mean KL {s['mean_kl']:.2e} "
                   f"[{s['mean_kl_ci'][0]:.2e}, {s['mean_kl_ci'][1]:.2e}]  "
                   f"top-1 {s['top1']:.2f} [{s['top1_ci'][0]:.2f}, {s['top1_ci'][1]:.2f}]  "
                   f"token match {s['token_match']:.2f}")
-    print(f"saved {OUT}/results_summary.json and 3 SVG figures")
+    print(f"saved {out}/results_summary.json and the SVG figures")
 
 
 if __name__ == "__main__":

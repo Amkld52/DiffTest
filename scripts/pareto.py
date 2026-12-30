@@ -29,14 +29,14 @@ from difftest.bench import pareto_front
 FLOOR_CONFIGS = ["hf fp32 cuda", "onnxruntime fp32 cpu"]
 STACK_COLORS = {"hf": 1, "llamacpp": 2, "onnx": 3}  # categorical slot per stack
 STACK_NAMES = {"hf": "Hugging Face", "llamacpp": "llama.cpp", "onnx": "ONNX Runtime"}
-# Chart colours (validated reference palette): light theme, and dark-theme
+# Chart colours (validated reference palette, slots 1-5): light theme, and dark-theme
 # steps chosen for the dark surface, not an automatic inversion.
 LIGHT = {"surface": "#fcfcfb", "ink": "#0b0b0b", "ink2": "#52514e", "muted": "#898781",
          "grid": "#e1e0d9", "axis": "#c3c2b7", "band": "#e8efe3",
-         "s1": "#2a78d6", "s2": "#eb6834", "s3": "#1baf7a"}
+         "s1": "#2a78d6", "s2": "#eb6834", "s3": "#1baf7a", "s4": "#eda100", "s5": "#e87ba4"}
 DARK = {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#898781",
         "grid": "#2c2c2a", "axis": "#383835", "band": "#1f2a1c",
-        "s1": "#3987e5", "s2": "#d95926", "s3": "#199e70"}
+        "s1": "#3987e5", "s2": "#d95926", "s3": "#199e70", "s4": "#c98500", "s5": "#d55181"}
 
 
 def build_points(bench, corr):

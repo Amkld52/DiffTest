@@ -21,13 +21,16 @@ import gc
 import benchmark as b
 from category_prompts import PROMPTS
 from extended_prompts import EXTENDED
+from varied_prompts import VARIED
 
 from difftest.collect import collect, file_sha256, hub_commit, prompts_from
 
 N_NEW = 16
 # Prompt sets: name -> [(category, text), ...]. The extended set starts with
 # the 21 original prompts, so their ids (p001-p021) mean the same prompts.
-PROMPT_SETS = {"category": PROMPTS, "extended": PROMPTS + EXTENDED}
+# "varied" is a separate set of 105 prompts in five new categories (longer
+# prompts, instructions, JSON, reasoning, translation).
+PROMPT_SETS = {"category": PROMPTS, "extended": PROMPTS + EXTENDED, "varied": VARIED}
 
 
 def suffix(prompt_set):
@@ -39,7 +42,8 @@ def suffix(prompt_set):
 def add_prompt_set_arg(parser):
     """--prompt-set, shared by collect_runs, correctness and pareto."""
     parser.add_argument("--prompt-set", default="category", choices=list(PROMPT_SETS),
-                        help="category = the 21 prompts; extended = those plus 108 more")
+                        help="category = the 21 prompts; extended = those plus 108 more; "
+                             "varied = 105 prompts in five new categories")
 
 
 def run_dir(label, prompt_set="category"):
