@@ -45,6 +45,7 @@ def test_listed_but_missing_file_is_not_available(tmp_path, monkeypatch):
 
 
 def test_runner_options_do_not_include_the_variant_key():
+    pytest.importorskip("llama_cpp")  # make_runner imports the llama.cpp runner
     b.use_model("EleutherAI/pythia-410m", "x.gguf")
     _, path, options = b.make_runner("llama.cpp q5_k_m cpu")
     assert path == "models/pythia-410m.Q5_K_M.gguf" and "variant" not in options
