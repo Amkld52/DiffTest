@@ -190,6 +190,18 @@ def combine(runs):
     return row
 
 
+def merge(old, new):
+    """The old benchmark file with the newly measured setups replaced. Refuses
+    to mix different models, prompts or numbers of runs."""
+    for key in ["model", "prompts", "new_tokens", "repeats", "runs"]:
+        if old.get(key) != new.get(key):
+            raise SystemExit(f"cannot merge: {key} differs ({old.get(key)!r} vs {new.get(key)!r})")
+    measured = {r["config"] for r in new["results"]}
+    return {**new,
+            "results": [r for r in old["results"] if r["config"] not in measured] + new["results"],
+            "raw": [r for r in old.get("raw", []) if r["config"] not in measured] + new["raw"]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="comma-separated configurations to run")
@@ -199,6 +211,10 @@ def main():
     parser.add_argument("--bench-file", default="benchmark.json",
                         help="output file name in results/<model>/ (e.g. "
                              "benchmark-variants.json, to keep benchmark.json)")
+    parser.add_argument("--merge", action="store_true",
+                        help="keep the other setups already in the output file and "
+                             "replace only the ones measured now (to measure one setup "
+                             "per command)")
     parser.add_argument("--child", help=argparse.SUPPRESS)  # used internally
     add_model_args(parser)
     args = parser.parse_args()
@@ -253,6 +269,8 @@ def main():
            "results": rows, "raw": raw}
     out_path = results_dir() / args.bench_file
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    if args.merge and out_path.exists():
+        out = merge(json.loads(out_path.read_text(encoding="utf-8")), out)
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nsaved {out_path}")
 

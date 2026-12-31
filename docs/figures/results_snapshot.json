@@ -1,0 +1,904 @@
+{
+ "correctness": {
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+   "source": "results/Qwen--Qwen2.5-0.5B-Instruct/correctness-extended.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 129,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 129,
+     "mean_kl": 0.02978302766072173,
+     "mean_kl_ci": [
+      0.024422355363870232,
+      0.03568559317323765
+     ],
+     "max_kl": 0.20618325071756285,
+     "top1": 0.8992248062015504,
+     "top1_ci": [
+      0.8449612403100775,
+      0.9457364341085271
+     ],
+     "token_match": 0.5125276854928018,
+     "token_match_ci": [
+      0.4496124031007752,
+      0.5746124031007752
+     ]
+    },
+    {
+     "config": "onnxruntime fp32 cpu",
+     "prompts": 129,
+     "mean_kl": 2.348829157609102e-11,
+     "mean_kl_ci": [
+      1.6160457789348274e-11,
+      3.393679920684885e-11
+     ],
+     "max_kl": 5.469795780386707e-10,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 1.0,
+     "token_match_ci": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "config": "llama.cpp f16 cpu",
+     "prompts": 129,
+     "mean_kl": 0.026432443015483795,
+     "mean_kl_ci": [
+      0.021715792217602677,
+      0.03167049217313466
+     ],
+     "max_kl": 0.15437257863827292,
+     "top1": 0.9147286821705426,
+     "top1_ci": [
+      0.8604651162790697,
+      0.9612403100775194
+     ],
+     "token_match": 0.5193106312292359,
+     "token_match_ci": [
+      0.45632613510520487,
+      0.5838178294573644
+     ]
+    },
+    {
+     "config": "llama.cpp q6_k cpu",
+     "prompts": 129,
+     "mean_kl": 0.03002762892306208,
+     "mean_kl_ci": [
+      0.02457700866558186,
+      0.036545221983400114
+     ],
+     "max_kl": 0.300077529338613,
+     "top1": 0.9069767441860465,
+     "top1_ci": [
+      0.8527131782945736,
+      0.9534883720930233
+     ],
+     "token_match": 0.532392026578073,
+     "token_match_ci": [
+      0.4670525332225914,
+      0.5973162375415282
+     ]
+    },
+    {
+     "config": "llama.cpp q5_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.06119029263929371,
+     "mean_kl_ci": [
+      0.050833868244064294,
+      0.07257539523466201
+     ],
+     "max_kl": 0.3843814145113681,
+     "top1": 0.8527131782945736,
+     "top1_ci": [
+      0.7906976744186046,
+      0.9147286821705426
+     ],
+     "token_match": 0.42531838316722037,
+     "token_match_ci": [
+      0.3637873754152824,
+      0.486781907530454
+     ]
+    },
+    {
+     "config": "llama.cpp q4_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.09686601102917054,
+     "mean_kl_ci": [
+      0.07196671745173659,
+      0.13361103423729345
+     ],
+     "max_kl": 1.8533706526981835,
+     "top1": 0.813953488372093,
+     "top1_ci": [
+      0.7441860465116279,
+      0.875968992248062
+     ],
+     "token_match": 0.41375968992248063,
+     "token_match_ci": [
+      0.35222868217054265,
+      0.47625968992248063
+     ]
+    }
+   ]
+  },
+  "HuggingFaceTB/SmolLM2-360M-Instruct": {
+   "source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/correctness-extended.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 129,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 129,
+     "mean_kl": 0.0031857714996106038,
+     "mean_kl_ci": [
+      0.002607391431365639,
+      0.0038804629203048925
+     ],
+     "max_kl": 0.028657462629389667,
+     "top1": 0.937984496124031,
+     "top1_ci": [
+      0.8914728682170543,
+      0.9767441860465116
+     ],
+     "token_match": 0.7412790697674418,
+     "token_match_ci": [
+      0.6836240310077519,
+      0.7974806201550387
+     ]
+    },
+    {
+     "config": "onnxruntime fp32 cpu",
+     "prompts": 129,
+     "mean_kl": 4.2709439920266355e-12,
+     "mean_kl_ci": [
+      3.6048234973656983e-12,
+      4.993982943407419e-12
+     ],
+     "max_kl": 2.2437925205110535e-11,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 1.0,
+     "token_match_ci": [
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  "ibm-granite/granite-4.0-350m": {
+   "source": "results/ibm-granite--granite-4.0-350m/correctness-extended.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 129,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 129,
+     "mean_kl": 0.005540385154400122,
+     "mean_kl_ci": [
+      0.003981252319187092,
+      0.007787627666531378
+     ],
+     "max_kl": 0.11906275657172981,
+     "top1": 0.9612403100775194,
+     "top1_ci": [
+      0.9224806201550387,
+      0.9922480620155039
+     ],
+     "token_match": 0.7628511561651097,
+     "token_match_ci": [
+      0.7005574397071491,
+      0.8229301870072219
+     ]
+    },
+    {
+     "config": "onnxruntime fp32 cpu",
+     "prompts": 129,
+     "mean_kl": 7.270483163731703e-12,
+     "mean_kl_ci": [
+      6.24733247341897e-12,
+      8.44317132269277e-12
+     ],
+     "max_kl": 3.945686305667086e-11,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 1.0,
+     "token_match_ci": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "config": "llama.cpp f16 cpu",
+     "prompts": 129,
+     "mean_kl": 8.163916961585106e-05,
+     "mean_kl_ci": [
+      6.558862794715135e-05,
+      0.00010026793393365401
+     ],
+     "max_kl": 0.0006967852922701058,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 0.9859496124031008,
+     "token_match_ci": [
+      0.9709302325581395,
+      0.997577519379845
+     ]
+    },
+    {
+     "config": "llama.cpp q6_k cpu",
+     "prompts": 129,
+     "mean_kl": 0.02934885297172644,
+     "mean_kl_ci": [
+      0.024349197198675773,
+      0.03504457984493576
+     ],
+     "max_kl": 0.20675369501709093,
+     "top1": 0.9069767441860465,
+     "top1_ci": [
+      0.8527131782945736,
+      0.9534883720930233
+     ],
+     "token_match": 0.5843385296873669,
+     "token_match_ci": [
+      0.517441647499787,
+      0.6495434289547661
+     ]
+    },
+    {
+     "config": "llama.cpp q5_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.06540638001660068,
+     "mean_kl_ci": [
+      0.052127824030606,
+      0.08112736349440283
+     ],
+     "max_kl": 0.6773646630068426,
+     "top1": 0.8682170542635659,
+     "top1_ci": [
+      0.8062015503875969,
+      0.9224806201550387
+     ],
+     "token_match": 0.47646626629184763,
+     "token_match_ci": [
+      0.4081509285288355,
+      0.5440904783201295
+     ]
+    },
+    {
+     "config": "llama.cpp q4_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.18627455151219258,
+     "mean_kl_ci": [
+      0.1498268234557469,
+      0.2286137281817197
+     ],
+     "max_kl": 1.3558871436265512,
+     "top1": 0.8062015503875969,
+     "top1_ci": [
+      0.7364341085271318,
+      0.875968992248062
+     ],
+     "token_match": 0.3076227390180879,
+     "token_match_ci": [
+      0.252453165374677,
+      0.3649547803617571
+     ]
+    }
+   ]
+  },
+  "EleutherAI/pythia-410m": {
+   "source": "results/EleutherAI--pythia-410m/correctness-extended.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 129,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 129,
+     "mean_kl": 0.0016233588177361263,
+     "mean_kl_ci": [
+      0.0014122935180030975,
+      0.0018578484283511712
+     ],
+     "max_kl": 0.008559563561544492,
+     "top1": 0.9922480620155039,
+     "top1_ci": [
+      0.9767441860465116,
+      1.0
+     ],
+     "token_match": 0.8410852713178295,
+     "token_match_ci": [
+      0.7902131782945736,
+      0.8885658914728682
+     ]
+    },
+    {
+     "config": "onnxruntime fp32 cpu",
+     "prompts": 129,
+     "mean_kl": 1.4919054711014228e-09,
+     "mean_kl_ci": [
+      1.234879655466357e-09,
+      1.7864057057338263e-09
+     ],
+     "max_kl": 1.0906293740945494e-08,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 1.0,
+     "token_match_ci": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "config": "llama.cpp f16 cpu",
+     "prompts": 129,
+     "mean_kl": 0.00011648613550176905,
+     "mean_kl_ci": [
+      9.893464182230469e-05,
+      0.00013587033768508862
+     ],
+     "max_kl": 0.0005881327339230841,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 0.9500968992248062,
+     "token_match_ci": [
+      0.9215116279069767,
+      0.9748062015503876
+     ]
+    },
+    {
+     "config": "llama.cpp q6_k cpu",
+     "prompts": 129,
+     "mean_kl": 0.011242064295962946,
+     "mean_kl_ci": [
+      0.00950144797505412,
+      0.013367170334560275
+     ],
+     "max_kl": 0.10214842752832301,
+     "top1": 0.9224806201550387,
+     "top1_ci": [
+      0.875968992248062,
+      0.9612403100775194
+     ],
+     "token_match": 0.6424418604651163,
+     "token_match_ci": [
+      0.5784883720930233,
+      0.7054263565891473
+     ]
+    },
+    {
+     "config": "llama.cpp q5_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.018577194419248873,
+     "mean_kl_ci": [
+      0.015606455428695898,
+      0.022033323319052174
+     ],
+     "max_kl": 0.1441248672550862,
+     "top1": 0.8837209302325582,
+     "top1_ci": [
+      0.8217054263565892,
+      0.937984496124031
+     ],
+     "token_match": 0.5377906976744186,
+     "token_match_ci": [
+      0.4728682170542636,
+      0.6022286821705426
+     ]
+    },
+    {
+     "config": "llama.cpp q4_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.05493501771493283,
+     "mean_kl_ci": [
+      0.044104101705594166,
+      0.06762315967334294
+     ],
+     "max_kl": 0.43445765409547316,
+     "top1": 0.8449612403100775,
+     "top1_ci": [
+      0.7751937984496124,
+      0.9069767441860465
+     ],
+     "token_match": 0.37257751937984496,
+     "token_match_ci": [
+      0.31540697674418605,
+      0.43023255813953487
+     ]
+    }
+   ]
+  },
+  "openai-community/gpt2-medium": {
+   "source": "results/openai-community--gpt2-medium/correctness-extended.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 129,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 129,
+     "mean_kl": 0.025259471266109255,
+     "mean_kl_ci": [
+      0.022198098234429454,
+      0.028470958552843015
+     ],
+     "max_kl": 0.11262321668970743,
+     "top1": 0.7906976744186046,
+     "top1_ci": [
+      0.7209302325581395,
+      0.8604651162790697
+     ],
+     "token_match": 0.4316860465116279,
+     "token_match_ci": [
+      0.3696705426356589,
+      0.49612403100775193
+     ]
+    },
+    {
+     "config": "onnxruntime fp32 cpu",
+     "prompts": 129,
+     "mean_kl": 3.283577605289796e-11,
+     "mean_kl_ci": [
+      2.62723870342158e-11,
+      4.0354844420722315e-11
+     ],
+     "max_kl": 2.5728007537461334e-10,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 1.0,
+     "token_match_ci": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "config": "llama.cpp f16 cpu",
+     "prompts": 129,
+     "mean_kl": 1.1474476092055206e-05,
+     "mean_kl_ci": [
+      1.030664191892107e-05,
+      1.2641599197290831e-05
+     ],
+     "max_kl": 3.0961638114128897e-05,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 0.9641472868217055,
+     "token_match_ci": [
+      0.9336240310077519,
+      0.9878875968992248
+     ]
+    },
+    {
+     "config": "llama.cpp q6_k cpu",
+     "prompts": 129,
+     "mean_kl": 0.25910324056172224,
+     "mean_kl_ci": [
+      0.22749471493892848,
+      0.2914750223651938
+     ],
+     "max_kl": 0.9900525646372198,
+     "top1": 0.6124031007751938,
+     "top1_ci": [
+      0.5271317829457365,
+      0.6976744186046512
+     ],
+     "token_match": 0.21511627906976744,
+     "token_match_ci": [
+      0.17248062015503876,
+      0.2611555232558138
+     ]
+    },
+    {
+     "config": "llama.cpp q5_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.2610566407662703,
+     "mean_kl_ci": [
+      0.22949292357123263,
+      0.2939704256089011
+     ],
+     "max_kl": 1.1141580806225964,
+     "top1": 0.6201550387596899,
+     "top1_ci": [
+      0.5348837209302325,
+      0.7054263565891473
+     ],
+     "token_match": 0.22577519379844962,
+     "token_match_ci": [
+      0.1816860465116279,
+      0.2713178294573643
+     ]
+    },
+    {
+     "config": "llama.cpp q4_k_m cpu",
+     "prompts": 129,
+     "mean_kl": 0.26258604282602627,
+     "mean_kl_ci": [
+      0.23023426156614354,
+      0.2974972051471437
+     ],
+     "max_kl": 1.0937059114150056,
+     "top1": 0.5891472868217055,
+     "top1_ci": [
+      0.5038759689922481,
+      0.6744186046511628
+     ],
+     "token_match": 0.2126937984496124,
+     "token_match_ci": [
+      0.16812015503875968,
+      0.25920542635658916
+     ]
+    }
+   ]
+  }
+ },
+ "gpu_21": {
+  "source": "results/Qwen--Qwen2.5-0.5B-Instruct/correctness.json",
+  "reference": "hf fp32 cpu",
+  "prompts": 21,
+  "results": [
+   {
+    "config": "hf fp32 cuda",
+    "prompts": 21,
+    "mean_kl": 1.7293811231735542e-11,
+    "mean_kl_ci": [
+     9.669827834254883e-12,
+     2.6319295994031055e-11
+    ],
+    "max_kl": 7.602023678366633e-11,
+    "top1": 1.0,
+    "top1_ci": [
+     1.0,
+     1.0
+    ],
+    "token_match": 1.0,
+    "token_match_ci": [
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "config": "hf fp16 cuda",
+    "prompts": 21,
+    "mean_kl": 3.382571594986873e-05,
+    "mean_kl_ci": [
+     2.0277986746880977e-05,
+     5.0383682615361665e-05
+    ],
+    "max_kl": 0.00014341889263698318,
+    "top1": 1.0,
+    "top1_ci": [
+     1.0,
+     1.0
+    ],
+    "token_match": 1.0,
+    "token_match_ci": [
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "config": "hf int8 cuda",
+    "prompts": 21,
+    "mean_kl": 0.014375235204947889,
+    "mean_kl_ci": [
+     0.009899978861837156,
+     0.01939914860142896
+    ],
+    "max_kl": 0.04346237875068135,
+    "top1": 0.9047619047619048,
+    "top1_ci": [
+     0.7619047619047619,
+     1.0
+    ],
+    "token_match": 0.6279761904761905,
+    "token_match_ci": [
+     0.45535714285714285,
+     0.7946428571428571
+    ]
+   },
+   {
+    "config": "hf int4 cuda",
+    "prompts": 21,
+    "mean_kl": 0.3426567219849541,
+    "mean_kl_ci": [
+     0.23437596662346022,
+     0.4625116902656938
+    ],
+    "max_kl": 1.0183102294066686,
+    "top1": 0.7142857142857143,
+    "top1_ci": [
+     0.5238095238095238,
+     0.9047619047619048
+    ],
+    "token_match": 0.3125,
+    "token_match_ci": [
+     0.17559523809523808,
+     0.4642857142857143
+    ]
+   },
+   {
+    "config": "llama.cpp q8 cpu",
+    "prompts": 21,
+    "mean_kl": 0.033187740175877965,
+    "mean_kl_ci": [
+     0.018326818511821063,
+     0.053799123670933396
+    ],
+    "max_kl": 0.20618325071756285,
+    "top1": 0.9047619047619048,
+    "top1_ci": [
+     0.7619047619047619,
+     1.0
+    ],
+    "token_match": 0.5803571428571429,
+    "token_match_ci": [
+     0.4226190476190476,
+     0.7380952380952381
+    ]
+   },
+   {
+    "config": "onnxruntime fp32 cpu",
+    "prompts": 21,
+    "mean_kl": 1.6343234381615266e-11,
+    "mean_kl_ci": [
+     9.982865291578667e-12,
+     2.4100281980530185e-11
+    ],
+    "max_kl": 6.798893380568293e-11,
+    "top1": 1.0,
+    "top1_ci": [
+     1.0,
+     1.0
+    ],
+    "token_match": 1.0,
+    "token_match_ci": [
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "thread_noise": {
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+   "source": "results/Qwen--Qwen2.5-0.5B-Instruct/thread_noise.json",
+   "model": "Qwen/Qwen2.5-0.5B-Instruct",
+   "prompts": 21,
+   "threads": [
+    1,
+    4,
+    8,
+    20
+   ],
+   "batches": [
+    2,
+    4,
+    8
+   ],
+   "engines": {
+    "hf": {
+     "threads=4": {
+      "bit_identical": false,
+      "max_abs_diff": 8.58306884765625e-05,
+      "mean_kl": 8.994647754794507e-12,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": false,
+      "max_abs_diff": 8.58306884765625e-05,
+      "mean_kl": 6.535019338671693e-12,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": false,
+      "max_abs_diff": 9.608268737792969e-05,
+      "mean_kl": 9.807229584974508e-12,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "batch=2": {
+      "bit_identical": false,
+      "max_abs_diff": 6.723403930664062e-05,
+      "mean_kl": 1.4904231294535207e-11,
+      "top1_changed": 0
+     },
+     "batch=4": {
+      "bit_identical": false,
+      "max_abs_diff": 9.250640869140625e-05,
+      "mean_kl": 1.482045759734815e-11,
+      "top1_changed": 0
+     },
+     "batch=8": {
+      "bit_identical": false,
+      "max_abs_diff": 0.0001087188720703125,
+      "mean_kl": 1.2801565216167619e-11,
+      "top1_changed": 0
+     },
+     "baseline": "threads=1"
+    },
+    "llamacpp": {
+     "threads=4": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "baseline": "threads=1"
+    },
+    "onnx": {
+     "threads=4": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "baseline": "threads=1"
+    }
+   }
+  },
+  "HuggingFaceTB/SmolLM2-360M-Instruct": {
+   "source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/thread_noise.json",
+   "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+   "prompts": 21,
+   "threads": [
+    1,
+    4,
+    8,
+    20
+   ],
+   "batches": [
+    2,
+    4,
+    8
+   ],
+   "engines": {
+    "hf": {
+     "threads=4": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": false,
+      "max_abs_diff": 2.765655517578125e-05,
+      "mean_kl": 2.1156591675889838e-12,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": false,
+      "max_abs_diff": 3.0517578125e-05,
+      "mean_kl": 2.7227505471791386e-12,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "batch=2": {
+      "bit_identical": false,
+      "max_abs_diff": 3.0517578125e-05,
+      "mean_kl": 3.4440858586383862e-12,
+      "top1_changed": 0
+     },
+     "batch=4": {
+      "bit_identical": false,
+      "max_abs_diff": 2.765655517578125e-05,
+      "mean_kl": 3.2178469862666014e-12,
+      "top1_changed": 0
+     },
+     "batch=8": {
+      "bit_identical": false,
+      "max_abs_diff": 3.123283386230469e-05,
+      "mean_kl": 2.609995736008995e-12,
+      "top1_changed": 0
+     },
+     "baseline": "threads=1"
+    },
+    "llamacpp": {
+     "threads=4": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "baseline": "threads=1"
+    },
+    "onnx": {
+     "threads=4": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=8": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "threads=20": {
+      "bit_identical": true,
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0,
+      "top1_changed": 0,
+      "token_match": 1.0
+     },
+     "baseline": "threads=1"
+    }
+   }
+  }
+ }
+}
