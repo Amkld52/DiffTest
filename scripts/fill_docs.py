@@ -67,7 +67,7 @@ def q8_analysis():
     header = ["model", "weight rel. error (Q8_0 sim.)", "block max/mean", "block max/mean p99",
               "weight kurtosis (median / max)", "activation max/mean (median / p99)",
               "activation kurtosis (median)", "llama.cpp 16-bit KL", "llama.cpp Q8_0 KL"]
-    rows = [[mark_model(m), fmt(v["rel_error"]), fmt(v["block_ratio_mean"]), fmt(v["block_ratio_p99"]),
+    rows = [[analysis_name(m, v["q8_setup"]), fmt(v["rel_error"]), fmt(v["block_ratio_mean"]), fmt(v["block_ratio_p99"]),
              f"{fmt(v['kurtosis_median'])} / {fmt(v['kurtosis_max'])}",
              f"{fmt(v['act_ratio_median'])} / {fmt(v['act_ratio_p99'])}",
              fmt(v["act_kurtosis_median"]), fmt(v["f16_mean_kl"]), fmt(v["q8_mean_kl"])]
@@ -85,10 +85,10 @@ def q8_ranks():
     rows = []
     for key, label in stats:
         have = [(m, v[key]) for m, v in d.items() if v[key] is not None]
-        order = " > ".join(m for m, _ in sorted(have, key=lambda x: -x[1]))
-        if key in ("q8_mean_kl", "f16_mean_kl"):  # measured on Qwen's official files
-            order = mark_model(order)
-        rows.append([label, order])
+        # the KL rows name the llama.cpp file each model used
+        names = {m: analysis_name(m, v["q8_setup"]) if key.endswith("mean_kl") else m
+                 for m, v in d.items()}
+        rows.append([label, " > ".join(names[m] for m, _ in sorted(have, key=lambda x: -x[1]))])
     return table(["statistic", "models, highest first"], rows)
 
 
@@ -98,7 +98,7 @@ def q8_excess():
     rows = []
     for m, v in d.items():
         f16, q8 = v["f16_mean_kl"], v["q8_mean_kl"]
-        rows.append([mark_model(m), fmt(f16), fmt(q8), fmt(None if f16 is None else q8 - f16),
+        rows.append([analysis_name(m, v["q8_setup"]), fmt(f16), fmt(q8), fmt(None if f16 is None else q8 - f16),
                      fmt(None if f16 is None else f16 / q8, 2)])
     return table(["model", "llama.cpp 16-bit KL", "llama.cpp Q8_0 KL",
                   "Q8_0 minus 16-bit", "share of Q8_0 KL already in 16-bit"], rows)
@@ -377,6 +377,13 @@ def mark_model(name):
     return name.replace("Qwen2.5-0.5B", f"Qwen2.5-0.5B ({DIFFERENT_WEIGHTS})")
 
 
+def analysis_name(name, q8_setup):
+    """Model name in a table built on the model's own llama.cpp Q8 setup:
+    'Qwen2.5-0.5B (self-converted)' when that is a file made here from the HF
+    weights, labelled as different weights when it is Qwen's official file."""
+    return f"{name} (self-converted)" if "selfconv" in q8_setup else mark_model(name)
+
+
 def setup_name(model, setup):
     """Display name of a setup, labelled when it is an official Qwen GGUF."""
     name = SETUP_NAMES.get(setup, setup)
@@ -389,7 +396,7 @@ def main_results():
     """Q8_0, bf16 and ONNX vs HF fp32 on the 129 prompts, every model."""
     rows = []
     for m in read("results_summary.json"):
-        for setup in ["llama.cpp q8 cpu", "hf bf16 cpu", "onnxruntime fp32 cpu"]:
+        for setup in [m["q8_setup"], "hf bf16 cpu", "onnxruntime fp32 cpu"]:
             if setup in m["setups"]:
                 d = m["setups"][setup]
                 rows.append([m["name"], setup_name(m["name"], setup), with_ci(d, "mean_kl"),
@@ -425,10 +432,10 @@ def gpu_21():
 def categories_129():
     """llama.cpp Q8_0 mean KL per category, 129 prompts."""
     summary = read("results_summary.json")
-    cats = list(summary[0]["setups"]["llama.cpp q8 cpu"]["per_category"])
-    rows = [[c] + [with_ci(m["setups"]["llama.cpp q8 cpu"]["per_category"][c], "mean_kl")
+    cats = list(summary[0]["setups"][summary[0]["q8_setup"]]["per_category"])
+    rows = [[c] + [with_ci(m["setups"][m["q8_setup"]]["per_category"][c], "mean_kl")
                    for m in summary] for c in cats]
-    return table(["category"] + [mark_model(m["name"]) for m in summary], rows)
+    return table(["category"] + [analysis_name(m["name"], m["q8_setup"]) for m in summary], rows)
 
 
 def categories_varied():
@@ -441,13 +448,51 @@ def categories_varied():
     rows.append(["top-1 (all)"] + [with_ci(m["varied"], "top1", 2) for m in summary])
     rows.append(["prompts left out"] + [", ".join(m["varied"].get("excluded_prompts", [])) or "none"
                                         for m in summary])
-    return table(["category"] + [mark_model(m["name"]) for m in summary], rows)
+    return table(["category"] + [analysis_name(m["name"], m["q8_setup"]) for m in summary], rows)
+
+
+def model_order():
+    """Models ordered by llama.cpp Q8_0 mean KL on each prompt set (results_summary.json)."""
+    summary = read("results_summary.json")
+    rows = []
+    for label, get in [("extended (129)", lambda m: m["setups"][m["q8_setup"]]),
+                       ("varied (105)", lambda m: m["varied"])]:
+        order = sorted(summary, key=lambda m: -get(m)["mean_kl"])
+        rows.append([label, " > ".join(analysis_name(m["name"], m["q8_setup"]) for m in order)])
+    same = rows[0][1] == rows[1][1]
+    rows.append(["same order on both sets", "yes" if same else "no"])
+    return table(["prompt set", "models, largest Q8_0 mean KL first"], rows)
+
+
+def layer_gap():
+    """Per-layer gap from HF fp32 summarised (results_summary.json, layers)."""
+    rows = []
+    for m in read("results_summary.json"):
+        q8 = m["layers"][m["q8_setup"]]
+        hidden = sorted(q8, key=int)[1:-1]  # skip embeddings (0) and the final norm
+        for setup in [m["q8_setup"], "hf bf16 cpu", "onnxruntime fp32 cpu"]:
+            if setup not in m["layers"]:
+                continue
+            v = m["layers"][setup]
+            values = [v[k] for k in hidden]
+            above = ("–" if setup != m["q8_setup"] or "hf bf16 cpu" not in m["layers"] else
+                     f"{sum(v[k] > m['layers']['hf bf16 cpu'][k] for k in hidden)} of {len(hidden)}")
+            rows.append([m["name"], setup_name(m["name"], setup), fmt(v["1"]),
+                         fmt(sorted(values)[len(values) // 2]), fmt(v[max(v, key=int)]),
+                         fmt(max(values) / v["1"] if v["1"] > 0 else None, 2), above])
+    return table(["model", "setup", "layer 1", "median over hidden layers",
+                  "after the final norm", "largest hidden layer / layer 1",
+                  "hidden layers where Q8_0 is above bf16"], rows)
 
 
 def pairwise_models():
     """Paired differences in Q8_0 mean KL between models (analysis.json)."""
-    d = read("analysis.json")["pairwise_models"]
-    rows = [[mark_model(pair), fmt(v["mean_diff"]), f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}]",
+    a = read("analysis.json")
+    d = a["pairwise_models"]
+
+    def label(pair):
+        return " - ".join(analysis_name(m, a["q8_setup"][m]) for m in pair.split(" - "))
+    rows = [[label(pair), fmt(v["mean_diff"]), f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}]",
              "yes" if v["ci"][0] > 0 or v["ci"][1] < 0 else "no"] for pair, v in d.items()]
     return table(["models (first minus second)", "difference in mean KL", "95% CI",
                   "excludes 0"], rows)
@@ -455,11 +500,11 @@ def pairwise_models():
 
 def divergence():
     """Where llama.cpp Q8_0's generated text first differs (analysis.json)."""
-    d = read("analysis.json")["divergence"]
+    a = read("analysis.json")
     rows = []
-    for m, setups in d.items():
-        v = setups["llama.cpp q8 cpu"]
-        rows.append([mark_model(m), fmt(v["share_identical_16"], 2), fmt(v["share_diverge_at_0"], 2),
+    for m, setups in a["divergence"].items():
+        v = setups[a["q8_setup"][m]]
+        rows.append([analysis_name(m, a["q8_setup"][m]), fmt(v["share_identical_16"], 2), fmt(v["share_diverge_at_0"], 2),
                      fmt(v["median_first_div"]), fmt(v["share_match_after_div"], 2)])
     return table(["model", "share: all 16 tokens identical", "share: differs at token 0",
                   "median first differing token", "share of later tokens still matching"], rows)
@@ -467,13 +512,102 @@ def divergence():
 
 def margin_auc():
     """What predicts a top-token change under Q8_0 (analysis.json)."""
-    d = read("analysis.json")["layers"]
-    rows = [[mark_model(m), v["n_changed"], fmt(v["auc_small_ref_margin"], 2), fmt(v["auc_mean_layer_rel_l2"], 2),
-             fmt(v["auc_last_layer_rel_l2"], 2), fmt(v["median_margin_changed"]),
-             fmt(v["median_margin_same"])] for m, v in d.items()]
-    return table(["model", "prompts whose top token changed", "AUC: small reference margin",
-                  "AUC: mean layer gap", "AUC: last layer gap", "median margin (changed)",
+    a = read("analysis.json")
+    rows = [[analysis_name(m, a["q8_setup"][m]), v["n_changed"], auc_cell(v, "auc_small_ref_margin"),
+             auc_cell(v, "auc_mean_layer_rel_l2"), auc_cell(v, "auc_last_layer_rel_l2"),
+             fmt(v["median_margin_changed"]), fmt(v["median_margin_same"])]
+            for m, v in a["layers"].items()]
+    return table(["model", "prompts whose top token changed",
+                  "AUC: small reference margin [95% CI]", "AUC: mean layer gap [95% CI]",
+                  "AUC: last layer gap [95% CI]", "median margin (changed)",
                   "median margin (unchanged)"], rows)
+
+
+def shared_prompts():
+    """Prompts among the ten largest Q8_0 KLs of two or more models (analysis.json)."""
+    a = read("analysis.json")["prompts"]
+    rows = [[p["id"], repr(p["text"]), p["category"], p["models"]] for p in a["shared_top10"]]
+    rows.append(["(expected per pair of models if the lists were random)", "", "",
+                 fmt(a["expected_pair_overlap_if_random"], 2)])
+    return table(["prompt", "text", "category", "models with it in their top ten"], rows)
+
+
+def auc_cell(v, key):
+    """'AUC [low, high]', with 'no interval' when too few prompts changed."""
+    ci = v.get(f"{key}_ci")
+    tail = f" [{fmt(ci[0], 2)}, {fmt(ci[1], 2)}]" if ci else " (no interval: 1 prompt)"
+    return fmt(v[key], 2) + tail
+
+
+def diff_cell(v):
+    """'difference [low, high]' of a paired difference, with whether it excludes 0."""
+    lo, hi = v["ci"]
+    return (f"{fmt(v['mean_diff'])} [{fmt(lo)}, {fmt(hi)}], "
+            + ("excludes 0" if lo > 0 or hi < 0 else "includes 0"))
+
+
+def qwen_findings():
+    """Each Qwen finding with the official Q8_0 file and with the self-converted
+    one (analysis.json, results_summary.json, sample_size.json)."""
+    a, z = read("analysis.json"), read("sample_size.json")
+    q = "Qwen2.5-0.5B"
+    off, new = a["qwen_official"][q], {k: a[k][q] for k in ["layers", "noise"]}
+    new["divergence"] = a["divergence"][q][a["q8_setup"][q]]
+    summ = next(m for m in read("results_summary.json") if m["name"] == q)
+    sc, of = summ["setups"][summ["q8_setup"]], summ["setups"]["llama.cpp q8 cpu"]
+
+    def hidden_median(v):
+        values = sorted(v[k] for k in sorted(v, key=int)[1:-1])
+        return values[len(values) // 2]
+    rows = [
+        ["mean KL, extended set [95% CI]", with_ci(of, "mean_kl"), with_ci(sc, "mean_kl"),
+         "results_summary"],
+        ["mean KL, varied set [95% CI]", with_ci(summ["varied_official"], "mean_kl"),
+         with_ci(summ["varied"], "mean_kl"), "results_summary"],
+        ["Q8_0 minus HF bf16, mean KL [95% CI]", diff_cell(off["q8 - bf16"]),
+         diff_cell(a["pairwise_setups"][q]["q8 - bf16"]), "analysis"],
+        ["prompts whose top token changed (of 129)", off["layers"]["n_changed"],
+         new["layers"]["n_changed"], "analysis"],
+        ["AUC: small reference margin predicts a change", auc_cell(off["layers"], "auc_small_ref_margin"),
+         auc_cell(new["layers"], "auc_small_ref_margin"), "analysis"],
+        ["AUC: mean layer gap predicts a change", auc_cell(off["layers"], "auc_mean_layer_rel_l2"),
+         auc_cell(new["layers"], "auc_mean_layer_rel_l2"), "analysis"],
+        ["AUC: last layer gap predicts a change", auc_cell(off["layers"], "auc_last_layer_rel_l2"),
+         auc_cell(new["layers"], "auc_last_layer_rel_l2"), "analysis"],
+        ["share of prompts: all 16 tokens identical", fmt(off["divergence"]["share_identical_16"], 2),
+         fmt(new["divergence"]["share_identical_16"], 2), "analysis"],
+        ["share of prompts: Q8_0 KL above HF bf16's 99th percentile",
+         fmt(off["noise"]["share_q8_above_bf16_p99"], 2),
+         fmt(new["noise"]["share_q8_above_bf16_p99"], 2), "analysis"],
+        [("median layer gap over hidden layers (HF bf16: "
+          f"{fmt(hidden_median(summ['layers']['hf bf16 cpu']))})"),
+         fmt(hidden_median(summ["layers"]["llama.cpp q8 cpu"])),
+         fmt(hidden_median(summ["layers"][summ["q8_setup"]])), "results_summary"],
+        ["prompts until CI width / mean <= 0.5", z["qwen_official"][q]["n_precise_mean"] or "not reached",
+         z["models"][q]["n_precise_mean"] or "not reached", "sample_size"],
+    ]
+    return table(["finding", "official Q8_0 (different weights)",
+                  "self-converted Q8_0 (HF weights)", "source (docs/figures/*.json)"], rows)
+
+
+def qwen_pairs():
+    """Qwen vs every other model, official and self-converted Q8_0 (analysis.json,
+    sample_size.json)."""
+    a, z = read("analysis.json"), read("sample_size.json")
+    q = "Qwen2.5-0.5B"
+    off = a["qwen_official"][q]["pairwise_models"]
+    rows = []
+    for pair, v in a["pairwise_models"].items():
+        if not pair.startswith(q):
+            continue
+        other = pair.split(" - ")[1]
+        key = f"{q} vs {other}"
+        rows.append([other, diff_cell(off[pair]), diff_cell(v),
+                     z["qwen_official_pairs"][key]["n_stable"] or "not reached",
+                     z["pairs"][key]["n_stable"] or "not reached"])
+    return table(["Qwen2.5-0.5B minus", "official Q8_0: difference in mean KL [95% CI]",
+                  "self-converted Q8_0: difference [95% CI]",
+                  "official: order stable from n prompts", "self-converted: stable from n"], rows)
 
 
 def noise_floor():
@@ -503,12 +637,34 @@ def noise_floor():
 def prompt_count():
     """Precision of the mean and stability of model order (sample_size.json)."""
     d = read("sample_size.json")
-    rows = [[mark_model(m), fmt(v["full_mean_kl"]), fmt(v["rel_ci_width"][-1], 2),
+    rows = [[analysis_name(m, d["q8_setup"][m]), fmt(v["full_mean_kl"]), fmt(v["rel_ci_width"][-1], 2),
              v["n_precise_mean"] or "not reached", v["n_stable_q8_vs_bf16"] or "no bf16 data"]
             for m, v in d["models"].items()]
     return table(["model", "Q8_0 mean KL (129)", "CI width / mean at 129",
                   f"prompts until CI width / mean <= {d['stable_rel_width']}",
                   "prompts until Q8_0-vs-bf16 order is stable"], rows)
+
+
+def prompt_count_widths():
+    """CI width / mean of Q8_0 mean KL at every subset size (sample_size.json)."""
+    d = read("sample_size.json")
+    rows = [[analysis_name(m, d["q8_setup"][m]), fmt(v["full_mean_kl"], 2)]
+            + [f"{w:.2f}" for w in v["rel_ci_width"]]
+            + [v["n_precise_mean"] or "not reached", v["n_stable_q8_vs_bf16"] or "no bf16 data"]
+            for m, v in d["models"].items()]
+    return table(["model", "mean KL (129)"] + [f"n={n}" for n in d["sizes"]]
+                 + ["precise from n", "Q8_0 vs bf16 order stable from n"], rows)
+
+
+def prompt_count_pairs():
+    """Share of subsets keeping the full-sample order of two models (sample_size.json)."""
+    d = read("sample_size.json")
+
+    def label(pair):
+        return " vs ".join(analysis_name(m, d["q8_setup"][m]) for m in pair.split(" vs "))
+    rows = [[label(pair), *(f"{x:.2f}" for x in v["share_same_order"]), v["n_stable"] or "not reached"]
+            for pair, v in d["pairs"].items()]
+    return table(["pair"] + [f"n={n}" for n in d["sizes"]] + ["stable from n"], rows)
 
 
 def detectable():
@@ -601,10 +757,61 @@ def recommender(name="recommender_eval.json"):
     """Recommender picks for example limits (recommender_eval.json)."""
     d = read(name)
     limits = [f"KL <= {fmt(a)}, top-1 >= {fmt(t)}" for a, t in d["limits"]]
-    rows = [[m] + [setup_name(m, r["pick"]) if r["pick"] else "none" for r in picks]
-            for m, picks in d["picks"].items()]
+    rows = [[m] + [pick_cell(m, r) for r in picks] for m, picks in d["picks"].items()]
     rows.append(["agrees with raw-data pick"] + [str(d["agree"])] * len(limits))
     return table(["model"] + limits, rows)
+
+
+def pick_cell(model, r):
+    """One recommender pick; 'tie: A / B / ...' (fastest median first) when
+    other passing setups' speed ranges overlap the pick's."""
+    if not r["pick"]:
+        return "none"
+    if r["tied"]:
+        return "tie: " + " / ".join(setup_name(model, c) for c in [r["pick"]] + r["tied"])
+    return setup_name(model, r["pick"])
+
+
+def engine_of(setup):
+    """'HF', 'ONNX Runtime' or 'llama.cpp' for a setup label."""
+    return {"hf": "HF", "onnxruntime": "ONNX Runtime"}.get(setup.split()[0], "llama.cpp")
+
+
+def speed_spread():
+    """Run-to-run spread of the clean speeds, per engine (speed_clean.json):
+    (fastest - slowest) / median and SD / mean of each setup's five runs."""
+    d = read("speed_clean.json")
+    by = {}
+    for v in d.values():
+        for setup, r in v["setups"].items():
+            by.setdefault(engine_of(setup), []).append(
+                ((r["max"] - r["min"]) / r["median"], r["sd"] / r["mean"]))
+    rows = []
+    for engine, values in by.items():
+        ranges = sorted(x for x, _ in values)
+        cvs = sorted(y for _, y in values)
+        rows.append([engine, len(values), fmt(ranges[len(ranges) // 2], 2), fmt(ranges[-1], 2),
+                     fmt(cvs[len(cvs) // 2], 2), fmt(cvs[-1], 2)])
+    return table(["engine", "setups (all models)", "range / median: median over setups",
+                  "range / median: largest", "SD / mean: median", "SD / mean: largest"], rows)
+
+
+def speed_sessions():
+    """How far each setup's median moved between benchmark sessions, next to its
+    spread within the clean session (speed_clean.json)."""
+    d = read("speed_clean.json")
+    names = {"runs5": "earlier 5-run session", "first": "first 3-run session"}
+    rows = []
+    for key, label in names.items():
+        both = [(r, r["earlier"][key]) for v in d.values() for r in v["setups"].values()
+                if key in r["earlier"]]
+        outside = sum(not r["min"] <= e["median"] <= r["max"] for r, e in both)
+        moves = sorted(abs(e["change"]) / e["median"] for _, e in both)
+        rows.append([label, len(both), f"{outside} of {len(both)}",
+                     fmt(moves[len(moves) // 2], 2), fmt(moves[-1], 2)])
+    return table(["earlier session", "setups measured in both",
+                  "earlier median outside this session's slowest-fastest range",
+                  "change in median / earlier median: median", "largest"], rows)
 
 
 def recommender_clean():
@@ -630,6 +837,10 @@ def thread_noise():
 TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups": all_setups, "gpu_21": gpu_21,
           "categories_129": categories_129, "categories_varied": categories_varied,
           "pairwise_models": pairwise_models, "divergence": divergence, "margin_auc": margin_auc,
+          "model_order": model_order, "layer_gap": layer_gap, "qwen_findings": qwen_findings,
+          "qwen_pairs": qwen_pairs, "shared_prompts": shared_prompts, "prompt_count_widths": prompt_count_widths,
+          "prompt_count_pairs": prompt_count_pairs, "speed_spread": speed_spread,
+          "speed_sessions": speed_sessions,
           "noise_floor": noise_floor, "prompt_count": prompt_count, "detectable": detectable,
           "detectable_setups": detectable_setups, "speed": speed, "speed_clean": speed_clean, "speed_clean_state": speed_clean_state, "recommender": recommender, "recommender_clean": recommender_clean,
           "thread_noise": thread_noise,

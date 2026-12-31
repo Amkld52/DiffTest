@@ -20,7 +20,9 @@ measures properties that might explain how much Q8 changes the outputs:
 and puts them next to the measured llama.cpp mean KLs vs HF fp32 from each
 model's results/<model>/correctness-extended.json: Q8_0, and the 16-bit GGUF
 (F16, or BF16 for Granite) where it was run. The 16-bit value shows how far
-llama.cpp already is from fp32 before any 8-bit rounding.
+llama.cpp already is from fp32 before any 8-bit rounding. The llama.cpp setups
+are benchmark.analysis_config(model): for Qwen2.5-0.5B the files made here
+from the HF weights; its official files' KLs are kept as "*_official".
 
 Five models: nothing here can be tested statistically. Writes
 docs/figures/q8_error_analysis.json and docs/figures/q8-error-analysis.svg.
@@ -140,7 +142,7 @@ def figure(result):
     """One small panel per statistic: the statistic (x) against Q8 mean KL (y)."""
     from html import escape
 
-    from results_figures import LogAxis, paint, svg_open
+    from results_figures import LogAxis, paint, q8_note, svg_open
     stats = [("rel_error", "weight rel. error after Q8_0"),
              ("block_ratio_mean", "weight block max/mean"),
              ("kurtosis_median", "weight kurtosis (median)"),
@@ -173,8 +175,9 @@ def figure(result):
         for name, m in result["models"].items():
             cx, cy = x(m[key]), ky(m["q8_mean_kl"])
             tip = f"{name}: {label} {m[key]:.4g}, Q8 KL {m['q8_mean_kl']:.4f}"
-            # GPT-2 and Qwen sit close together: GPT-2's label goes below its dot.
-            ly = cy + 14 if name.startswith("GPT") else cy - 6
+            # Labels go above the dots, except GPT-2's and SmolLM2's: those
+            # sit just above another model's dot, so they go below theirs.
+            ly = cy + 14 if name.startswith(("GPT", "SmolLM2")) else cy - 6
             out.append(f'<g><title>{escape(tip)}'
                        f'</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.5" {paint("f", "s1")} '
                        f'stroke="#fcfcfb" stroke-width="2"/>'
@@ -184,6 +187,7 @@ def figure(result):
                "fp32 (129 prompts, log scale). x: the statistic named under each panel.</text>")
     out.append(f'<text x="16" y="66" {paint("f", "ink2")}>One dot per model. With five '
                "models, no pattern here is statistically meaningful.</text>")
+    q8_note(out, width, height - 8)  # bottom strip: the title and notes fill the top
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -197,8 +201,12 @@ def main():
         corr_file = b.results_dir() / "correctness-extended.json"
         corr = {r["config"]: r["mean_kl"] for r in
                 json.loads(corr_file.read_text(encoding="utf-8"))["results"]}
-        row["q8_mean_kl"] = corr["llama.cpp q8 cpu"]
-        row["f16_mean_kl"] = corr.get("llama.cpp f16 cpu")  # None if not run
+        row["q8_setup"] = b.analysis_config(model_id)
+        row["q8_mean_kl"] = corr[row["q8_setup"]]
+        row["f16_mean_kl"] = corr.get(b.analysis_config(model_id, "f16"))  # None if not run
+        if row["q8_setup"] != "llama.cpp q8 cpu":  # official files, for comparison
+            row["q8_mean_kl_official"] = corr["llama.cpp q8 cpu"]
+            row["f16_mean_kl_official"] = corr.get("llama.cpp f16 cpu")
         row["kl_source"] = str(corr_file)
         result["models"][short] = row
         print(f"  {row}", flush=True)

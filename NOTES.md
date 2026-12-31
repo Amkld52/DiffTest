@@ -1101,3 +1101,30 @@ so the gap is not from the 8-bit weights; its cause is open.
   in the raw log; the committed summary keeps how often another process (all
   were the code editor's) used more than 5% of a core.
 - During the benchmark only file edits and one sub-second test run were done.
+
+## Qwen analyses with the self-converted files; speed sessions; recommender ties
+
+- `benchmark.analysis_config(model, kind)` names the llama.cpp setup the
+  analyses use: for Qwen2.5-0.5B the self-converted Q8_0 / F16, for every
+  other model the usual file. `deep_analysis.py`, `results_figures.py`,
+  `sample_size.py` and `q8_error_analysis.py` use it; each output records
+  the setup (`q8_setup`) and keeps the official Qwen file's results apart
+  (`qwen_official`, `varied_official`, `*_official`) for comparison. The
+  other four models' numbers are unchanged (checked against the committed
+  files before overwriting them).
+- `deep_analysis.py` adds bootstrap 95% intervals to the three AUCs
+  (prompts resampled, 2,000 times, seed 0). They show that Granite's and
+  GPT-2's last-layer AUCs exclude 0.5, in opposite directions.
+- Docs: results.md ("What changed for Qwen", model order, layer-gap table,
+  shared prompts), prompt_count.md (its hand-typed tables are now
+  generated), q8_error_analysis.md, gguf_provenance.md, notices in
+  three_models.md and sample_size.md. The AUC definition in results.md
+  said "smaller layer gap"; the code measures a larger one (fixed).
+- Speed: results.md now says speeds are only comparable within one session
+  (table speed_sessions) and summarises the run-to-run spread per engine
+  (speed_spread). Correction to the entry above: HF and ONNX Runtime are
+  usually narrow, but a few of their setups have one slow run.
+- `recommend.py` returns `confident` (added key) and, when another passing
+  setup's speed range overlaps the pick's, prints no single winner; the
+  docs table shows "tie: ...". `recommend_eval.evaluate()` is used by
+  reproduce.py, which now also checks recommender_eval_clean.json.

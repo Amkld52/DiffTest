@@ -62,3 +62,14 @@ def test_quantize_writes_a_q8_file(tmp_path):
     dst = tmp_path / "q8.gguf"
     quantize_gguf.quantize(src, dst, "q8_0")
     assert dst.exists() and dst.stat().st_size > 0
+
+
+def test_analysis_config_uses_the_self_converted_qwen_files():
+    import benchmark as b
+    assert b.analysis_config("Qwen/Qwen2.5-0.5B-Instruct") == "llama.cpp q8 selfconv cpu"
+    assert b.analysis_config("Qwen/Qwen2.5-0.5B-Instruct", "f16") == "llama.cpp f16 selfconv cpu"
+    assert b.analysis_config("EleutherAI/pythia-410m") == "llama.cpp q8 cpu"
+    # every label it can return is a real setup
+    for model in ["Qwen/Qwen2.5-0.5B-Instruct", "EleutherAI/pythia-410m"]:
+        for kind in ["q8", "f16"]:
+            assert b.analysis_config(model, kind) in b.CONFIGS

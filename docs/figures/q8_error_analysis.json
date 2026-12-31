@@ -13,8 +13,11 @@
    "act_ratio_median": 23.84463942257687,
    "act_ratio_p99": 59.07582939154218,
    "act_kurtosis_median": 53.18128768006122,
-   "q8_mean_kl": 0.02978302766072173,
-   "f16_mean_kl": 0.026432443015483795,
+   "q8_setup": "llama.cpp q8 selfconv cpu",
+   "q8_mean_kl": 0.004065261966760245,
+   "f16_mean_kl": 5.648351750001023e-06,
+   "q8_mean_kl_official": 0.02978302766072173,
+   "f16_mean_kl_official": 0.026432443015483795,
    "kl_source": "results/Qwen--Qwen2.5-0.5B-Instruct/correctness-extended.json"
   },
   "SmolLM2-360M": {
@@ -29,6 +32,7 @@
    "act_ratio_median": 39.97048791536234,
    "act_ratio_p99": 88.59716591656995,
    "act_kurtosis_median": 178.7571653045116,
+   "q8_setup": "llama.cpp q8 cpu",
    "q8_mean_kl": 0.0031857714996106038,
    "f16_mean_kl": null,
    "kl_source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/correctness-extended.json"
@@ -45,6 +49,7 @@
    "act_ratio_median": 37.19549116083873,
    "act_ratio_p99": 68.0890079922757,
    "act_kurtosis_median": 148.9629476091672,
+   "q8_setup": "llama.cpp q8 cpu",
    "q8_mean_kl": 0.005540385154400122,
    "f16_mean_kl": 8.163916961585106e-05,
    "kl_source": "results/ibm-granite--granite-4.0-350m/correctness-extended.json"
@@ -61,6 +66,7 @@
    "act_ratio_median": 24.290040696501006,
    "act_ratio_p99": 59.90399705496008,
    "act_kurtosis_median": 73.85645875806955,
+   "q8_setup": "llama.cpp q8 cpu",
    "q8_mean_kl": 0.0016233588177361263,
    "f16_mean_kl": 0.00011648613550176905,
    "kl_source": "results/EleutherAI--pythia-410m/correctness-extended.json"
@@ -77,6 +83,7 @@
    "act_ratio_median": 39.22141116277621,
    "act_ratio_p99": 76.98320895258877,
    "act_kurtosis_median": 173.46266565218113,
+   "q8_setup": "llama.cpp q8 cpu",
    "q8_mean_kl": 0.025259471266109255,
    "f16_mean_kl": 1.1474476092055206e-05,
    "kl_source": "results/openai-community--gpt2-medium/correctness-extended.json"

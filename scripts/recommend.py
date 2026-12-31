@@ -4,7 +4,11 @@ Reads results/<model>/benchmark.json (speed, from benchmark.py) and
 results/<model>/correctness.json (closeness to the reference, from
 correctness.py).
 A configuration passes when it stays inside every limit you give; among those
-that pass, the one with the most generated tokens per second wins.
+that pass, the one with the most generated tokens per second wins. When
+another passing configuration's speed cannot be told apart from the winner's
+(their slowest-to-fastest ranges overlap over several runs), there is no
+confident pick: all of them are reported as tied, fastest median first.
+Speeds are only comparable within one benchmark session.
 
 The limits have no defaults on purpose: choosing them is the job of the noise
 thresholds (Person B). Example with made-up limits:
@@ -34,6 +38,8 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
       failed  [(config, reason)]
       tied    configs whose speed cannot be told apart from the winner's
       tie_rule  how "tied" was decided, in words
+      confident False when `tied` is not empty: the speeds do not show which
+                passing config is fastest, so no single one should be named
     """
     if bench["model"] != corr["model"]:
         raise ValueError(f"model mismatch: benchmark {bench['model']} vs "
@@ -92,7 +98,8 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
             tied = [c for c, s, _ in passed[1:]
                     if s["tokens_per_s"] >= 0.95 * best["tokens_per_s"]]
             tie_rule = "within 5% in a single run; use benchmark.py --runs 3"
-    return {"passed": passed, "failed": failed, "tied": tied, "tie_rule": tie_rule}
+    return {"passed": passed, "failed": failed, "tied": tied, "tie_rule": tie_rule,
+            "confident": not tied}
 
 
 def main():
@@ -128,13 +135,18 @@ def main():
         print("No configuration stays inside the limits.")
     else:
         best, s, q = passed[0]
-        print(f"Recommended: {best}")
-        print(f"  {s['tokens_per_s']} tokens/s, mean KL {q['mean_kl']:.4f}, "
-              f"top-1 {q['top1']:.2f}, token match {q['token_match']:.2f}")
-        print("  Reason: fastest of the configurations inside every limit.")
-        if result["tied"]:
-            print(f"  Note: effectively tied ({result['tie_rule']}): "
-                  f"{', '.join(result['tied'])}")
+        if result["confident"]:
+            print(f"Recommended: {best}")
+            print(f"  {s['tokens_per_s']} tokens/s, mean KL {q['mean_kl']:.4f}, "
+                  f"top-1 {q['top1']:.2f}, token match {q['token_match']:.2f}")
+            print("  Reason: fastest of the configurations inside every limit.")
+        else:
+            # Naming one winner would claim more than the speeds show.
+            print("No confident pick: these configurations are inside every limit and "
+                  f"their speeds cannot be told apart ({result['tie_rule']}):")
+            print(f"  {', '.join([best] + result['tied'])}")
+            print(f"  Fastest median: {best} ({s['tokens_per_s']} tokens/s). Choose among "
+                  "them by correctness, or measure speed again on your own machine.")
         print("\nPassed (fastest first):")
         for config, s, q in passed:
             spread = (f" ({s['tokens_per_s_min']}-{s['tokens_per_s_max']})"

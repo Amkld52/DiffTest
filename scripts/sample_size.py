@@ -17,6 +17,11 @@ comparisons stay paired) and measures:
 stable at n when at least 95% of draws keep it; a mean is precise enough when
 the median relative CI width is at most 0.5 (about +-25%).
 
+The llama.cpp Q8 setup of each model is benchmark.analysis_config(model): for
+Qwen2.5-0.5B the Q8_0 file made here from the HF weights. Qwen's official Q8_0
+file (different weights) is measured on the same subsets and kept apart under
+"qwen_official", for comparison; it is not in the model pairs.
+
 No model is loaded. Writes docs/figures/sample_size.json and
 docs/figures/sample-size.svg.
 
@@ -76,22 +81,33 @@ def main(out=OUT):
     """Write sample_size.json and sample-size.svg into `out`."""
     rng = np.random.default_rng(0)
     names = [s for _, s in MODELS]
-    q8 = {s: per_prompt(m, "llama.cpp q8 cpu") for m, s in MODELS}
+    q8 = {s: per_prompt(m, b.analysis_config(m)) for m, s in MODELS}
     bf16 = {s: per_prompt(m, "hf bf16 cpu") for m, s in MODELS}
+    # Official Q8_0 of a model whose analysis uses a self-converted file,
+    # under "<model> official"; it shares that model's bf16 run.
+    official = [s for m, s in MODELS if b.analysis_config(m) != "llama.cpp q8 cpu"]
+    for s in official:
+        model_id = next(m for m, short in MODELS if short == s)
+        q8[f"{s} official"] = per_prompt(model_id, "llama.cpp q8 cpu")
+        bf16[f"{s} official"] = bf16[s]
+    measured = names + [f"{s} official" for s in official]
     n_all = len(q8[names[0]][0])
-    full_mean = {s: float(q8[s][0].mean()) for s in names}
+    full_mean = {s: float(q8[s][0].mean()) for s in measured}
     q8_worse = {s: (full_mean[s] > float(bf16[s][0].mean())) if bf16[s] is not None else None
-                for s in names}
+                for s in measured}
     pairs = [(a, c) for i, a in enumerate(names) for c in names[i + 1:]]
     result = {"sizes": SIZES, "draws": DRAWS, "stable_share": STABLE_SHARE,
-              "stable_rel_width": STABLE_REL_WIDTH, "models": {}, "pairs": {}}
-    stats = {s: {"rel_ci_width": [], "top1_ci_width": [], "q8_vs_bf16": []} for s in names}
-    pair_share = {f"{a} vs {c}": [] for a, c in pairs}
+              "stable_rel_width": STABLE_REL_WIDTH, "models": {}, "pairs": {},
+              "q8_setup": {s: b.analysis_config(m) for m, s in MODELS}, "qwen_official": {}}
+    stats = {s: {"rel_ci_width": [], "top1_ci_width": [], "q8_vs_bf16": []} for s in measured}
+    # the official Qwen file against every other model, kept apart from `pairs`
+    official_pairs = [(f"{s} official", c) for s in official for c in names if c != s]
+    pair_share = {f"{a} vs {c}": [] for a, c in pairs + official_pairs}
     for n in SIZES:
         draws = 1 if n >= n_all else DRAWS
         subsets = [np.arange(n_all) if n >= n_all else rng.choice(n_all, n, replace=False)
                    for _ in range(draws)]
-        for s in names:
+        for s in measured:
             k, t = q8[s]
             widths, twidths, order = [], [], []
             for idx in subsets:
@@ -104,21 +120,24 @@ def main(out=OUT):
             stats[s]["rel_ci_width"].append(float(np.median(widths)))
             stats[s]["top1_ci_width"].append(float(np.median(twidths)))
             stats[s]["q8_vs_bf16"].append(float(np.mean(order)) if order else None)
-        for a, c in pairs:
+        for a, c in pairs + official_pairs:
             full = full_mean[a] > full_mean[c]
             keep = [(q8[a][0][idx].mean() > q8[c][0][idx].mean()) == full for idx in subsets]
             pair_share[f"{a} vs {c}"].append(float(np.mean(keep)))
-    for s in names:
+    for s in measured:
         st = stats[s]
-        result["models"][s] = {
+        where = result["models"] if s in names else result["qwen_official"]
+        where[s.removesuffix(" official")] = {
             **st, "full_mean_kl": full_mean[s],
             "n_precise_mean": smallest_stable(SIZES, st["rel_ci_width"],
                                               lambda v: v <= STABLE_REL_WIDTH),
             "n_stable_q8_vs_bf16": (smallest_stable(SIZES, st["q8_vs_bf16"],
                                                     lambda v: v >= STABLE_SHARE)
                                     if bf16[s] is not None else None)}
+    result["qwen_official_pairs"] = {}
     for key, shares in pair_share.items():
-        result["pairs"][key] = {"share_same_order": shares,
+        where = result["qwen_official_pairs"] if " official vs " in key else result["pairs"]
+        where[key.replace(" official", "")] = {"share_same_order": shares,
                                 "n_stable": smallest_stable(SIZES, shares,
                                                             lambda v: v >= STABLE_SHARE)}
     out.mkdir(parents=True, exist_ok=True)
@@ -139,16 +158,17 @@ def figure(result, names):
     """Relative CI width of Q8 mean KL against the number of prompts."""
     from html import escape
 
-    from results_figures import LogAxis, paint, svg_open
+    from results_figures import LogAxis, paint, q8_note, svg_open
     slots = ["s1", "s2", "s3", "s4", "s5"]
-    width, left, right, top, bottom = 760, 70, 150, 60, 60
-    height = 420
+    width, left, right, top, bottom = 760, 70, 150, 76, 60
+    height = 436
     sizes = result["sizes"]
     xs = LogAxis(1, 3, left, width - right)       # 10 .. 1000 prompts, log
     ymax = 1.25
     out = svg_open(width, height, "How precise is the mean? 95% CI width / mean, "
                    "llama.cpp Q8 KL", "Relative width of the 95% confidence interval of "
                    "llama.cpp Q8 mean KL against the number of prompts, five models")
+    q8_note(out, width, 62)
 
     def y(v):
         return top + (height - top - bottom) * (1 - min(v, ymax) / ymax)

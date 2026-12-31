@@ -126,6 +126,19 @@ GGUF_VARIANTS = {
         "q4_k_m": ("models/gpt2-medium.Q4_K_M.gguf", "q4_k_m")},
 }
 
+# Qwen2.5-0.5B's official GGUF files hold different weights from the HF
+# release (docs/gguf_provenance.md). The analyses that compare llama.cpp with
+# HF therefore use, for this model, the files converted here from the HF
+# weights; every other model's GGUFs hold its HF weights.
+SELFCONV_MODELS = {"Qwen/Qwen2.5-0.5B-Instruct"}
+
+
+def analysis_config(model_id, kind="q8"):
+    """The llama.cpp setup (kind "q8" or "f16") the analyses use for a model:
+    the self-converted file for models in SELFCONV_MODELS, else the usual one."""
+    selfconv = " selfconv" if model_id in SELFCONV_MODELS else ""
+    return f"llama.cpp {kind}{selfconv} cpu"
+
 
 def gguf_file(label):
     """(GGUF path, precision) for a llama.cpp setup of the current model.
