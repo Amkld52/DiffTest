@@ -22,8 +22,9 @@ python scripts/reproduce.py --write   # rebuild and overwrite docs/figures/ and
    - `sample_size.py`: `sample_size.json`, `sample-size.svg`
    - `snapshot_results.py`: `results_snapshot.json`
    - `summarise_speed.py`: `speed_runs5.json`
+   - `summarise_clean_speed.py`: `speed_clean.json`
    - `detectable.py`: `detectable.json`
-2. **Compare** every number in these six JSON files with
+2. **Compare** every number in these seven JSON files with
    `docs/figures/`, to a relative tolerance of 1e-9, and every SVG byte for
    byte.
 3. **Doc tables.** Every `<!-- table: NAME -->` block in `docs/*.md` and

@@ -30,3 +30,18 @@ def test_interval_half_width_and_zero_check():
     assert clear["half_width"] == (clear["ci"][1] - clear["ci"][0]) / 2
     noisy = detectable.interval(np.array([-1.0, 1.0] * 25))
     assert noisy["ci"][0] < 0 < noisy["ci"][1]
+
+
+def test_clean_speed_spread_and_machine_summary():
+    import summarise_clean_speed as c
+    s = c.spread([10.0, 12.0, 11.0, 30.0, 9.0])
+    assert s["runs"] == 5 and s["median"] == 11 and s["mean"] == 14.4
+    assert s["sd"] == pytest.approx(np.std([10, 12, 11, 30, 9], ddof=1))
+    state = {"cpu_busy_pct": 1.0, "loadavg_1m": 2.0, "mem_available_mb": 5000,
+             "cpu_mhz_mean": 2800.0, "temperature_c": None,
+             "top_processes": ["50.0 editor", "1.0 other"]}
+    rows = [{"waited_s": 3.0, "before": state, "after": dict(state, cpu_busy_pct=4.0)}]
+    m = c.machine_summary(rows)
+    assert m["cpu_busy_pct_max_before"] == 1.0 and m["cpu_busy_pct_max"] == 4.0
+    assert m["busy_process_sightings"] == 2       # "editor" above 5%, before and after
+    assert m["temperature_reported"] is False and m["waited_s_max"] == 3.0

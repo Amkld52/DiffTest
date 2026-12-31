@@ -87,6 +87,107 @@ These were measured in a different session from the earlier three-run
 tables, and the llama.cpp speeds differ between sessions. Compare speeds
 within one table only.
 
+### Clean benchmark: randomised order, machine state logged
+
+`scripts/bench_clean.py` runs every CPU setup of every model five times. Each
+run is one fresh process with exactly benchmark.py's measurement (its
+`--child` mode). All runs of all setups and models are shuffled into one
+order (seed 0), so a slow phase of the machine is spread over setups instead
+of falling on one. Before each run it waits for the CPU to be quiet; before
+and after each run it records the CPU busy share over one second, the load
+average, available memory, the busiest processes, and CPU clock and
+temperature where the machine reports them. Every run and its state is in
+`results/bench-clean-log.jsonl`. During the benchmark nothing else was
+started on this machine apart from file edits and one test run of under a
+second; the state log shows the CPU close to idle before every run.
+
+Tokens per second, filled by `scripts/fill_docs.py` from
+`docs/figures/speed_clean.json` (`scripts/summarise_clean_speed.py`); the last
+two columns compare with the five-run table above and with the first
+three-run benchmark (`benchmark.json`):
+
+<!-- table: speed_clean -->
+| model | setup | runs | mean ± SD tokens/s | median | middle half (IQR) | slowest-fastest | median change vs the earlier 5 runs | median change vs the first 3 runs |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B | HF fp32 | 5 | 12.8 ± 0.16 | 12.9 | 12.6-12.9 | 12.6-12.9 | 2.5 (was 10.4) | 2.9 (was 10) |
+| Qwen2.5-0.5B | ONNX Runtime fp32 | 5 | 8.54 ± 0.055 | 8.5 | 8.5-8.6 | 8.5-8.6 | 1.8 (was 6.7) | -0.9 (was 9.4) |
+| Qwen2.5-0.5B | llama.cpp F16/BF16 | 5 | 29.5 ± 2.4 | 30.8 | 29.1-31.1 | 25.5-31.2 | 8.7 (was 22.1) | – |
+| Qwen2.5-0.5B | llama.cpp Q8_0 | 5 | 41.7 ± 9.5 | 37 | 36.7-46.3 | 32.6-56.1 | 5.4 (was 31.6) | -12.1 (was 49.1) |
+| Qwen2.5-0.5B | llama.cpp Q6_K | 5 | 47.7 ± 8.4 | 50.5 | 50.2-51 | 33-54 | 17.3 (was 33.2) | – |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M | 5 | 49.3 ± 8.2 | 51 | 50.4-54.3 | 35.1-55.6 | 16.1 (was 34.9) | – |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M | 5 | 53.4 ± 11 | 53.9 | 53-61.1 | 35.9-62.9 | 16.3 (was 37.6) | – |
+| Qwen2.5-0.5B | llama.cpp F16 (self-converted) | 5 | 29 ± 3.7 | 30.6 | 30.2-30.8 | 22.3-31 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 5 | 44.7 ± 7.8 | 43.5 | 43.3-48.2 | 33.6-55 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q6_K (self-converted) | 5 | 43.6 ± 8.9 | 41.3 | 41.2-51.6 | 31.1-52.8 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (self-converted) | 5 | 50.8 ± 8.8 | 54.8 | 51.9-55.6 | 35.3-56.4 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (self-converted) | 5 | 46.6 ± 15 | 48.6 | 37.1-60 | 26.3-61.2 | – | – |
+| SmolLM2-360M | HF fp32 | 5 | 15.6 ± 0.29 | 15.6 | 15.4-15.8 | 15.2-15.9 | 0.7 (was 14.9) | 0.7 (was 14.9) |
+| SmolLM2-360M | ONNX Runtime fp32 | 5 | 8.78 ± 1.2 | 9.6 | 7.5-9.6 | 7.5-9.7 | 0.1 (was 9.5) | 0 (was 9.6) |
+| SmolLM2-360M | llama.cpp Q8_0 | 5 | 54.8 ± 7.2 | 57.6 | 52.8-59.5 | 43.1-60.9 | 3.4 (was 54.2) | 0.1 (was 57.5) |
+| Granite-4.0-350M | HF fp32 | 5 | 16.3 ± 0.67 | 16.4 | 15.9-16.8 | 15.3-16.9 | 3.2 (was 13.2) | 0.6 (was 15.8) |
+| Granite-4.0-350M | ONNX Runtime fp32 | 5 | 9.96 ± 1.1 | 10.5 | 10.2-10.5 | 8-10.6 | 2.5 (was 8) | 0.2 (was 10.3) |
+| Granite-4.0-350M | llama.cpp F16/BF16 | 5 | 32.4 ± 7.2 | 35.3 | 32.5-36.1 | 20-38 | 11.8 (was 23.5) | – |
+| Granite-4.0-350M | llama.cpp Q8_0 | 5 | 48.1 ± 18 | 53.5 | 52.7-56.7 | 16.6-61 | 19.2 (was 34.3) | -3.9 (was 57.4) |
+| Granite-4.0-350M | llama.cpp Q6_K | 5 | 62.2 ± 5.4 | 61.7 | 60.7-66.7 | 54.2-67.5 | 26.2 (was 35.5) | – |
+| Granite-4.0-350M | llama.cpp Q5_K_M | 5 | 57.4 ± 13 | 58.2 | 44.8-67.8 | 43.3-73 | 20.9 (was 37.3) | – |
+| Granite-4.0-350M | llama.cpp Q4_K_M | 5 | 72.5 ± 15 | 78.9 | 75-79.3 | 45.9-83.2 | 34.6 (was 44.3) | – |
+| Pythia-410M | HF fp32 | 5 | 16.7 ± 0.24 | 16.7 | 16.5-16.8 | 16.4-17 | 3.6 (was 13.1) | 3.7 (was 13) |
+| Pythia-410M | ONNX Runtime fp32 | 5 | 10.5 ± 0.084 | 10.5 | 10.4-10.5 | 10.4-10.6 | 2.3 (was 8.2) | 2.2 (was 8.3) |
+| Pythia-410M | llama.cpp F16/BF16 | 5 | 37.4 ± 2.3 | 37.4 | 35.9-37.5 | 35-41.1 | 11.3 (was 26.1) | – |
+| Pythia-410M | llama.cpp Q8_0 | 5 | 49 ± 8.1 | 51.6 | 47.5-53.4 | 35.7-56.6 | 15.6 (was 36) | 16.2 (was 35.4) |
+| Pythia-410M | llama.cpp Q6_K | 5 | 46.9 ± 12 | 38.9 | 38.9-58.1 | 36.6-61.9 | 1 (was 37.9) | – |
+| Pythia-410M | llama.cpp Q5_K_M | 5 | 65.8 ± 6.1 | 67.9 | 66.9-68.7 | 55-70.3 | 30.8 (was 37.1) | – |
+| Pythia-410M | llama.cpp Q4_K_M | 5 | 71.7 ± 3.9 | 71.3 | 68-75.4 | 67.7-76 | 28.8 (was 42.5) | – |
+| GPT-2-Medium | HF fp32 | 5 | 14.6 ± 1.6 | 14.9 | 14.7-15.4 | 11.9-16 | 3.4 (was 11.5) | 3.3 (was 11.6) |
+| GPT-2-Medium | ONNX Runtime fp32 | 5 | 9.9 ± 1.1 | 10.3 | 10.3-10.4 | 8-10.5 | 1.8 (was 8.5) | 2.3 (was 8) |
+| GPT-2-Medium | llama.cpp F16/BF16 | 5 | 34.1 ± 8.4 | 37.9 | 36.6-37.9 | 19.2-38.8 | 1.2 (was 36.7) | – |
+| GPT-2-Medium | llama.cpp Q8_0 | 5 | 50.6 ± 8.5 | 51.4 | 45.6-58.3 | 38.8-58.8 | -4.9 (was 56.3) | 17.8 (was 33.6) |
+| GPT-2-Medium | llama.cpp Q6_K | 5 | 50.2 ± 12 | 55.7 | 42.4-57.1 | 32.9-63.1 | -8.8 (was 64.5) | – |
+| GPT-2-Medium | llama.cpp Q5_K_M | 5 | 60.4 ± 12 | 64.5 | 57.5-68.7 | 41.4-70.1 | 0.4 (was 64.1) | – |
+| GPT-2-Medium | llama.cpp Q4_K_M | 5 | 66.9 ± 13 | 72.8 | 67.1-74.2 | 43.8-76.4 | -0.7 (was 73.5) | – |
+<!-- /table -->
+
+What else the machine did, over all runs of each model:
+
+<!-- table: speed_clean_state -->
+| model | states logged (before + after each run) | largest CPU busy % just before a run | largest CPU busy % before or after | largest 1-min load before a run | smallest available memory MB | longest wait for a quiet CPU s | CPU clock MHz seen | temperature | times an editor process was seen above 5% of a core |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B | 120 | 1.2 | 1.9 | 11.2 | 5822 | 1 | 2803.2 | not reported | 22 |
+| SmolLM2-360M | 30 | 5.7 | 5.7 | 12 | 6151 | 1 | 2803.2 | not reported | 5 |
+| Granite-4.0-350M | 70 | 1.2 | 5.3 | 13.3 | 5821 | 1 | 2803.2 | not reported | 23 |
+| Pythia-410M | 70 | 1.5 | 1.5 | 11.5 | 6101 | 1 | 2803.2 | not reported | 13 |
+| GPT-2-Medium | 70 | 1 | 1 | 12.6 | 5816 | 1 | 2803.2 | not reported | 18 |
+<!-- /table -->
+
+- The CPU was close to idle just before every run (busy share column).
+- The 1-minute load average lags: it still includes the previous run's
+  threads for a while after that run has ended, so it is high before most
+  runs even when the one-second busy share is near 0.
+- Temperature is not available inside WSL, and the clock value WSL reports
+  does not change, so throttling cannot be seen from here.
+- The only processes seen using a visible share of a core belong to the
+  code editor (its server and an extension); the raw names are in the log.
+
+**Qwen2.5-0.5B, official Q8_0 file, against the first benchmark.** Its median
+is still well below the first three-run median (last column), although the
+first median lies inside this benchmark's slowest-to-fastest range. The
+same llama-cpp-python build (installed before the first benchmark), the same
+GGUF file path, prompts, token count and settings were used every time, so a
+change of software or settings is not among the explanations. What could
+explain the difference, none of which was tested here:
+- the Windows host's state, which WSL cannot see: power mode (battery or
+  mains, power plan), CPU boost and thermal throttling, other Windows
+  programs;
+- how the WSL virtual machine is given CPU time and memory by Windows in a
+  given session;
+- which cores llama.cpp's threads land on (if the CPU mixes fast and slow
+  cores, this can change from run to run);
+- the large run-to-run spread of llama.cpp seen in every model here, so a
+  three-run median from one session is itself uncertain.
+
+The Pareto charts and the recommender's picks in `docs/results.md` are built
+from these clean numbers only.
+
 Measured per configuration:
 
 | field | meaning |

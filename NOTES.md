@@ -1077,3 +1077,27 @@ so the gap is not from the 8-bit weights; its cause is open.
   unchanged). The layer drift and provenance files need the model files or
   saved layer CSVs, so, like qwen_16bit_gap.json, they are not rebuilt by
   reproduce.py.
+
+## Clean speed benchmark
+
+- `scripts/bench_clean.py`: every CPU setup of every model (36 setups,
+  including the five self-converted Qwen files), 5 runs each, each a fresh
+  process with benchmark.py's own measurement, all 180 runs in one shuffled
+  order (seed 0). Waits for a quiet CPU before each run and logs the
+  machine's state before and after (`results/bench-clean-log.jsonl`).
+  Temperature and a changing clock are not available under WSL.
+- `scripts/summarise_clean_speed.py` -> `docs/figures/speed_clean.json`:
+  mean, SD, median, IQR, range per setup, the change from the earlier 5-run
+  and first 3-run medians, and the machine-state summary. Tables in
+  docs/benchmarking.md and docs/results.md.
+- Pareto charts (`pareto.py --bench-file benchmark-clean.json`, copied to
+  `docs/figures/pareto-<model>-clean.*`) and the recommender evaluation
+  (`recommender_eval_clean.json`) rebuilt from these numbers only. pareto.py
+  labels official Qwen setups "different weights".
+- Qwen official Q8_0 is still well below the first session's median; the
+  doc lists possible explanations without choosing one. llama.cpp shows a
+  large run-to-run spread on every model; HF and ONNX much less.
+- Choice (conservative): process names seen in the state log are kept only
+  in the raw log; the committed summary keeps how often another process (all
+  were the code editor's) used more than 5% of a core.
+- During the benchmark only file edits and one sub-second test run were done.

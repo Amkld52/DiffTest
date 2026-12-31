@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" role="img" aria-label="Tokens per second against mean KL divergence for Qwen/Qwen2.5-0.5B-Instruct">
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}
+@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}.f-s4{fill:#c98500}.k-s4{stroke:#c98500}.f-s5{fill:#d55181}.k-s5{stroke:#d55181}}
+</style>
+<rect width="760" height="460" fill="#fcfcfb" class="f-surface"/>
+<text x="72" y="22" font-size="14" font-weight="600" fill="#0b0b0b" class="f-ink">Speed vs correctness: Qwen/Qwen2.5-0.5B-Instruct</text>
+<rect x="72" y="362.4" width="664" height="41.6" fill="#e8efe3" class="f-band"/>
+<text x="78" y="375.4" font-size="11" fill="#898781" class="f-muted">noise floor</text>
+<line x1="72" x2="736" y1="404.0" y2="404.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="408.0" text-anchor="end" fill="#52514e" class="f-ink2">1e-12</text>
+<line x1="72" x2="736" y1="343.3" y2="343.3" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="347.3" text-anchor="end" fill="#52514e" class="f-ink2">1e-10</text>
+<line x1="72" x2="736" y1="282.7" y2="282.7" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="286.7" text-anchor="end" fill="#52514e" class="f-ink2">1e-8</text>
+<line x1="72" x2="736" y1="222.0" y2="222.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="226.0" text-anchor="end" fill="#52514e" class="f-ink2">1e-6</text>
+<line x1="72" x2="736" y1="161.3" y2="161.3" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="165.3" text-anchor="end" fill="#52514e" class="f-ink2">1e-4</text>
+<line x1="72" x2="736" y1="100.7" y2="100.7" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="104.7" text-anchor="end" fill="#52514e" class="f-ink2">1e-2</text>
+<line x1="72" x2="736" y1="40.0" y2="40.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="64" y="44.0" text-anchor="end" fill="#52514e" class="f-ink2">1e0</text>
+<text x="72.0" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">0</text>
+<text x="166.3" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">10</text>
+<text x="260.5" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">20</text>
+<text x="354.8" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">30</text>
+<text x="449.0" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">40</text>
+<text x="543.3" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">50</text>
+<text x="637.5" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">60</text>
+<text x="731.8" y="422" text-anchor="middle" fill="#52514e" class="f-ink2">70</text>
+<line x1="72" x2="736" y1="404" y2="404" stroke="#c3c2b7" class="k-axis" stroke-width="1"/>
+<text x="404.0" y="446" text-anchor="middle" fill="#52514e" class="f-ink2">generated tokens per second (higher is faster)</text>
+<text x="18" y="222.0" text-anchor="middle" transform="rotate(-90 18 222.0)" fill="#52514e" class="f-ink2">mean KL vs reference (log, lower is more correct)</text>
+<path d="M193.6,404.0H360.4V199.2H482.0V112.5H548.0V86.2H588.5V79.3" fill="none" stroke="#52514e" class="k-ink2" stroke-width="2" stroke-dasharray="5 4"/>
+<g><title>onnxruntime fp32 cpu: 8.5 tokens/s (8.5-8.6), mean KL 2.35e-11, top-1 1.00</title>
+<line x1="152.1" x2="153.1" y1="362.4" y2="362.4" stroke="#1baf7a" class="k-s3" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="152.1" cy="362.4" r="4.5" fill="#1baf7a" class="f-s3" stroke="#fcfcfb" stroke-width="2"/>
+<text x="161.1" y="355.4" fill="#52514e" class="f-ink2">onnxruntime fp32 cpu</text>
+</g>
+<g><title>hf fp32 cpu: 12.9 tokens/s (12.6-12.9), mean KL 0.00e+00, top-1 1.00</title>
+<line x1="190.8" x2="193.6" y1="404.0" y2="404.0" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="193.6" cy="404.0" r="6" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<text x="202.6" y="397.0" font-weight="600" fill="#0b0b0b" class="f-ink">hf fp32 cpu (reference)</text>
+</g>
+<g><title>llama.cpp f16 selfconv cpu: 30.6 tokens/s (22.3-31.0), mean KL 5.65e-06, top-1 0.99</title>
+<line x1="282.2" x2="364.2" y1="199.2" y2="199.2" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="360.4" cy="199.2" r="6" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="369.4" y="192.2" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp f16 selfconv cpu</text>
+</g>
+<g><title>llama.cpp f16 cpu (official GGUF, different weights): 30.8 tokens/s (25.5-31.2), mean KL 2.64e-02, top-1 0.91</title>
+<line x1="312.3" x2="366.1" y1="87.9" y2="87.9" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="362.3" cy="87.9" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="371.3" y="80.9" fill="#52514e" class="f-ink2">llama.cpp f16 cpu (official GGUF, different weights)</text>
+</g>
+<g><title>llama.cpp q8 cpu (official GGUF, different weights): 37.0 tokens/s (32.6-56.1), mean KL 2.98e-02, top-1 0.90</title>
+<line x1="379.3" x2="600.8" y1="86.3" y2="86.3" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="420.7" cy="86.3" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="429.7" y="79.3" fill="#52514e" class="f-ink2">llama.cpp q8 cpu (official GGUF, different weights)</text>
+</g>
+<g><title>llama.cpp q6_k selfconv cpu: 41.3 tokens/s (31.1-52.8), mean KL 1.56e-02, top-1 0.94</title>
+<line x1="365.1" x2="569.7" y1="94.8" y2="94.8" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="461.3" cy="94.8" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="470.3" y="87.8" fill="#52514e" class="f-ink2">llama.cpp q6_k selfconv cpu</text>
+</g>
+<g><title>llama.cpp q8 selfconv cpu: 43.5 tokens/s (33.6-55.0), mean KL 4.07e-03, top-1 0.97</title>
+<line x1="388.7" x2="590.4" y1="112.5" y2="112.5" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="482.0" cy="112.5" r="6" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="491.0" y="105.5" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp q8 selfconv cpu</text>
+</g>
+<g><title>llama.cpp q4_k_m selfconv cpu: 48.6 tokens/s (26.3-61.2), mean KL 6.66e-02, top-1 0.89</title>
+<line x1="319.9" x2="648.8" y1="75.7" y2="75.7" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="530.1" cy="75.7" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="539.1" y="68.7" fill="#52514e" class="f-ink2">llama.cpp q4_k_m selfconv cpu</text>
+</g>
+<g><title>llama.cpp q6_k cpu (official GGUF, different weights): 50.5 tokens/s (33.0-54.0), mean KL 3.00e-02, top-1 0.91</title>
+<line x1="383.0" x2="581.0" y1="86.2" y2="86.2" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="548.0" cy="86.2" r="6" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="557.0" y="79.2" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp q6_k cpu (official GGUF, different weights)</text>
+</g>
+<g><title>llama.cpp q5_k_m cpu (official GGUF, different weights): 51.0 tokens/s (35.1-55.6), mean KL 6.12e-02, top-1 0.85</title>
+<line x1="402.8" x2="596.1" y1="76.8" y2="76.8" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="552.7" cy="76.8" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="561.7" y="69.8" fill="#52514e" class="f-ink2">llama.cpp q5_k_m cpu (official GGUF, different weights)</text>
+</g>
+<g><title>llama.cpp q4_k_m cpu (official GGUF, different weights): 53.9 tokens/s (35.9-62.9), mean KL 9.69e-02, top-1 0.81</title>
+<line x1="410.4" x2="664.9" y1="70.8" y2="70.8" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="580.0" cy="70.8" r="4.5" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="589.0" y="63.8" fill="#52514e" class="f-ink2">llama.cpp q4_k_m cpu (official GGUF, different weights)</text>
+</g>
+<g><title>llama.cpp q5_k_m selfconv cpu: 54.8 tokens/s (35.3-56.4), mean KL 5.07e-02, top-1 0.89</title>
+<line x1="404.7" x2="603.6" y1="79.3" y2="79.3" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="588.5" cy="79.3" r="6" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
+<text x="597.5" y="72.3" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp q5_k_m selfconv cpu</text>
+</g>
+<circle cx="94" cy="171.04" r="5" fill="#2a78d6" class="f-s1"/>
+<text x="104" y="175.04" fill="#52514e" class="f-ink2">Hugging Face</text>
+<circle cx="94" cy="187.04" r="5" fill="#eb6834" class="f-s2"/>
+<text x="104" y="191.04" fill="#52514e" class="f-ink2">llama.cpp</text>
+<circle cx="94" cy="203.04" r="5" fill="#1baf7a" class="f-s3"/>
+<text x="104" y="207.04" fill="#52514e" class="f-ink2">ONNX Runtime</text>
+<line x1="88" x2="100" y1="219.04" y2="219.04" stroke="#52514e" class="k-ink2" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="104" y="223.04" fill="#52514e" class="f-ink2">best trade-offs</text>
+<rect x="88" y="230.04" width="12" height="10" fill="#e8efe3" class="f-band"/>
+<text x="104" y="239.04" fill="#52514e" class="f-ink2">noise floor (same precision, other hardware or engine)</text>
+</svg>

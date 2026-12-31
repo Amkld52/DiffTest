@@ -9,8 +9,9 @@ Full mode
   1. Rebuild results_summary.json and the figures (results_figures.py),
      analysis.json and its figure (deep_analysis.py) and sample_size.json and
      its figure (sample_size.py), results_snapshot.json
-     (snapshot_results.py), speed_runs5.json (summarise_speed.py) and
-     detectable.json (detectable.py) in a temporary folder, from the saved
+     (snapshot_results.py), speed_runs5.json (summarise_speed.py),
+     speed_clean.json (summarise_clean_speed.py) and detectable.json
+     (detectable.py) in a temporary folder, from the saved
      runs. No model is loaded. Takes a few minutes.
   2. Compare every number with the committed copies in docs/figures/, and
      every figure file byte for byte. Numbers must agree to 1e-9 (relative);
@@ -40,7 +41,8 @@ from pathlib import Path
 
 FIGURES = Path("docs/figures")
 COMPARED_JSON = ["results_summary.json", "analysis.json", "sample_size.json",
-                 "results_snapshot.json", "speed_runs5.json", "detectable.json"]
+                 "results_snapshot.json", "speed_runs5.json", "detectable.json",
+                 "speed_clean.json"]
 COMPARED_FIGURES = ["kl-by-setup.svg", "q8-kl-by-category.svg", "q8-kl-varied-by-category.svg",
                     "layer-gap.svg", "margin-vs-change.svg", "sample-size.svg"]
 FAST_EXPECTED = Path("tests/data/reproduce_fast.json")
@@ -88,6 +90,7 @@ def full(write):
     import results_figures
     import sample_size
     import snapshot_results
+    import summarise_clean_speed
     import summarise_speed
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -99,6 +102,7 @@ def full(write):
         sample_size.main(out)
         snapshot_results.main(out)
         summarise_speed.main(out)
+        summarise_clean_speed.main(out)
         detectable.main(out)
         problems = []
         for name in COMPARED_JSON:
