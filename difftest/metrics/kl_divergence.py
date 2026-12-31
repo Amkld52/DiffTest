@@ -1,8 +1,20 @@
 import numpy as np
 
 
+# Absolute tolerance in nats, matching the saved-run correctness checks.
+_KL_ROUNDING = 1e-9
+
+
+def _checked_kl(value: float) -> float:
+    if not np.isfinite(value):
+        raise ValueError("Calculated KL divergence is non-finite")
+    if value <= -_KL_ROUNDING:
+        raise ValueError(f"Negative KL divergence exceeds rounding tolerance: {value}")
+    return max(0.0, value)
+
+
 def kl_divergence(logits_a: np.ndarray, logits_b: np.ndarray) -> float:
-    """Calculate KL divergence between two model output distributions."""
+    """Calculate KL(A || B) in nats from next-token logits, with A as reference."""
 
     # Both inputs should contain scores for one prediction
     if logits_a.ndim != 1 or logits_b.ndim != 1:
@@ -20,23 +32,28 @@ def kl_divergence(logits_a: np.ndarray, logits_b: np.ndarray) -> float:
     if not np.all(np.isfinite(logits_a)) or not np.all(np.isfinite(logits_b)):
         raise ValueError("Logits must contain only finite numbers")
 
-    # Convert to float64 for more accurate calculations
-    logits_a = logits_a.astype(np.float64)
-    logits_b = logits_b.astype(np.float64)
+    # Tiny probabilities may underflow to zero. Overflow and invalid
+    # operations indicate that the float64 calculation cannot be trusted.
+    try:
+        with np.errstate(over="raise", invalid="raise", under="ignore"):
+            # Convert to float64 for more accurate calculations
+            logits_a = logits_a.astype(np.float64)
+            logits_b = logits_b.astype(np.float64)
 
-    # Shift logits to prevent numerical overflow
-    shifted_a = logits_a - np.max(logits_a)
-    shifted_b = logits_b - np.max(logits_b)
+            # Shift logits to prevent numerical overflow
+            shifted_a = logits_a - np.max(logits_a)
+            shifted_b = logits_b - np.max(logits_b)
 
-    # Calculate stable log probabilities using log-softmax
-    log_probs_a = shifted_a - np.log(np.sum(np.exp(shifted_a)))
-    log_probs_b = shifted_b - np.log(np.sum(np.exp(shifted_b)))
+            # Calculate stable log probabilities using log-softmax
+            log_probs_a = shifted_a - np.log(np.sum(np.exp(shifted_a)))
+            log_probs_b = shifted_b - np.log(np.sum(np.exp(shifted_b)))
 
-    # Convert reference log probabilities into probabilities
-    probs_a = np.exp(log_probs_a)
+            # Convert reference log probabilities into probabilities
+            probs_a = np.exp(log_probs_a)
 
-    # Calculate KL(A || B)
-    divergence = np.sum(probs_a * (log_probs_a - log_probs_b))
+            # Calculate KL(A || B)
+            divergence = np.sum(probs_a * (log_probs_a - log_probs_b))
+    except FloatingPointError as exc:
+        raise ValueError("Non-finite intermediate in KL divergence calculation") from exc
 
-    # Return a standard Python float
-    return float(max(0.0, divergence))
+    return _checked_kl(float(divergence))

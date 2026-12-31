@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from difftest.metrics.top_k_overlap import top_k_overlap
-from difftest.metrics.kl_divergence import kl_divergence 
+from difftest.metrics.kl_divergence import _checked_kl, kl_divergence
 
 # Check when the models share one of their top two tokens
 def test_partial_overlap():
@@ -106,4 +106,52 @@ def test_kl_divergence_known_value():
     expected = 0.75 * np.log(0.75 / 0.50)
     expected += 0.25 * np.log(0.25 / 0.50)
 
-    assert result == pytest.approx(expected, abs=1e-12)            
+    assert result == pytest.approx(expected, abs=1e-12)
+
+
+def test_kl_extreme_finite_logits_raise_instead_of_returning_zero():
+    logits = np.array([1e308, -1e308])
+    with pytest.raises(ValueError, match="Non-finite intermediate"):
+        kl_divergence(logits, -logits)
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
+def test_kl_rejects_non_finite_result(value):
+    with pytest.raises(ValueError, match="non-finite"):
+        _checked_kl(value)
+
+
+def test_kl_clamps_only_negative_roundoff():
+    assert _checked_kl(-1e-16) == 0.0
+    assert _checked_kl(1e-16) == 1e-16
+
+
+@pytest.mark.parametrize("value", [-1e-9, -0.5])
+def test_kl_rejects_negative_result_outside_tolerance(value):
+    with pytest.raises(ValueError, match="Negative KL"):
+        _checked_kl(value)
+
+
+def test_kl_is_directional():
+    a = np.log([0.9, 0.1])
+    b = np.log([0.5, 0.5])
+    assert kl_divergence(a, b) == pytest.approx(0.3680642071684971)
+    assert kl_divergence(b, a) == pytest.approx(0.5108256237659907)
+
+
+def test_kl_identical_peaked_distributions():
+    logits = np.array([1000, 0, -1000], dtype=np.float32)
+    assert kl_divergence(logits, logits.copy()) == 0.0
+
+
+def test_kl_large_ordinary_logits():
+    # A puts effectively all mass on the token B scores 2000 nats lower.
+    a = np.array([1000.0, -1000.0])
+    assert kl_divergence(a, -a) == pytest.approx(2000.0)
+
+
+def test_kl_invariant_to_independent_logit_shifts():
+    a = np.array([2.0, 1.0, -3.0])
+    b = np.array([-1.0, 4.0, 0.0])
+    expected = kl_divergence(a, b)
+    assert kl_divergence(a + 10000, b - 5000) == pytest.approx(expected, abs=1e-12)
