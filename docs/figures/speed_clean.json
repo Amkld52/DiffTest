@@ -1,0 +1,851 @@
+{
+ "Qwen/Qwen2.5-0.5B-Instruct": {
+  "source": "results/Qwen--Qwen2.5-0.5B-Instruct/benchmark-clean.json",
+  "order": "randomised",
+  "seed": 0,
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "state": {
+   "states": 120,
+   "cpu_busy_pct_max": 1.9,
+   "cpu_busy_pct_max_before": 1.2,
+   "loadavg_1m_max_before": 11.24,
+   "mem_available_mb_min": 5822,
+   "waited_s_max": 1.0,
+   "cpu_mhz_values": [
+    2803.2
+   ],
+   "temperature_reported": false,
+   "busy_process_sightings": 22
+  },
+  "setups": {
+   "llama.cpp q8 selfconv cpu": {
+    "runs": 5,
+    "mean": 44.720000000000006,
+    "sd": 7.825407337640642,
+    "median": 43.5,
+    "iqr": [
+     43.3,
+     48.2
+    ],
+    "min": 33.6,
+    "max": 55.0,
+    "peak_ram_mb": 1169,
+    "earlier": {}
+   },
+   "llama.cpp q4_k_m selfconv cpu": {
+    "runs": 5,
+    "mean": 46.64,
+    "sd": 14.992097918570304,
+    "median": 48.6,
+    "iqr": [
+     37.1,
+     60.0
+    ],
+    "min": 26.3,
+    "max": 61.2,
+    "peak_ram_mb": 1076,
+    "earlier": {}
+   },
+   "llama.cpp q5_k_m selfconv cpu": {
+    "runs": 5,
+    "mean": 50.8,
+    "sd": 8.82977915918626,
+    "median": 54.8,
+    "iqr": [
+     51.9,
+     55.6
+    ],
+    "min": 35.3,
+    "max": 56.4,
+    "peak_ram_mb": 1070,
+    "earlier": {}
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "mean": 47.739999999999995,
+    "sd": 8.37782788078151,
+    "median": 50.5,
+    "iqr": [
+     50.2,
+     51.0
+    ],
+    "min": 33.0,
+    "max": 54.0,
+    "peak_ram_mb": 1290,
+    "earlier": {
+     "runs5": {
+      "median": 33.2,
+      "change": 17.299999999999997
+     }
+    }
+   },
+   "llama.cpp f16 selfconv cpu": {
+    "runs": 5,
+    "mean": 28.98,
+    "sd": 3.7459311259018095,
+    "median": 30.6,
+    "iqr": [
+     30.2,
+     30.8
+    ],
+    "min": 22.3,
+    "max": 31.0,
+    "peak_ram_mb": 1609,
+    "earlier": {}
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "mean": 53.35999999999999,
+    "sd": 10.679325821417756,
+    "median": 53.9,
+    "iqr": [
+     53.0,
+     61.1
+    ],
+    "min": 35.9,
+    "max": 62.9,
+    "peak_ram_mb": 1166,
+    "earlier": {
+     "runs5": {
+      "median": 37.6,
+      "change": 16.299999999999997
+     }
+    }
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "mean": 49.28,
+    "sd": 8.222347596641727,
+    "median": 51.0,
+    "iqr": [
+     50.4,
+     54.3
+    ],
+    "min": 35.1,
+    "max": 55.6,
+    "peak_ram_mb": 1167,
+    "earlier": {
+     "runs5": {
+      "median": 34.9,
+      "change": 16.1
+     }
+    }
+   },
+   "llama.cpp q6_k selfconv cpu": {
+    "runs": 5,
+    "mean": 43.6,
+    "sd": 8.887350561331537,
+    "median": 41.3,
+    "iqr": [
+     41.2,
+     51.6
+    ],
+    "min": 31.1,
+    "max": 52.8,
+    "peak_ram_mb": 1150,
+    "earlier": {}
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "mean": 41.74,
+    "sd": 9.465886118055721,
+    "median": 37.0,
+    "iqr": [
+     36.7,
+     46.3
+    ],
+    "min": 32.6,
+    "max": 56.1,
+    "peak_ram_mb": 1306,
+    "earlier": {
+     "runs5": {
+      "median": 31.6,
+      "change": 5.399999999999999
+     },
+     "first": {
+      "median": 49.1,
+      "change": -12.100000000000001
+     }
+    }
+   },
+   "hf fp32 cpu": {
+    "runs": 5,
+    "mean": 12.78,
+    "sd": 0.16431676725155023,
+    "median": 12.9,
+    "iqr": [
+     12.6,
+     12.9
+    ],
+    "min": 12.6,
+    "max": 12.9,
+    "peak_ram_mb": 2964,
+    "earlier": {
+     "runs5": {
+      "median": 10.4,
+      "change": 2.5
+     },
+     "first": {
+      "median": 10.0,
+      "change": 2.9000000000000004
+     }
+    }
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "mean": 29.540000000000003,
+    "sd": 2.4130893062628247,
+    "median": 30.8,
+    "iqr": [
+     29.1,
+     31.1
+    ],
+    "min": 25.5,
+    "max": 31.2,
+    "peak_ram_mb": 1870,
+    "earlier": {
+     "runs5": {
+      "median": 22.1,
+      "change": 8.7
+     }
+    }
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "mean": 8.540000000000001,
+    "sd": 0.05477225575051641,
+    "median": 8.5,
+    "iqr": [
+     8.5,
+     8.6
+    ],
+    "min": 8.5,
+    "max": 8.6,
+    "peak_ram_mb": 3061,
+    "earlier": {
+     "runs5": {
+      "median": 6.7,
+      "change": 1.7999999999999998
+     },
+     "first": {
+      "median": 9.4,
+      "change": -0.9000000000000004
+     }
+    }
+   }
+  }
+ },
+ "HuggingFaceTB/SmolLM2-360M-Instruct": {
+  "source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/benchmark-clean.json",
+  "order": "randomised",
+  "seed": 0,
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "state": {
+   "states": 30,
+   "cpu_busy_pct_max": 5.7,
+   "cpu_busy_pct_max_before": 5.7,
+   "loadavg_1m_max_before": 11.98,
+   "mem_available_mb_min": 6151,
+   "waited_s_max": 1.0,
+   "cpu_mhz_values": [
+    2803.2
+   ],
+   "temperature_reported": false,
+   "busy_process_sightings": 5
+  },
+  "setups": {
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "mean": 8.780000000000001,
+    "sd": 1.1691877522451213,
+    "median": 9.6,
+    "iqr": [
+     7.5,
+     9.6
+    ],
+    "min": 7.5,
+    "max": 9.7,
+    "peak_ram_mb": 2314,
+    "earlier": {
+     "runs5": {
+      "median": 9.5,
+      "change": 0.09999999999999964
+     },
+     "first": {
+      "median": 9.6,
+      "change": 0.0
+     }
+    }
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "mean": 54.779999999999994,
+    "sd": 7.211587897266454,
+    "median": 57.6,
+    "iqr": [
+     52.8,
+     59.5
+    ],
+    "min": 43.1,
+    "max": 60.9,
+    "peak_ram_mb": 1026,
+    "earlier": {
+     "runs5": {
+      "median": 54.2,
+      "change": 3.3999999999999986
+     },
+     "first": {
+      "median": 57.5,
+      "change": 0.10000000000000142
+     }
+    }
+   },
+   "hf fp32 cpu": {
+    "runs": 5,
+    "mean": 15.580000000000002,
+    "sd": 0.28635642126552746,
+    "median": 15.6,
+    "iqr": [
+     15.4,
+     15.8
+    ],
+    "min": 15.2,
+    "max": 15.9,
+    "peak_ram_mb": 2769,
+    "earlier": {
+     "runs5": {
+      "median": 14.9,
+      "change": 0.6999999999999993
+     },
+     "first": {
+      "median": 14.9,
+      "change": 0.6999999999999993
+     }
+    }
+   }
+  }
+ },
+ "ibm-granite/granite-4.0-350m": {
+  "source": "results/ibm-granite--granite-4.0-350m/benchmark-clean.json",
+  "order": "randomised",
+  "seed": 0,
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "state": {
+   "states": 70,
+   "cpu_busy_pct_max": 5.3,
+   "cpu_busy_pct_max_before": 1.2,
+   "loadavg_1m_max_before": 13.26,
+   "mem_available_mb_min": 5821,
+   "waited_s_max": 1.0,
+   "cpu_mhz_values": [
+    2803.2
+   ],
+   "temperature_reported": false,
+   "busy_process_sightings": 23
+  },
+  "setups": {
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "mean": 9.959999999999999,
+    "sd": 1.1058933040759402,
+    "median": 10.5,
+    "iqr": [
+     10.2,
+     10.5
+    ],
+    "min": 8.0,
+    "max": 10.6,
+    "peak_ram_mb": 2359,
+    "earlier": {
+     "runs5": {
+      "median": 8.0,
+      "change": 2.5
+     },
+     "first": {
+      "median": 10.3,
+      "change": 0.1999999999999993
+     }
+    }
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "mean": 32.38,
+    "sd": 7.197707968513309,
+    "median": 35.3,
+    "iqr": [
+     32.5,
+     36.1
+    ],
+    "min": 20.0,
+    "max": 38.0,
+    "peak_ram_mb": 1339,
+    "earlier": {
+     "runs5": {
+      "median": 23.5,
+      "change": 11.799999999999997
+     }
+    }
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "mean": 72.46,
+    "sd": 15.128549170359992,
+    "median": 78.9,
+    "iqr": [
+     75.0,
+     79.3
+    ],
+    "min": 45.9,
+    "max": 83.2,
+    "peak_ram_mb": 1012,
+    "earlier": {
+     "runs5": {
+      "median": 44.3,
+      "change": 34.60000000000001
+     }
+    }
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "mean": 48.1,
+    "sd": 17.909075911391966,
+    "median": 53.5,
+    "iqr": [
+     52.7,
+     56.7
+    ],
+    "min": 16.6,
+    "max": 61.0,
+    "peak_ram_mb": 1024,
+    "earlier": {
+     "runs5": {
+      "median": 34.3,
+      "change": 19.200000000000003
+     },
+     "first": {
+      "median": 57.4,
+      "change": -3.8999999999999986
+     }
+    }
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "mean": 57.42,
+    "sd": 13.320360355485883,
+    "median": 58.2,
+    "iqr": [
+     44.8,
+     67.8
+    ],
+    "min": 43.3,
+    "max": 73.0,
+    "peak_ram_mb": 924,
+    "earlier": {
+     "runs5": {
+      "median": 37.3,
+      "change": 20.900000000000006
+     }
+    }
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "mean": 62.15999999999999,
+    "sd": 5.35798469576015,
+    "median": 61.7,
+    "iqr": [
+     60.7,
+     66.7
+    ],
+    "min": 54.2,
+    "max": 67.5,
+    "peak_ram_mb": 951,
+    "earlier": {
+     "runs5": {
+      "median": 35.5,
+      "change": 26.200000000000003
+     }
+    }
+   },
+   "hf fp32 cpu": {
+    "runs": 5,
+    "mean": 16.259999999999998,
+    "sd": 0.6655824516917489,
+    "median": 16.4,
+    "iqr": [
+     15.9,
+     16.8
+    ],
+    "min": 15.3,
+    "max": 16.9,
+    "peak_ram_mb": 2754,
+    "earlier": {
+     "runs5": {
+      "median": 13.2,
+      "change": 3.1999999999999993
+     },
+     "first": {
+      "median": 15.8,
+      "change": 0.5999999999999979
+     }
+    }
+   }
+  }
+ },
+ "EleutherAI/pythia-410m": {
+  "source": "results/EleutherAI--pythia-410m/benchmark-clean.json",
+  "order": "randomised",
+  "seed": 0,
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "state": {
+   "states": 70,
+   "cpu_busy_pct_max": 1.5,
+   "cpu_busy_pct_max_before": 1.5,
+   "loadavg_1m_max_before": 11.5,
+   "mem_available_mb_min": 6101,
+   "waited_s_max": 1.0,
+   "cpu_mhz_values": [
+    2803.2
+   ],
+   "temperature_reported": false,
+   "busy_process_sightings": 13
+  },
+  "setups": {
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "mean": 46.88,
+    "sd": 12.08850693841055,
+    "median": 38.9,
+    "iqr": [
+     38.9,
+     58.1
+    ],
+    "min": 36.6,
+    "max": 61.9,
+    "peak_ram_mb": 1098,
+    "earlier": {
+     "runs5": {
+      "median": 37.9,
+      "change": 1.0
+     }
+    }
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "mean": 48.96,
+    "sd": 8.10882235592814,
+    "median": 51.6,
+    "iqr": [
+     47.5,
+     53.4
+    ],
+    "min": 35.7,
+    "max": 56.6,
+    "peak_ram_mb": 1182,
+    "earlier": {
+     "runs5": {
+      "median": 36.0,
+      "change": 15.600000000000001
+     },
+     "first": {
+      "median": 35.4,
+      "change": 16.200000000000003
+     }
+    }
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "mean": 37.38,
+    "sd": 2.329592238998062,
+    "median": 37.4,
+    "iqr": [
+     35.9,
+     37.5
+    ],
+    "min": 35.0,
+    "max": 41.1,
+    "peak_ram_mb": 1544,
+    "earlier": {
+     "runs5": {
+      "median": 26.1,
+      "change": 11.299999999999997
+     }
+    }
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "mean": 65.76,
+    "sd": 6.14231226819347,
+    "median": 67.9,
+    "iqr": [
+     66.9,
+     68.7
+    ],
+    "min": 55.0,
+    "max": 70.3,
+    "peak_ram_mb": 1068,
+    "earlier": {
+     "runs5": {
+      "median": 37.1,
+      "change": 30.800000000000004
+     }
+    }
+   },
+   "hf fp32 cpu": {
+    "runs": 5,
+    "mean": 16.68,
+    "sd": 0.23874672772626693,
+    "median": 16.7,
+    "iqr": [
+     16.5,
+     16.8
+    ],
+    "min": 16.4,
+    "max": 17.0,
+    "peak_ram_mb": 3052,
+    "earlier": {
+     "runs5": {
+      "median": 13.1,
+      "change": 3.5999999999999996
+     },
+     "first": {
+      "median": 13.0,
+      "change": 3.6999999999999993
+     }
+    }
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "mean": 71.68,
+    "sd": 3.937892837546497,
+    "median": 71.3,
+    "iqr": [
+     68.0,
+     75.4
+    ],
+    "min": 67.7,
+    "max": 76.0,
+    "peak_ram_mb": 1127,
+    "earlier": {
+     "runs5": {
+      "median": 42.5,
+      "change": 28.799999999999997
+     }
+    }
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "mean": 10.48,
+    "sd": 0.08366600265340726,
+    "median": 10.5,
+    "iqr": [
+     10.4,
+     10.5
+    ],
+    "min": 10.4,
+    "max": 10.6,
+    "peak_ram_mb": 2170,
+    "earlier": {
+     "runs5": {
+      "median": 8.2,
+      "change": 2.3000000000000007
+     },
+     "first": {
+      "median": 8.3,
+      "change": 2.1999999999999993
+     }
+    }
+   }
+  }
+ },
+ "openai-community/gpt2-medium": {
+  "source": "results/openai-community--gpt2-medium/benchmark-clean.json",
+  "order": "randomised",
+  "seed": 0,
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "state": {
+   "states": 70,
+   "cpu_busy_pct_max": 1.0,
+   "cpu_busy_pct_max_before": 1.0,
+   "loadavg_1m_max_before": 12.61,
+   "mem_available_mb_min": 5816,
+   "waited_s_max": 1.0,
+   "cpu_mhz_values": [
+    2803.2
+   ],
+   "temperature_reported": false,
+   "busy_process_sightings": 18
+  },
+  "setups": {
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "mean": 60.44000000000001,
+    "sd": 11.71742292485852,
+    "median": 64.5,
+    "iqr": [
+     57.5,
+     68.7
+    ],
+    "min": 41.4,
+    "max": 70.1,
+    "peak_ram_mb": 1078,
+    "earlier": {
+     "runs5": {
+      "median": 64.1,
+      "change": 0.4000000000000057
+     }
+    }
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "mean": 9.9,
+    "sd": 1.065363787633126,
+    "median": 10.3,
+    "iqr": [
+     10.3,
+     10.4
+    ],
+    "min": 8.0,
+    "max": 10.5,
+    "peak_ram_mb": 2170,
+    "earlier": {
+     "runs5": {
+      "median": 8.5,
+      "change": 1.8000000000000007
+     },
+     "first": {
+      "median": 8.0,
+      "change": 2.3000000000000007
+     }
+    }
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "mean": 50.239999999999995,
+    "sd": 12.292192644113582,
+    "median": 55.7,
+    "iqr": [
+     42.4,
+     57.1
+    ],
+    "min": 32.9,
+    "max": 63.1,
+    "peak_ram_mb": 1107,
+    "earlier": {
+     "runs5": {
+      "median": 64.5,
+      "change": -8.799999999999997
+     }
+    }
+   },
+   "hf fp32 cpu": {
+    "runs": 5,
+    "mean": 14.580000000000002,
+    "sd": 1.5801898620102586,
+    "median": 14.9,
+    "iqr": [
+     14.7,
+     15.4
+    ],
+    "min": 11.9,
+    "max": 16.0,
+    "peak_ram_mb": 2129,
+    "earlier": {
+     "runs5": {
+      "median": 11.5,
+      "change": 3.4000000000000004
+     },
+     "first": {
+      "median": 11.6,
+      "change": 3.3000000000000007
+     }
+    }
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "mean": 66.85999999999999,
+    "sd": 13.341589110746892,
+    "median": 72.8,
+    "iqr": [
+     67.1,
+     74.2
+    ],
+    "min": 43.8,
+    "max": 76.4,
+    "peak_ram_mb": 1137,
+    "earlier": {
+     "runs5": {
+      "median": 73.5,
+      "change": -0.7000000000000028
+     }
+    }
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "mean": 34.08,
+    "sd": 8.355058348090694,
+    "median": 37.9,
+    "iqr": [
+     36.6,
+     37.9
+    ],
+    "min": 19.2,
+    "max": 38.8,
+    "peak_ram_mb": 1553,
+    "earlier": {
+     "runs5": {
+      "median": 36.7,
+      "change": 1.1999999999999957
+     }
+    }
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "mean": 50.580000000000005,
+    "sd": 8.53533830612472,
+    "median": 51.4,
+    "iqr": [
+     45.6,
+     58.3
+    ],
+    "min": 38.8,
+    "max": 58.8,
+    "peak_ram_mb": 1191,
+    "earlier": {
+     "runs5": {
+      "median": 56.3,
+      "change": -4.899999999999999
+     },
+     "first": {
+      "median": 33.6,
+      "change": 17.799999999999997
+     }
+    }
+   }
+  }
+ }
+}

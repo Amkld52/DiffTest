@@ -12,6 +12,7 @@ runs (`results/`, git-ignored because they are large) by:
 - `sample_size.json`: `scripts/sample_size.py`
 - `results_snapshot.json`: `scripts/snapshot_results.py`
 - `speed_runs5.json`: `scripts/summarise_speed.py`
+- `speed_clean.json`: `scripts/summarise_clean_speed.py`
 - `detectable.json`: `scripts/detectable.py`
 - `noise_stats.csv`: `scripts/noise_stats.py`
 
@@ -408,47 +409,72 @@ sample, whose difference is not distinguishable from 0.
 
 ## Speed
 
-Source: `docs/figures/speed_runs5.json` (from
-`results/<model>/benchmark-runs5.json`: `benchmark.py --runs 5`, each run a
-fresh process). Generated tokens per second on this laptop's CPU; the
-spread is the slowest and fastest of the five runs and the interquartile
-range.
+Source: `docs/figures/speed_clean.json` (`scripts/bench_clean.py`, then
+`scripts/summarise_clean_speed.py`, from `results/<model>/benchmark-clean.json`).
+Every setup of every model ran five times, each run a fresh process, all runs
+of all setups in one randomised order, with the machine's state logged
+before and after each run (method and state: `docs/benchmarking.md`).
+Generated tokens per second on this laptop's CPU. The last two columns
+compare the median with the two earlier benchmarks of the same setup (other
+sessions); "–" where the setup was not measured then.
 
-<!-- table: speed -->
-| model | setup | runs | median tokens/s | middle half (IQR) | slowest-fastest | peak RAM MB |
-|---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | HF fp32 | 5 | 10.4 | 10.4-10.6 | 10.1-10.6 | 3618 |
-| Qwen2.5-0.5B | ONNX Runtime fp32 | 5 | 6.7 | 6.7-6.7 | 6.7-7 | 3081 |
-| Qwen2.5-0.5B | llama.cpp F16/BF16 | 5 | 22.1 | 22.1-22.2 | 20.8-22.3 | 1870 |
-| Qwen2.5-0.5B | llama.cpp Q8_0 | 5 | 31.6 | 31-31.8 | 17.8-31.8 | 1307 |
-| Qwen2.5-0.5B | llama.cpp Q6_K | 5 | 33.2 | 32.6-33.4 | 31.2-33.6 | 1290 |
-| Qwen2.5-0.5B | llama.cpp Q5_K_M | 5 | 34.9 | 34.5-35.6 | 34.2-35.9 | 1166 |
-| Qwen2.5-0.5B | llama.cpp Q4_K_M | 5 | 37.6 | 37-37.9 | 36.3-46.4 | 1166 |
-| SmolLM2-360M | HF fp32 | 5 | 14.9 | 14.4-15.1 | 14.4-15.4 | 2810 |
-| SmolLM2-360M | ONNX Runtime fp32 | 5 | 9.5 | 9.5-9.5 | 9.5-9.6 | 2319 |
-| SmolLM2-360M | llama.cpp Q8_0 | 5 | 54.2 | 53.2-57.7 | 40.7-57.8 | 1027 |
-| Granite-4.0-350M | HF fp32 | 5 | 13.2 | 12.7-13.3 | 12.6-13.4 | 2755 |
-| Granite-4.0-350M | ONNX Runtime fp32 | 5 | 8 | 8-8 | 7.9-8 | 2358 |
-| Granite-4.0-350M | llama.cpp F16/BF16 | 5 | 23.5 | 22.9-23.5 | 20-23.6 | 1340 |
-| Granite-4.0-350M | llama.cpp Q8_0 | 5 | 34.3 | 32.2-34.4 | 32.2-34.6 | 1025 |
-| Granite-4.0-350M | llama.cpp Q6_K | 5 | 35.5 | 35.4-36.4 | 35.1-36.6 | 952 |
-| Granite-4.0-350M | llama.cpp Q5_K_M | 5 | 37.3 | 36.9-37.4 | 36.8-38 | 923 |
-| Granite-4.0-350M | llama.cpp Q4_K_M | 5 | 44.3 | 43.8-44.4 | 43.4-45 | 1012 |
-| Pythia-410M | HF fp32 | 5 | 13.1 | 12.9-13.5 | 12.9-13.6 | 3056 |
-| Pythia-410M | ONNX Runtime fp32 | 5 | 8.2 | 8.2-8.3 | 8.2-8.3 | 2171 |
-| Pythia-410M | llama.cpp F16/BF16 | 5 | 26.1 | 25.9-26.4 | 23.5-28.6 | 1544 |
-| Pythia-410M | llama.cpp Q8_0 | 5 | 36 | 35.7-36.1 | 35.6-36.3 | 1182 |
-| Pythia-410M | llama.cpp Q6_K | 5 | 37.9 | 36.5-37.9 | 32.4-38 | 1098 |
-| Pythia-410M | llama.cpp Q5_K_M | 5 | 37.1 | 34.8-39.3 | 30.1-40.3 | 1069 |
-| Pythia-410M | llama.cpp Q4_K_M | 5 | 42.5 | 37.7-42.5 | 36.7-43.1 | 1127 |
-| GPT-2-Medium | HF fp32 | 5 | 11.5 | 11.2-11.6 | 11.2-11.7 | 2132 |
-| GPT-2-Medium | ONNX Runtime fp32 | 5 | 8.5 | 7.9-10.3 | 7.9-10.4 | 2170 |
-| GPT-2-Medium | llama.cpp F16/BF16 | 5 | 36.7 | 36.3-36.7 | 32.2-37.1 | 1554 |
-| GPT-2-Medium | llama.cpp Q8_0 | 5 | 56.3 | 55.8-57.3 | 49.1-59.1 | 1192 |
-| GPT-2-Medium | llama.cpp Q6_K | 5 | 64.5 | 64.2-64.5 | 57.5-67.2 | 1107 |
-| GPT-2-Medium | llama.cpp Q5_K_M | 5 | 64.1 | 63.1-66.9 | 56.3-67.5 | 1078 |
-| GPT-2-Medium | llama.cpp Q4_K_M | 5 | 73.5 | 72.4-76.5 | 69.8-79 | 1136 |
+<!-- table: speed_clean -->
+| model | setup | runs | mean ± SD tokens/s | median | middle half (IQR) | slowest-fastest | median change vs the earlier 5 runs | median change vs the first 3 runs |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B | HF fp32 | 5 | 12.8 ± 0.16 | 12.9 | 12.6-12.9 | 12.6-12.9 | 2.5 (was 10.4) | 2.9 (was 10) |
+| Qwen2.5-0.5B | ONNX Runtime fp32 | 5 | 8.54 ± 0.055 | 8.5 | 8.5-8.6 | 8.5-8.6 | 1.8 (was 6.7) | -0.9 (was 9.4) |
+| Qwen2.5-0.5B | llama.cpp F16/BF16 | 5 | 29.5 ± 2.4 | 30.8 | 29.1-31.1 | 25.5-31.2 | 8.7 (was 22.1) | – |
+| Qwen2.5-0.5B | llama.cpp Q8_0 | 5 | 41.7 ± 9.5 | 37 | 36.7-46.3 | 32.6-56.1 | 5.4 (was 31.6) | -12.1 (was 49.1) |
+| Qwen2.5-0.5B | llama.cpp Q6_K | 5 | 47.7 ± 8.4 | 50.5 | 50.2-51 | 33-54 | 17.3 (was 33.2) | – |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M | 5 | 49.3 ± 8.2 | 51 | 50.4-54.3 | 35.1-55.6 | 16.1 (was 34.9) | – |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M | 5 | 53.4 ± 11 | 53.9 | 53-61.1 | 35.9-62.9 | 16.3 (was 37.6) | – |
+| Qwen2.5-0.5B | llama.cpp F16 (self-converted) | 5 | 29 ± 3.7 | 30.6 | 30.2-30.8 | 22.3-31 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 5 | 44.7 ± 7.8 | 43.5 | 43.3-48.2 | 33.6-55 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q6_K (self-converted) | 5 | 43.6 ± 8.9 | 41.3 | 41.2-51.6 | 31.1-52.8 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (self-converted) | 5 | 50.8 ± 8.8 | 54.8 | 51.9-55.6 | 35.3-56.4 | – | – |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (self-converted) | 5 | 46.6 ± 15 | 48.6 | 37.1-60 | 26.3-61.2 | – | – |
+| SmolLM2-360M | HF fp32 | 5 | 15.6 ± 0.29 | 15.6 | 15.4-15.8 | 15.2-15.9 | 0.7 (was 14.9) | 0.7 (was 14.9) |
+| SmolLM2-360M | ONNX Runtime fp32 | 5 | 8.78 ± 1.2 | 9.6 | 7.5-9.6 | 7.5-9.7 | 0.1 (was 9.5) | 0 (was 9.6) |
+| SmolLM2-360M | llama.cpp Q8_0 | 5 | 54.8 ± 7.2 | 57.6 | 52.8-59.5 | 43.1-60.9 | 3.4 (was 54.2) | 0.1 (was 57.5) |
+| Granite-4.0-350M | HF fp32 | 5 | 16.3 ± 0.67 | 16.4 | 15.9-16.8 | 15.3-16.9 | 3.2 (was 13.2) | 0.6 (was 15.8) |
+| Granite-4.0-350M | ONNX Runtime fp32 | 5 | 9.96 ± 1.1 | 10.5 | 10.2-10.5 | 8-10.6 | 2.5 (was 8) | 0.2 (was 10.3) |
+| Granite-4.0-350M | llama.cpp F16/BF16 | 5 | 32.4 ± 7.2 | 35.3 | 32.5-36.1 | 20-38 | 11.8 (was 23.5) | – |
+| Granite-4.0-350M | llama.cpp Q8_0 | 5 | 48.1 ± 18 | 53.5 | 52.7-56.7 | 16.6-61 | 19.2 (was 34.3) | -3.9 (was 57.4) |
+| Granite-4.0-350M | llama.cpp Q6_K | 5 | 62.2 ± 5.4 | 61.7 | 60.7-66.7 | 54.2-67.5 | 26.2 (was 35.5) | – |
+| Granite-4.0-350M | llama.cpp Q5_K_M | 5 | 57.4 ± 13 | 58.2 | 44.8-67.8 | 43.3-73 | 20.9 (was 37.3) | – |
+| Granite-4.0-350M | llama.cpp Q4_K_M | 5 | 72.5 ± 15 | 78.9 | 75-79.3 | 45.9-83.2 | 34.6 (was 44.3) | – |
+| Pythia-410M | HF fp32 | 5 | 16.7 ± 0.24 | 16.7 | 16.5-16.8 | 16.4-17 | 3.6 (was 13.1) | 3.7 (was 13) |
+| Pythia-410M | ONNX Runtime fp32 | 5 | 10.5 ± 0.084 | 10.5 | 10.4-10.5 | 10.4-10.6 | 2.3 (was 8.2) | 2.2 (was 8.3) |
+| Pythia-410M | llama.cpp F16/BF16 | 5 | 37.4 ± 2.3 | 37.4 | 35.9-37.5 | 35-41.1 | 11.3 (was 26.1) | – |
+| Pythia-410M | llama.cpp Q8_0 | 5 | 49 ± 8.1 | 51.6 | 47.5-53.4 | 35.7-56.6 | 15.6 (was 36) | 16.2 (was 35.4) |
+| Pythia-410M | llama.cpp Q6_K | 5 | 46.9 ± 12 | 38.9 | 38.9-58.1 | 36.6-61.9 | 1 (was 37.9) | – |
+| Pythia-410M | llama.cpp Q5_K_M | 5 | 65.8 ± 6.1 | 67.9 | 66.9-68.7 | 55-70.3 | 30.8 (was 37.1) | – |
+| Pythia-410M | llama.cpp Q4_K_M | 5 | 71.7 ± 3.9 | 71.3 | 68-75.4 | 67.7-76 | 28.8 (was 42.5) | – |
+| GPT-2-Medium | HF fp32 | 5 | 14.6 ± 1.6 | 14.9 | 14.7-15.4 | 11.9-16 | 3.4 (was 11.5) | 3.3 (was 11.6) |
+| GPT-2-Medium | ONNX Runtime fp32 | 5 | 9.9 ± 1.1 | 10.3 | 10.3-10.4 | 8-10.5 | 1.8 (was 8.5) | 2.3 (was 8) |
+| GPT-2-Medium | llama.cpp F16/BF16 | 5 | 34.1 ± 8.4 | 37.9 | 36.6-37.9 | 19.2-38.8 | 1.2 (was 36.7) | – |
+| GPT-2-Medium | llama.cpp Q8_0 | 5 | 50.6 ± 8.5 | 51.4 | 45.6-58.3 | 38.8-58.8 | -4.9 (was 56.3) | 17.8 (was 33.6) |
+| GPT-2-Medium | llama.cpp Q6_K | 5 | 50.2 ± 12 | 55.7 | 42.4-57.1 | 32.9-63.1 | -8.8 (was 64.5) | – |
+| GPT-2-Medium | llama.cpp Q5_K_M | 5 | 60.4 ± 12 | 64.5 | 57.5-68.7 | 41.4-70.1 | 0.4 (was 64.1) | – |
+| GPT-2-Medium | llama.cpp Q4_K_M | 5 | 66.9 ± 13 | 72.8 | 67.1-74.2 | 43.8-76.4 | -0.7 (was 73.5) | – |
 <!-- /table -->
+
+llama.cpp's speed varies a lot from run to run, even with nothing else
+running, and between sessions; HF and ONNX Runtime vary much less. Compare
+llama.cpp speeds by their ranges, not by single medians.
+
+### Speed against correctness
+
+Built by `scripts/pareto.py --bench-file benchmark-clean.json` from the
+clean speeds and the extended-set correctness results (tables next to each
+chart: `docs/figures/pareto-<model>-clean.md`). Official Qwen GGUF setups are
+labelled "different weights" in the charts.
+
+![Speed vs correctness, Qwen2.5-0.5B](figures/pareto-qwen2.5-0.5b-clean.svg)
+![Speed vs correctness, SmolLM2-360M](figures/pareto-smollm2-360m-clean.svg)
+![Speed vs correctness, Granite-4.0-350M](figures/pareto-granite-4.0-350m-clean.svg)
+![Speed vs correctness, Pythia-410M](figures/pareto-pythia-410m-clean.svg)
+![Speed vs correctness, GPT-2-Medium](figures/pareto-gpt2-medium-clean.svg)
 
 ## The recommender
 
@@ -458,16 +484,18 @@ drops every setup outside them, with the reason, and recommends the fastest
 one left. Speeds whose ranges overlap over several runs are reported as a
 tie. A setup with NaN results or no correctness result never passes.
 DiffTest does not choose the limits; that is the separate threshold work.
-Pick per model for a range of example limits (`docs/figures/recommender_eval.json`):
+Pick per model for a range of example limits, from the clean speeds
+(`recommend_eval.py --bench-file benchmark-clean.json`,
+`docs/figures/recommender_eval_clean.json`):
 
-<!-- table: recommender -->
+<!-- table: recommender_clean -->
 | model | KL <= 0, top-1 >= 1 | KL <= 0.001, top-1 >= 0.95 | KL <= 0.005, top-1 >= 0.9 | KL <= 0.01, top-1 >= 0.9 | KL <= 0.03, top-1 >= 0.85 | KL <= inf, top-1 >= 0 |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
-| SmolLM2-360M | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
-| Granite-4.0-350M | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
-| Pythia-410M | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
-| GPT-2-Medium | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu |
+| Qwen2.5-0.5B | HF fp32 | llama.cpp F16 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q5_K_M (self-converted) |
+| SmolLM2-360M | HF fp32 | HF fp32 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 |
+| Granite-4.0-350M | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp Q8_0 | llama.cpp Q6_K | llama.cpp Q4_K_M |
+| Pythia-410M | HF fp32 | llama.cpp F16/BF16 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q5_K_M | llama.cpp Q4_K_M |
+| GPT-2-Medium | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp Q4_K_M |
 | agrees with raw-data pick | True | True | True | True | True | True |
 <!-- /table -->
 

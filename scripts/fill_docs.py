@@ -547,13 +547,69 @@ def speed():
                   "slowest-fastest", "peak RAM MB"], rows)
 
 
-def recommender():
+def speed_change(earlier, name):
+    """'change (was old median)' against one earlier benchmark, '–' if not measured then."""
+    if name not in earlier:
+        return "–"
+    c = earlier[name]
+    return f"{fmt(c['change'])} (was {fmt(c['median'])})"
+
+
+SPEED_ORDER = ["hf fp32 cpu", "onnxruntime fp32 cpu"] + [
+    f"llama.cpp {k}{tag} cpu" for tag in ["", " selfconv"]
+    for k in ["f16", "q8", "q6_k", "q5_k_m", "q4_k_m"]]
+
+
+def speed_clean():
+    """Clean speed benchmark: randomised order, 5 fresh runs per setup (speed_clean.json)."""
+    d = read("speed_clean.json")
+    rows = []
+    for model, v in d.items():
+        for s in sorted(v["setups"], key=SPEED_ORDER.index):
+            r = v["setups"][s]
+            rows.append([SHORT[model], SETUP_NAMES.get(s, s), r["runs"],
+                         f"{fmt(r['mean'])} ± {fmt(r['sd'], 2)}", fmt(r["median"]),
+                         f"{fmt(r['iqr'][0])}-{fmt(r['iqr'][1])}", f"{fmt(r['min'])}-{fmt(r['max'])}",
+                         speed_change(r["earlier"], "runs5"), speed_change(r["earlier"], "first")])
+    return table(["model", "setup", "runs", "mean ± SD tokens/s", "median", "middle half (IQR)",
+                  "slowest-fastest", "median change vs the earlier 5 runs",
+                  "median change vs the first 3 runs"], rows)
+
+
+def speed_clean_state():
+    """What else the machine did during the clean benchmark (speed_clean.json)."""
+    d = read("speed_clean.json")
+    rows = []
+    for model, v in d.items():
+        st = v["state"]
+        # Every process seen above 5% of a core belongs to the code editor
+        # (its server and its extension), so only the count is shown.
+        busy = st["busy_process_sightings"]
+        rows.append([SHORT[model], st["states"], fmt(st["cpu_busy_pct_max_before"]),
+                     fmt(st["cpu_busy_pct_max"]), fmt(st["loadavg_1m_max_before"]),
+                     st["mem_available_mb_min"], fmt(st["waited_s_max"]),
+                     ", ".join(fmt(x, 5) for x in st["cpu_mhz_values"]) or "not reported",
+                     "reported" if st["temperature_reported"] else "not reported", busy])
+    return table(["model", "states logged (before + after each run)",
+                  "largest CPU busy % just before a run", "largest CPU busy % before or after",
+                  "largest 1-min load before a run", "smallest available memory MB",
+                  "longest wait for a quiet CPU s", "CPU clock MHz seen", "temperature",
+                  "times an editor process was seen above 5% of a core"], rows)
+
+
+def recommender(name="recommender_eval.json"):
     """Recommender picks for example limits (recommender_eval.json)."""
-    d = read("recommender_eval.json")
+    d = read(name)
     limits = [f"KL <= {fmt(a)}, top-1 >= {fmt(t)}" for a, t in d["limits"]]
-    rows = [[mark_model(m)] + [r["pick"] for r in picks] for m, picks in d["picks"].items()]
+    rows = [[m] + [setup_name(m, r["pick"]) if r["pick"] else "none" for r in picks]
+            for m, picks in d["picks"].items()]
     rows.append(["agrees with raw-data pick"] + [str(d["agree"])] * len(limits))
     return table(["model"] + limits, rows)
+
+
+def recommender_clean():
+    """The same, from the clean speed benchmark (recommender_eval_clean.json)."""
+    return recommender("recommender_eval_clean.json")
 
 
 def thread_noise():
@@ -575,7 +631,7 @@ TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups"
           "categories_129": categories_129, "categories_varied": categories_varied,
           "pairwise_models": pairwise_models, "divergence": divergence, "margin_auc": margin_auc,
           "noise_floor": noise_floor, "prompt_count": prompt_count, "detectable": detectable,
-          "detectable_setups": detectable_setups, "speed": speed, "recommender": recommender,
+          "detectable_setups": detectable_setups, "speed": speed, "speed_clean": speed_clean, "speed_clean_state": speed_clean_state, "recommender": recommender, "recommender_clean": recommender_clean,
           "thread_noise": thread_noise,
           "model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,

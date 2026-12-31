@@ -40,6 +40,19 @@ DARK = {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#89
         "s1": "#3987e5", "s2": "#d95926", "s3": "#199e70", "s4": "#c98500", "s5": "#d55181"}
 
 
+# Models whose official GGUF files hold different weights from the HF model
+# (docs/gguf_provenance.md); their official llama.cpp setups are labelled.
+WEIGHTS_DIFFER = {"Qwen/Qwen2.5-0.5B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"}
+
+
+def shown_name(config):
+    """The configuration name as shown, labelled if it compares different weights."""
+    if (b.MODEL in WEIGHTS_DIFFER and config.startswith("llama.cpp")
+            and "selfconv" not in config):
+        return f"{config} (official GGUF, different weights)"
+    return config
+
+
 def build_points(bench, corr):
     """One point per configuration that has both a speed and a correctness
     result. The reference is included with KL 0 (it is what the others are
@@ -101,7 +114,7 @@ def render_markdown(model, reference, points, front, floor, runs):
              "| config | tokens/s | range | mean KL | x noise floor | top-1 | token match | best trade-off |",
              "|---|---|---|---|---|---|---|---|"]
     for p in sorted(points, key=lambda p: p["tokens_per_s"], reverse=True):
-        lines.append(f"| {p['config']} | {p['tokens_per_s']} | "
+        lines.append(f"| {shown_name(p['config'])} | {p['tokens_per_s']} | "
                      f"{p['tokens_per_s_min']}-{p['tokens_per_s_max']} | "
                      f"{p['mean_kl']:.2e}{ci(p['mean_kl_ci'], '.2e')} | "
                      f"{times_floor(p['mean_kl'], floor)} | "
@@ -193,7 +206,7 @@ def render_svg(model, points, front, floor, width=760, height=460):
     for p in sorted(points, key=lambda p: p["tokens_per_s"]):
         cx, cy = x(p["tokens_per_s"]), y(plot_kl(p))
         series = f"s{STACK_COLORS[p['stack']]}"
-        tip = (f"{p['config']}: {p['tokens_per_s']} tokens/s "
+        tip = (f"{shown_name(p['config'])}: {p['tokens_per_s']} tokens/s "
                f"({p['tokens_per_s_min']}-{p['tokens_per_s_max']}), mean KL "
                f"{p['mean_kl']:.2e}, top-1 {p['top1']:.2f}")
         out.append(f"<g><title>{escape(tip)}</title>")
@@ -205,7 +218,7 @@ def render_svg(model, points, front, floor, width=760, height=460):
                    f'stroke="{LIGHT["surface"]}" stroke-width="2"/>')
         style = (f'font-weight="600" {paint("f", "ink")}' if p["config"] in on_front
                  else paint("f", "ink2"))
-        label = p["config"] + (" (reference)" if p["mean_kl"] == 0 else "")
+        label = shown_name(p["config"]) + (" (reference)" if p["mean_kl"] == 0 else "")
         out.append(f'<text x="{cx + 9:.1f}" y="{cy - 7:.1f}" {style}>{escape(label)}</text>')
         out.append("</g>")
     # Legend: stacks present, plus the front line, in the empty left-middle.
