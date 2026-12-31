@@ -858,3 +858,23 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   near-exact on Granite, Pythia and GPT-2); with no limit the fastest file wins
   (Q5_K_M on Qwen and Granite, Q6_K on Pythia, Q4_K_M on GPT-2).
   `docs/figures/recommender_eval.json` (original three setups) is unchanged.
+
+## Q8 error analysis (exploratory) and generated doc tables
+
+- `scripts/q8_error_analysis.py` simulates llama.cpp's Q8_0 on each model's HF
+  weights (blocks of 32, scale = max|x|/127 stored as fp16) and records
+  reconstruction error, block max/mean, weight kurtosis and activation
+  outlier statistics next to llama.cpp's measured 16-bit and Q8_0 KL ->
+  `docs/figures/q8_error_analysis.json`, `q8-error-analysis.svg`,
+  `docs/q8_error_analysis.md`. Descriptive only (five models).
+- Supported/weakened (see the doc): Q8_0 rounding error is nearly the same on
+  every model (weakens "harder to round"); Qwen's KL is mostly already in its
+  16-bit file (so not from 8-bit rounding); weight kurtosis orders the models
+  like their KL (consistent, not shown); activation outliers point the other
+  way (weakened).
+- `scripts/fill_docs.py`: tables in docs are filled from committed result
+  files between `<!-- table: NAME -->` markers; `--check` fails if a doc is
+  out of date. Choice (conservative): tables read only committed files in
+  docs/figures/, so they regenerate from a fresh clone.
+- Memory: the simulation runs in float32 and samples 2M values for kurtosis on
+  the largest tensors (Qwen's embedding has 136M values); peak 2.7 GB.
