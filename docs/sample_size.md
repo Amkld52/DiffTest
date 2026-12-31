@@ -1,5 +1,11 @@
 # Bigger sample: 129 prompts instead of 21
 
+> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
+> from the official Qwen GGUF files, which hold different weights from the HF
+> model they are compared with. Those numbers measure the weight difference
+> plus the engine, not the engine alone. Files made from the HF weights, and
+> what changes with them: `docs/gguf_provenance.md`.
+
 The first correctness results used 21 prompts (3-4 per category). This
 repeats them on 129 prompts: the same 21 plus 108 new ones, 18 per category
 (`scripts/extended_prompts.py`), with 95% bootstrap confidence intervals.
@@ -118,12 +124,17 @@ from 0 with these prompts:
 <!-- table: detectable_setups -->
 | model | setup | mean KL: CI half-width | top-1: CI half-width |
 |---|---|---|---|
-| Qwen2.5-0.5B | llama.cpp F16/BF16 | 0.00498 | 0.05 |
-| Qwen2.5-0.5B | llama.cpp Q8_0 | 0.00563 | 0.05 |
-| Qwen2.5-0.5B | llama.cpp Q6_K | 0.00598 | 0.05 |
-| Qwen2.5-0.5B | llama.cpp Q5_K_M | 0.0109 | 0.062 |
-| Qwen2.5-0.5B | llama.cpp Q4_K_M | 0.0308 | 0.066 |
+| Qwen2.5-0.5B | llama.cpp F16/BF16 (official GGUF, different weights) | 0.00498 | 0.05 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.00563 | 0.05 |
+| Qwen2.5-0.5B | llama.cpp Q6_K (official GGUF, different weights) | 0.00598 | 0.05 |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (official GGUF, different weights) | 0.0109 | 0.062 |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (official GGUF, different weights) | 0.0308 | 0.066 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 8.89e-12 | 0 |
+| Qwen2.5-0.5B | llama.cpp F16 (self-converted) | 1.6e-06 | 0.012 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 0.000739 | 0.027 |
+| Qwen2.5-0.5B | llama.cpp Q6_K (self-converted) | 0.00241 | 0.043 |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (self-converted) | 0.0111 | 0.054 |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (self-converted) | 0.00995 | 0.054 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.000637 | 0.043 |
 | SmolLM2-360M | ONNX Runtime fp32 | 6.95e-13 | 0 |
 | Granite-4.0-350M | llama.cpp F16/BF16 | 1.73e-05 | 0 |
@@ -153,10 +164,14 @@ resampled), between each file and the next higher precision:
 <!-- table: detectable -->
 | model | difference | mean KL difference | 95% CI | half-width | detectable (CI excludes 0) |
 |---|---|---|---|---|---|
-| Qwen2.5-0.5B | q8 - f16 | 0.00335 | [0.00127, 0.00553] | 0.00213 | yes |
-| Qwen2.5-0.5B | q6_k - q8 | 0.000245 | [-0.00264, 0.00304] | 0.00284 | no |
-| Qwen2.5-0.5B | q5_k_m - q6_k | 0.0312 | [0.0222, 0.0412] | 0.00948 | yes |
-| Qwen2.5-0.5B | q4_k_m - q5_k_m | 0.0357 | [0.0168, 0.0663] | 0.0248 | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) | q8 - f16 | 0.00335 | [0.00127, 0.00553] | 0.00213 | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) | q6_k - q8 | 0.000245 | [-0.00264, 0.00304] | 0.00284 | no |
+| Qwen2.5-0.5B (official GGUF, different weights) | q5_k_m - q6_k | 0.0312 | [0.0222, 0.0412] | 0.00948 | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) | q4_k_m - q5_k_m | 0.0357 | [0.0168, 0.0663] | 0.0248 | yes |
+| Qwen2.5-0.5B | q8 selfconv - f16 selfconv | 0.00406 | [0.00339, 0.00486] | 0.000739 | yes |
+| Qwen2.5-0.5B | q6_k selfconv - q8 selfconv | 0.0116 | [0.00963, 0.0136] | 0.00199 | yes |
+| Qwen2.5-0.5B | q5_k_m selfconv - q6_k selfconv | 0.035 | [0.026, 0.0454] | 0.00971 | yes |
+| Qwen2.5-0.5B | q4_k_m selfconv - q5_k_m selfconv | 0.016 | [0.00527, 0.0256] | 0.0102 | yes |
 | Granite-4.0-350M | q8 - f16 | 0.00546 | [0.00391, 0.0077] | 0.0019 | yes |
 | Granite-4.0-350M | q6_k - q8 | 0.0238 | [0.0193, 0.0289] | 0.00481 | yes |
 | Granite-4.0-350M | q5_k_m - q6_k | 0.0361 | [0.026, 0.048] | 0.011 | yes |
@@ -177,7 +192,7 @@ resampled), between each file and the next higher precision:
 <!-- table: prompt_count -->
 | model | Q8_0 mean KL (129) | CI width / mean at 129 | prompts until CI width / mean <= 0.5 | prompts until Q8_0-vs-bf16 order is stable |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | 0.0298 | 0.37 | 80 | 10 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 0.0298 | 0.37 | 80 | 10 |
 | SmolLM2-360M | 0.00319 | 0.41 | 100 | 10 |
 | Granite-4.0-350M | 0.00554 | 0.66 | not reached | 10 |
 | Pythia-410M | 0.00162 | 0.27 | 40 | 10 |

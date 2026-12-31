@@ -1,5 +1,11 @@
 # Recommender evaluation and stress tests
 
+> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
+> from the official Qwen GGUF files, which hold different weights from the HF
+> model they are compared with. Those numbers measure the weight difference
+> plus the engine, not the engine alone. Files made from the HF weights, and
+> what changes with them: `docs/gguf_provenance.md`.
+
 The recommender (`scripts/recommend.py`, `difftest recommend`) names the
 fastest setup whose correctness is inside limits the user gives. This page
 checks it against the raw results and with awkward inputs. It does not choose

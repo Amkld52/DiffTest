@@ -67,7 +67,7 @@ def q8_analysis():
     header = ["model", "weight rel. error (Q8_0 sim.)", "block max/mean", "block max/mean p99",
               "weight kurtosis (median / max)", "activation max/mean (median / p99)",
               "activation kurtosis (median)", "llama.cpp 16-bit KL", "llama.cpp Q8_0 KL"]
-    rows = [[m, fmt(v["rel_error"]), fmt(v["block_ratio_mean"]), fmt(v["block_ratio_p99"]),
+    rows = [[mark_model(m), fmt(v["rel_error"]), fmt(v["block_ratio_mean"]), fmt(v["block_ratio_p99"]),
              f"{fmt(v['kurtosis_median'])} / {fmt(v['kurtosis_max'])}",
              f"{fmt(v['act_ratio_median'])} / {fmt(v['act_ratio_p99'])}",
              fmt(v["act_kurtosis_median"]), fmt(v["f16_mean_kl"]), fmt(v["q8_mean_kl"])]
@@ -86,6 +86,8 @@ def q8_ranks():
     for key, label in stats:
         have = [(m, v[key]) for m, v in d.items() if v[key] is not None]
         order = " > ".join(m for m, _ in sorted(have, key=lambda x: -x[1]))
+        if key in ("q8_mean_kl", "f16_mean_kl"):  # measured on Qwen's official files
+            order = mark_model(order)
         rows.append([label, order])
     return table(["statistic", "models, highest first"], rows)
 
@@ -96,7 +98,7 @@ def q8_excess():
     rows = []
     for m, v in d.items():
         f16, q8 = v["f16_mean_kl"], v["q8_mean_kl"]
-        rows.append([m, fmt(f16), fmt(q8), fmt(None if f16 is None else q8 - f16),
+        rows.append([mark_model(m), fmt(f16), fmt(q8), fmt(None if f16 is None else q8 - f16),
                      fmt(None if f16 is None else f16 / q8, 2)])
     return table(["model", "llama.cpp 16-bit KL", "llama.cpp Q8_0 KL",
                   "Q8_0 minus 16-bit", "share of Q8_0 KL already in 16-bit"], rows)
@@ -168,6 +170,84 @@ def qwen_selfconv_scores():
             rows.append([name, with_ci(r, "mean_kl"), with_ci(r, "top1", 2), fmt(r["token_match"], 2)])
     return table(["setup (vs HF fp32, 129 prompts)", "mean KL [95% CI]", "top-1 [95% CI]",
                   "token match"], rows)
+
+
+def qwen_official_vs_selfconv():
+    """Qwen2.5-0.5B, each file type: official GGUF vs converted here (snapshot)."""
+    snap = read("results_snapshot.json")
+    model = "Qwen/Qwen2.5-0.5B-Instruct"
+    sets = [("extended", snap["correctness"][model]),
+            ("varied", snap["correctness_varied"].get(model))]
+    rows = []
+    for kind, label in [("f16", "F16"), ("q8", "Q8_0"), ("q6_k", "Q6_K"),
+                        ("q5_k_m", "Q5_K_M"), ("q4_k_m", "Q4_K_M")]:
+        for set_name, data in sets:
+            if data is None:
+                continue
+            by = {r["config"]: r for r in data["results"]}
+            official, mine = by.get(f"llama.cpp {kind} cpu"), by.get(f"llama.cpp {kind} selfconv cpu")
+            if official is None or mine is None:
+                continue
+            rows.append([label, f"{set_name} ({data['prompts']})", with_ci(official, "mean_kl"),
+                         with_ci(mine, "mean_kl"), with_ci(official, "top1", 2), with_ci(mine, "top1", 2)])
+    return table(["file type", "prompt set (prompts)",
+                  "mean KL, official GGUF (different weights)", "mean KL, self-converted",
+                  "top-1, official GGUF", "top-1, self-converted"], rows)
+
+
+PROVENANCE = [("Qwen2.5-0.5B", "gguf_provenance_qwen2.5-0.5b.json"),
+              ("Qwen2.5-1.5B", "gguf_provenance_qwen2.5-1.5b.json"),
+              ("SmolLM2-360M", "gguf_provenance_smollm2-360m.json"),
+              ("Granite-4.0-350M", "gguf_provenance_granite-4.0-350m.json"),
+              ("Pythia-410M", "gguf_provenance_pythia-410m.json"),
+              ("GPT-2-Medium", "gguf_provenance_gpt2-medium.json")]
+
+
+def provenance_row(model, f):
+    """One GGUF file's tensor check against its reference, with a verdict.
+    Same weights: every unquantized tensor (F32/F16/BF16) equal to the
+    reference within float rounding, and every Q8_0 block equal to the
+    reference quantized directly or via F16. Other quantized tensors
+    (k-quants) cannot be re-created exactly here; their difference is shown."""
+    exact = [r for r in f["tensors"] if "identical" in r]
+    # Equal after rounding to the file's own type, or off only by float rounding.
+    exact_ok = sum(r["identical"] or r["rel_l2"] <= ROUNDING for r in exact)
+    q8 = [max(r["q8_blocks_identical"], r["q8_blocks_identical_via_f16"])
+          for r in f["tensors"] if "q8_blocks_identical" in r]
+    other = [r["rel_l2"] for r in f["tensors"] if "identical" not in r and "q8_blocks_identical" not in r]
+    same = exact_ok == len(exact) and all(v == 1.0 for v in q8)
+    return [model, Path(f["file"]).name, f["tensors_compared"], f"{exact_ok} of {len(exact)}",
+            f"{fmt(min(q8), 3)} ({len(q8)} tensors)" if q8 else "–",
+            f"{fmt(max(other))} ({len(other)} tensors)" if other else "–",
+            "same weights" if same else "DIFFERENT weights"]
+
+
+def gguf_provenance():
+    """Every GGUF used, tensor by tensor, against the HF weights (gguf_provenance_*.json)."""
+    rows = []
+    for model, name in PROVENANCE:
+        for f in read(name)["files"]:
+            rows.append(provenance_row(model, f))
+    return table(["model", "GGUF file", "tensors compared",
+                  "unquantized tensors equal to reference (after rounding to the file's type)",
+                  "Q8_0: smallest share of identical blocks", "other quantized: largest relative L2",
+                  "verdict"], rows)
+
+
+def provenance_references():
+    """What each model's GGUFs were compared with."""
+    rows = [[model, read(name)["reference"].split(":", 1)[0],
+             Path(read(name)["reference"].split(":", 1)[1]).name] for model, name in PROVENANCE]
+    return table(["model", "reference kind", "reference"], rows)
+
+
+def layer_drift():
+    """Mean relative L2 over the hidden layers, llama.cpp Q8_0 vs HF (layer_drift.json)."""
+    d = read("layer_drift.json")
+    cats = list(next(iter(d.values()))["per_category"])
+    rows = [[label, f"1-{v['layers']}"] + [fmt(v["per_category"][c], 2) for c in cats]
+            + [fmt(v["all"], 2), v["peak_layer"]] for label, v in d.items()]
+    return table(["comparison", "layers"] + cats + ["all", "largest at layer"], rows)
 
 
 def qwen_gap_tests():
@@ -270,7 +350,11 @@ SETUP_NAMES = {"hf fp32 cpu": "HF fp32", "llama.cpp q8 cpu": "llama.cpp Q8_0", "
                "onnxruntime fp32 cpu": "ONNX Runtime fp32", "llama.cpp f16 cpu": "llama.cpp F16/BF16",
                "llama.cpp q6_k cpu": "llama.cpp Q6_K", "llama.cpp q5_k_m cpu": "llama.cpp Q5_K_M",
                "llama.cpp q4_k_m cpu": "llama.cpp Q4_K_M",
-               "llama.cpp f16 selfconv cpu": "llama.cpp F16 (self-converted)", "hf fp32 cuda": "HF fp32 (GPU)",
+               "llama.cpp f16 selfconv cpu": "llama.cpp F16 (self-converted)",
+               "llama.cpp q8 selfconv cpu": "llama.cpp Q8_0 (self-converted)",
+               "llama.cpp q6_k selfconv cpu": "llama.cpp Q6_K (self-converted)",
+               "llama.cpp q5_k_m selfconv cpu": "llama.cpp Q5_K_M (self-converted)",
+               "llama.cpp q4_k_m selfconv cpu": "llama.cpp Q4_K_M (self-converted)", "hf fp32 cuda": "HF fp32 (GPU)",
                "hf fp16 cuda": "HF fp16 (GPU)", "hf int8 cuda": "HF int8 (GPU)",
                "hf int4 cuda": "HF int4 (GPU)"}
 
@@ -281,6 +365,26 @@ def with_ci(d, key, digits=3):
     return f"{fmt(d[key], digits)} [{fmt(lo, digits)}, {fmt(hi, digits)}]"
 
 
+# Qwen's official GGUF files hold different weights from the HF release
+# (docs/qwen_16bit_gap.md), so every official-GGUF-vs-HF result for Qwen is
+# labelled; the self-converted files ("selfconv") hold the HF weights.
+DIFFERENT_WEIGHTS = "official GGUF, different weights"
+
+
+def mark_model(name):
+    """'Qwen2.5-0.5B (official GGUF, different weights)' for Qwen, else unchanged.
+    Used where a table's Qwen entry comes from an official llama.cpp file."""
+    return name.replace("Qwen2.5-0.5B", f"Qwen2.5-0.5B ({DIFFERENT_WEIGHTS})")
+
+
+def setup_name(model, setup):
+    """Display name of a setup, labelled when it is an official Qwen GGUF."""
+    name = SETUP_NAMES.get(setup, setup)
+    if model.startswith("Qwen") and setup.startswith("llama.cpp") and "selfconv" not in setup:
+        name += f" ({DIFFERENT_WEIGHTS})"
+    return name
+
+
 def main_results():
     """Q8_0, bf16 and ONNX vs HF fp32 on the 129 prompts, every model."""
     rows = []
@@ -288,7 +392,7 @@ def main_results():
         for setup in ["llama.cpp q8 cpu", "hf bf16 cpu", "onnxruntime fp32 cpu"]:
             if setup in m["setups"]:
                 d = m["setups"][setup]
-                rows.append([m["name"], SETUP_NAMES[setup], with_ci(d, "mean_kl"),
+                rows.append([m["name"], setup_name(m["name"], setup), with_ci(d, "mean_kl"),
                              with_ci(d, "top1", 2), fmt(d["token_match"], 2)])
     return table(["model", "setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
 
@@ -296,15 +400,16 @@ def main_results():
 def all_setups():
     """Every CPU setup of every model on the 129 prompts (snapshot)."""
     snap = read("results_snapshot.json")["correctness"]
-    order = ["llama.cpp f16 selfconv cpu", "llama.cpp f16 cpu", "llama.cpp q8 cpu", "llama.cpp q6_k cpu",
-             "llama.cpp q5_k_m cpu", "llama.cpp q4_k_m cpu", "onnxruntime fp32 cpu"]
+    kinds = ["f16", "q8", "q6_k", "q5_k_m", "q4_k_m"]
+    order = ([f"llama.cpp {k} cpu" for k in kinds] + [f"llama.cpp {k} selfconv cpu" for k in kinds]
+             + ["onnxruntime fp32 cpu"])
     rows = []
     for model, data in snap.items():
         by = {r["config"]: r for r in data["results"]}
         for setup in order:
             if setup in by:
                 r = by[setup]
-                rows.append([SHORT[model], SETUP_NAMES[setup], with_ci(r, "mean_kl"),
+                rows.append([SHORT[model], setup_name(SHORT[model], setup), with_ci(r, "mean_kl"),
                              with_ci(r, "top1", 2), fmt(r["token_match"], 2)])
     return table(["model", "setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
 
@@ -312,7 +417,7 @@ def all_setups():
 def gpu_21():
     """Qwen2.5-0.5B on the first 21 prompts, including the GPU setups."""
     d = read("results_snapshot.json")["gpu_21"]
-    rows = [[SETUP_NAMES.get(r["config"], r["config"]), with_ci(r, "mean_kl"),
+    rows = [[setup_name("Qwen", r["config"]), with_ci(r, "mean_kl"),
              with_ci(r, "top1", 2), fmt(r["token_match"], 2)] for r in d["results"]]
     return table(["setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
 
@@ -323,7 +428,7 @@ def categories_129():
     cats = list(summary[0]["setups"]["llama.cpp q8 cpu"]["per_category"])
     rows = [[c] + [with_ci(m["setups"]["llama.cpp q8 cpu"]["per_category"][c], "mean_kl")
                    for m in summary] for c in cats]
-    return table(["category"] + [m["name"] for m in summary], rows)
+    return table(["category"] + [mark_model(m["name"]) for m in summary], rows)
 
 
 def categories_varied():
@@ -336,13 +441,13 @@ def categories_varied():
     rows.append(["top-1 (all)"] + [with_ci(m["varied"], "top1", 2) for m in summary])
     rows.append(["prompts left out"] + [", ".join(m["varied"].get("excluded_prompts", [])) or "none"
                                         for m in summary])
-    return table(["category"] + [m["name"] for m in summary], rows)
+    return table(["category"] + [mark_model(m["name"]) for m in summary], rows)
 
 
 def pairwise_models():
     """Paired differences in Q8_0 mean KL between models (analysis.json)."""
     d = read("analysis.json")["pairwise_models"]
-    rows = [[pair, fmt(v["mean_diff"]), f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}]",
+    rows = [[mark_model(pair), fmt(v["mean_diff"]), f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}]",
              "yes" if v["ci"][0] > 0 or v["ci"][1] < 0 else "no"] for pair, v in d.items()]
     return table(["models (first minus second)", "difference in mean KL", "95% CI",
                   "excludes 0"], rows)
@@ -354,7 +459,7 @@ def divergence():
     rows = []
     for m, setups in d.items():
         v = setups["llama.cpp q8 cpu"]
-        rows.append([m, fmt(v["share_identical_16"], 2), fmt(v["share_diverge_at_0"], 2),
+        rows.append([mark_model(m), fmt(v["share_identical_16"], 2), fmt(v["share_diverge_at_0"], 2),
                      fmt(v["median_first_div"]), fmt(v["share_match_after_div"], 2)])
     return table(["model", "share: all 16 tokens identical", "share: differs at token 0",
                   "median first differing token", "share of later tokens still matching"], rows)
@@ -363,7 +468,7 @@ def divergence():
 def margin_auc():
     """What predicts a top-token change under Q8_0 (analysis.json)."""
     d = read("analysis.json")["layers"]
-    rows = [[m, v["n_changed"], fmt(v["auc_small_ref_margin"], 2), fmt(v["auc_mean_layer_rel_l2"], 2),
+    rows = [[mark_model(m), v["n_changed"], fmt(v["auc_small_ref_margin"], 2), fmt(v["auc_mean_layer_rel_l2"], 2),
              fmt(v["auc_last_layer_rel_l2"], 2), fmt(v["median_margin_changed"]),
              fmt(v["median_margin_same"])] for m, v in d.items()]
     return table(["model", "prompts whose top token changed", "AUC: small reference margin",
@@ -398,7 +503,7 @@ def noise_floor():
 def prompt_count():
     """Precision of the mean and stability of model order (sample_size.json)."""
     d = read("sample_size.json")
-    rows = [[m, fmt(v["full_mean_kl"]), fmt(v["rel_ci_width"][-1], 2),
+    rows = [[mark_model(m), fmt(v["full_mean_kl"]), fmt(v["rel_ci_width"][-1], 2),
              v["n_precise_mean"] or "not reached", v["n_stable_q8_vs_bf16"] or "no bf16 data"]
             for m, v in d["models"].items()]
     return table(["model", "Q8_0 mean KL (129)", "CI width / mean at 129",
@@ -412,7 +517,8 @@ def detectable():
     rows = []
     for model, v in d.items():
         for pair, p in v["pairs"].items():
-            rows.append([SHORT[model], pair.replace("llama.cpp ", "").replace(" cpu", ""),
+            name = SHORT[model] if "selfconv" in pair else mark_model(SHORT[model])
+            rows.append([name, pair.replace("llama.cpp ", "").replace(" cpu", ""),
                          fmt(p["mean"]), f"[{fmt(p['ci'][0])}, {fmt(p['ci'][1])}]",
                          fmt(p["half_width"]), "yes" if p["excludes_zero"] else "no"])
     return table(["model", "difference", "mean KL difference", "95% CI", "half-width",
@@ -422,7 +528,7 @@ def detectable():
 def detectable_setups():
     """Half-width of each setup's mean KL and top-1 interval at 129 prompts."""
     d = read("detectable.json")
-    rows = [[SHORT[model], SETUP_NAMES.get(s, s), fmt(v["mean_kl"]["half_width"]),
+    rows = [[SHORT[model], setup_name(SHORT[model], s), fmt(v["mean_kl"]["half_width"]),
              fmt(v["top1"]["half_width"], 2)]
             for model, m in d.items() for s, v in m["setups"].items()]
     return table(["model", "setup", "mean KL: CI half-width", "top-1: CI half-width"], rows)
@@ -445,7 +551,7 @@ def recommender():
     """Recommender picks for example limits (recommender_eval.json)."""
     d = read("recommender_eval.json")
     limits = [f"KL <= {fmt(a)}, top-1 >= {fmt(t)}" for a, t in d["limits"]]
-    rows = [[m] + [r["pick"] for r in picks] for m, picks in d["picks"].items()]
+    rows = [[mark_model(m)] + [r["pick"] for r in picks] for m, picks in d["picks"].items()]
     rows.append(["agrees with raw-data pick"] + [str(d["agree"])] * len(limits))
     return table(["model"] + limits, rows)
 
@@ -473,9 +579,10 @@ TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups"
           "thread_noise": thread_noise,
           "model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
-          "qwen_gap_tests": qwen_gap_tests, "qwen_selfconv_files": qwen_selfconv_files,
+          "qwen_gap_tests": qwen_gap_tests, "gguf_provenance": gguf_provenance,
+          "provenance_references": provenance_references, "layer_drift": layer_drift, "qwen_selfconv_files": qwen_selfconv_files,
           "qwen_selfconv_kinds": qwen_selfconv_kinds, "qwen_rescaling": qwen_rescaling,
-          "qwen_selfconv_scores": qwen_selfconv_scores, "gguf_weight_check": gguf_weight_check}
+          "qwen_selfconv_scores": qwen_selfconv_scores, "qwen_official_vs_selfconv": qwen_official_vs_selfconv, "gguf_weight_check": gguf_weight_check}
 
 
 def fill(text):

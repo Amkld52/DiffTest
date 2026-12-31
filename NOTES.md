@@ -1043,3 +1043,37 @@ so the gap is not from the 8-bit weights; its cause is open.
   repository), so collect_runs warns that it cannot be verified. Choice
   (conservative): keep the warning rather than add a local file to a list
   meant for repository files; its hash is recorded in the comparison file.
+
+## Which results used an official Qwen GGUF; provenance of every GGUF
+
+- Every GGUF used was compared tensor by tensor with its model's HF weights
+  (`docs/gguf_provenance.md`): Qwen directly against the safetensors, the
+  other four against the HF weights converted to f32 by llama.cpp's own
+  converter. All official Qwen files (0.5B: five types; 1.5B: Q8_0) hold
+  different weights; every file of SmolLM2, Granite, Pythia and GPT-2 holds
+  the HF weights (some quantized via a F16 intermediate).
+- Qwen 0.5B files made here from the HF weights: F16 (converter), Q8_0, Q6_K,
+  Q5_K_M, Q4_K_M (`scripts/quantize_gguf.py`, llama.cpp's own quantizer,
+  default recipes). Run on the 129 prompts (and Q8_0 on the varied set) as
+  setups `llama.cpp <type> selfconv cpu`.
+- Qwen2.5-1.5B: F16 converted and Q8_0 quantized here; the layer comparison
+  re-run with it (bf16 reference, run alone). docs/layers_1.5b.md rewritten
+  around a table filled from `docs/figures/layer_drift.json`.
+- Choices (conservative):
+  - official-file results are kept and labelled "official GGUF, different
+    weights" in every filled table, rather than replaced; the deeper
+    analysis (analysis.json) is not recomputed with the self-converted
+    files, only labelled;
+  - older write-ups get a notice at the top instead of being rewritten;
+  - the Pareto chart and recommender are rebuilt in the speed-benchmark
+    change, from the new speed numbers only.
+- Converter environment: its own pinned transformers 4.57.6 and
+  sentencepiece in a separate folder (the project's transformers 5 renames a
+  Pythia config key the converter reads). Qwen, SmolLM2 and Granite outputs
+  were byte-identical with either version. GPT-2 needed a one-line fix to a
+  copy of the converter (it tried to convert the attention-mask buffers,
+  which are not weights).
+- `layer_summary.py --out` writes labelled summaries to JSON (old usage
+  unchanged). The layer drift and provenance files need the model files or
+  saved layer CSVs, so, like qwen_16bit_gap.json, they are not rebuilt by
+  reproduce.py.

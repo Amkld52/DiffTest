@@ -14,7 +14,9 @@ For each tensor of each file:
     tensor dequantized to float32 first.
   - for Q8_0 tensors also q8_blocks_identical: share of 32-value blocks whose
     bytes equal the reference quantized to Q8_0 by gguf-py. Same weights and
-    the same quantizer give 1.0.
+    the same quantizer give 1.0. q8_blocks_identical_via_f16 does the same
+    after first rounding the reference to F16, for files quantized from a F16
+    file rather than from the original weights.
 
 Needs the `gguf` package. Writes the JSON file given with --out.
 
@@ -55,15 +57,20 @@ def hf_reference(model):
     from huggingface_hub import snapshot_download
     from safetensors import safe_open
     folder = Path(snapshot_download(model, allow_patterns=["*.safetensors"]))
-    tensors = {}
+    # Which file holds which tensor; each tensor is read only when asked for,
+    # so a larger model never has to fit in memory as float32 all at once.
+    where = {}
     for file in sorted(folder.glob("*.safetensors")):
         with safe_open(file, framework="pt") as f:
             for k in f.keys():  # noqa: SIM118 (safe_open is not iterable)
-                tensors[k] = f.get_tensor(k).float().numpy()
+                where[k] = file
 
     def lookup(gguf_name):
         name = qwen2_hf_name(gguf_name)
-        return None if name is None else tensors.get(name)
+        if name not in where:
+            return None
+        with safe_open(where[name], framework="pt") as f:
+            return f.get_tensor(name).float().numpy()
     return lookup, f"hf:{model}"
 
 
@@ -74,6 +81,10 @@ def gguf_reference(path):
 
     def lookup(gguf_name):
         t = by_name.get(gguf_name)
+        if t is None and gguf_name == "output.weight":
+            # A model with a tied head stores only token_embd; some files
+            # store the head separately, which must then equal the embeddings.
+            t = by_name.get("token_embd.weight")
         return None if t is None else as_float32(t)
     return lookup, f"gguf:{path}"
 
@@ -122,6 +133,8 @@ def compare_tensor(t, ref):
         mine_bytes = np.asarray(t.data).reshape(-1, 34)  # 2-byte scale + 32 int8 per block
         ref_bytes = quantize(ref, Q.Q8_0).reshape(-1, 34)
         row["q8_blocks_identical"] = float(np.mean(np.all(mine_bytes == ref_bytes, axis=1)))
+        via_f16 = quantize(ref.astype(np.float16).astype(np.float32), Q.Q8_0).reshape(-1, 34)
+        row["q8_blocks_identical_via_f16"] = float(np.mean(np.all(mine_bytes == via_f16, axis=1)))
     return row
 
 

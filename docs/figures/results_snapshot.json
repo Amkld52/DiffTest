@@ -144,6 +144,86 @@
       0.9723837209302325,
       1.0
      ]
+    },
+    {
+     "config": "llama.cpp q8 selfconv cpu",
+     "prompts": 129,
+     "mean_kl": 0.004065261966760245,
+     "mean_kl_ci": [
+      0.003392851610784264,
+      0.004870938651352294
+     ],
+     "max_kl": 0.03895085016080717,
+     "top1": 0.9689922480620154,
+     "top1_ci": [
+      0.937984496124031,
+      0.9922480620155039
+     ],
+     "token_match": 0.7713178294573644,
+     "token_match_ci": [
+      0.7126937984496124,
+      0.8270348837209303
+     ]
+    },
+    {
+     "config": "llama.cpp q6_k selfconv cpu",
+     "prompts": 129,
+     "mean_kl": 0.015622229293720966,
+     "mean_kl_ci": [
+      0.013337269454702882,
+      0.018150000401704208
+     ],
+     "max_kl": 0.09044060972565637,
+     "top1": 0.937984496124031,
+     "top1_ci": [
+      0.8914728682170543,
+      0.9767441860465116
+     ],
+     "token_match": 0.6371124031007752,
+     "token_match_ci": [
+      0.5702519379844961,
+      0.7030038759689923
+     ]
+    },
+    {
+     "config": "llama.cpp q5_k_m selfconv cpu",
+     "prompts": 129,
+     "mean_kl": 0.05065508378971673,
+     "mean_kl_ci": [
+      0.04017626768948678,
+      0.06245560115678905
+     ],
+     "max_kl": 0.42298734256698167,
+     "top1": 0.8914728682170543,
+     "top1_ci": [
+      0.8372093023255814,
+      0.9457364341085271
+     ],
+     "token_match": 0.5067829457364341,
+     "token_match_ci": [
+      0.4437984496124031,
+      0.5697674418604651
+     ]
+    },
+    {
+     "config": "llama.cpp q4_k_m selfconv cpu",
+     "prompts": 129,
+     "mean_kl": 0.06661119383376997,
+     "mean_kl_ci": [
+      0.05713160158571678,
+      0.07703780729460168
+     ],
+     "max_kl": 0.397007786498191,
+     "top1": 0.8914728682170543,
+     "top1_ci": [
+      0.8372093023255814,
+      0.9457364341085271
+     ],
+     "token_match": 0.44622093023255816,
+     "token_match_ci": [
+      0.38323643410852715,
+      0.5116279069767442
+     ]
     }
    ]
   },
@@ -571,6 +651,163 @@
      "token_match_ci": [
       0.16812015503875968,
       0.25920542635658916
+     ]
+    }
+   ]
+  }
+ },
+ "correctness_varied": {
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+   "source": "results/Qwen--Qwen2.5-0.5B-Instruct/correctness-varied.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 105,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 105,
+     "mean_kl": 0.033451012210550614,
+     "mean_kl_ci": [
+      0.025216651606765422,
+      0.042860039636361424
+     ],
+     "max_kl": 0.2459006748767948,
+     "top1": 0.8761904761904762,
+     "top1_ci": [
+      0.8095238095238095,
+      0.9333333333333333
+     ],
+     "token_match": 0.5833333333333334,
+     "token_match_ci": [
+      0.5148809523809523,
+      0.6517857142857143
+     ]
+    },
+    {
+     "config": "llama.cpp q8 selfconv cpu",
+     "prompts": 105,
+     "mean_kl": 0.004147335502249749,
+     "mean_kl_ci": [
+      0.003302027339007143,
+      0.005078322303327582
+     ],
+     "max_kl": 0.023539905461234936,
+     "top1": 0.9714285714285714,
+     "top1_ci": [
+      0.9333333333333333,
+      1.0
+     ],
+     "token_match": 0.8244047619047619,
+     "token_match_ci": [
+      0.7678571428571429,
+      0.8767857142857143
+     ]
+    }
+   ]
+  },
+  "HuggingFaceTB/SmolLM2-360M-Instruct": {
+   "source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/correctness-varied.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 105,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 105,
+     "mean_kl": 0.00544038646786772,
+     "mean_kl_ci": [
+      0.003795146353910528,
+      0.0075617236949998565
+     ],
+     "max_kl": 0.08028935474076873,
+     "top1": 0.9428571428571428,
+     "top1_ci": [
+      0.8952380952380953,
+      0.9809523809523809
+     ],
+     "token_match": 0.8020408163265307,
+     "token_match_ci": [
+      0.7392857142857143,
+      0.8613095238095239
+     ]
+    }
+   ]
+  },
+  "ibm-granite/granite-4.0-350m": {
+   "source": "results/ibm-granite--granite-4.0-350m/correctness-varied.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 105,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 105,
+     "mean_kl": 0.009431965681696594,
+     "mean_kl_ci": [
+      0.006385453821477712,
+      0.013585614143900594
+     ],
+     "max_kl": 0.16740790009023712,
+     "top1": 0.9333333333333333,
+     "top1_ci": [
+      0.8857142857142857,
+      0.9714285714285714
+     ],
+     "token_match": 0.7987909709338281,
+     "token_match_ci": [
+      0.7344066171923315,
+      0.8571871650175222
+     ]
+    }
+   ]
+  },
+  "EleutherAI/pythia-410m": {
+   "source": "results/EleutherAI--pythia-410m/correctness-varied.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 105,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 105,
+     "mean_kl": 0.0018875624899003123,
+     "mean_kl_ci": [
+      0.0015174871759202676,
+      0.0023897035643844953
+     ],
+     "max_kl": 0.02195302229120499,
+     "top1": 1.0,
+     "top1_ci": [
+      1.0,
+      1.0
+     ],
+     "token_match": 0.9202380952380952,
+     "token_match_ci": [
+      0.8797619047619047,
+      0.9553571428571429
+     ]
+    }
+   ]
+  },
+  "openai-community/gpt2-medium": {
+   "source": "results/openai-community--gpt2-medium/correctness-varied.json",
+   "reference": "hf fp32 cpu",
+   "prompts": 105,
+   "results": [
+    {
+     "config": "llama.cpp q8 cpu",
+     "prompts": 105,
+     "mean_kl": 0.022093330175542367,
+     "mean_kl_ci": [
+      0.018901160462233196,
+      0.025691103508178666
+     ],
+     "max_kl": 0.13099029899493173,
+     "top1": 0.8857142857142857,
+     "top1_ci": [
+      0.819047619047619,
+      0.9428571428571428
+     ],
+     "token_match": 0.5601190476190476,
+     "token_match_ci": [
+      0.4898660714285715,
+      0.6291815476190474
      ]
     }
    ]

@@ -1,5 +1,11 @@
 # Why does llama.cpp's Q8 error differ between models? (exploratory)
 
+> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
+> from the official Qwen GGUF files, which hold different weights from the HF
+> model they are compared with. Those numbers measure the weight difference
+> plus the engine, not the engine alone. Files made from the HF weights, and
+> what changes with them: `docs/gguf_provenance.md`.
+
 llama.cpp Q8_0 moves some models' outputs much further from HF fp32 than
 others' (`docs/results.md`). This page puts the measured error next to
 properties of each model's weights and activations, to see which
@@ -39,7 +45,7 @@ writes. No number on this page is typed by hand.
 <!-- table: q8_analysis -->
 | model | weight rel. error (Q8_0 sim.) | block max/mean | block max/mean p99 | weight kurtosis (median / max) | activation max/mean (median / p99) | activation kurtosis (median) | llama.cpp 16-bit KL | llama.cpp Q8_0 KL |
 |---|---|---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | 0.00562 | 3.12 | 5.62 | 2.07 / 39.8 | 23.8 / 59.1 | 53.2 | 0.0264 | 0.0298 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 0.00562 | 3.12 | 5.62 | 2.07 / 39.8 | 23.8 / 59.1 | 53.2 | 0.0264 | 0.0298 |
 | SmolLM2-360M | 0.00568 | 3.1 | 5.06 | 1.22 / 122 | 40 / 88.6 | 179 | – | 0.00319 |
 | Granite-4.0-350M | 0.00552 | 3.07 | 5.07 | 1.38 / 194 | 37.2 / 68.1 | 149 | 8.16e-05 | 0.00554 |
 | Pythia-410M | 0.00536 | 2.99 | 4.59 | 0.514 / 76.2 | 24.3 / 59.9 | 73.9 | 0.000116 | 0.00162 |
@@ -51,7 +57,7 @@ How much of the Q8_0 error is already there in llama.cpp's own 16-bit file:
 <!-- table: q8_excess -->
 | model | llama.cpp 16-bit KL | llama.cpp Q8_0 KL | Q8_0 minus 16-bit | share of Q8_0 KL already in 16-bit |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | 0.0264 | 0.0298 | 0.00335 | 0.89 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 0.0264 | 0.0298 | 0.00335 | 0.89 |
 | SmolLM2-360M | – | 0.00319 | – | – |
 | Granite-4.0-350M | 8.16e-05 | 0.00554 | 0.00546 | 0.015 |
 | Pythia-410M | 0.000116 | 0.00162 | 0.00151 | 0.072 |
@@ -63,8 +69,8 @@ The models in order, for each statistic:
 <!-- table: q8_ranks -->
 | statistic | models, highest first |
 |---|---|
-| llama.cpp Q8_0 KL | Qwen2.5-0.5B > GPT-2-Medium > Granite-4.0-350M > SmolLM2-360M > Pythia-410M |
-| llama.cpp 16-bit KL | Qwen2.5-0.5B > Pythia-410M > Granite-4.0-350M > GPT-2-Medium |
+| llama.cpp Q8_0 KL | Qwen2.5-0.5B (official GGUF, different weights) > GPT-2-Medium > Granite-4.0-350M > SmolLM2-360M > Pythia-410M |
+| llama.cpp 16-bit KL | Qwen2.5-0.5B (official GGUF, different weights) > Pythia-410M > Granite-4.0-350M > GPT-2-Medium |
 | weight rel. error | SmolLM2-360M > Qwen2.5-0.5B > GPT-2-Medium > Granite-4.0-350M > Pythia-410M |
 | block max/mean | Qwen2.5-0.5B > SmolLM2-360M > GPT-2-Medium > Granite-4.0-350M > Pythia-410M |
 | weight kurtosis | GPT-2-Medium > Qwen2.5-0.5B > Granite-4.0-350M > SmolLM2-360M > Pythia-410M |

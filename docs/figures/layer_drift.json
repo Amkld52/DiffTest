@@ -1,0 +1,86 @@
+{
+ "0.5B, official Q8_0 GGUF, fp32 reference": {
+  "source": "results/layer_compare.csv",
+  "layers": 23,
+  "per_category": {
+   "english": 0.08304546969706775,
+   "code": 0.07122073797138999,
+   "numbers": 0.07069143191694578,
+   "hindi": 0.1010200001116805,
+   "arabic": 0.07503273400150691,
+   "chinese": 0.0627874295499011
+  },
+  "all": 0.07696909758718475,
+  "peak_layer": 12
+ },
+ "0.5B, official Q8_0 GGUF, bf16 reference": {
+  "source": "results/layer_compare_0.5b_bf16.csv",
+  "layers": 23,
+  "per_category": {
+   "english": 0.08377028110647519,
+   "code": 0.07218431538102332,
+   "numbers": 0.07248450455255355,
+   "hindi": 0.09970562367115554,
+   "arabic": 0.07578447232509804,
+   "chinese": 0.06446132595268919
+  },
+  "all": 0.07779098428604937,
+  "peak_layer": 12
+ },
+ "1.5B, official Q8_0 GGUF, bf16 reference": {
+  "source": "results/layer_compare_1.5b_bf16.csv",
+  "layers": 27,
+  "per_category": {
+   "english": 0.07723469274376116,
+   "code": 0.06449305536627199,
+   "numbers": 0.08214006854619588,
+   "hindi": 0.10032964930680371,
+   "arabic": 0.06664125212193166,
+   "chinese": 0.06138865070876657
+  },
+  "all": 0.07526428204940103,
+  "peak_layer": 5
+ },
+ "0.5B, self-converted Q8_0, fp32 reference": {
+  "source": "results/layer_compare_selfconv.csv",
+  "layers": 23,
+  "per_category": {
+   "english": 0.026636299833752018,
+   "code": 0.022000125460218168,
+   "numbers": 0.022773494143360964,
+   "hindi": 0.027312080929317743,
+   "arabic": 0.02118746866109475,
+   "chinese": 0.019275524249141827
+  },
+  "all": 0.02328404282228512,
+  "peak_layer": 23
+ },
+ "0.5B, self-converted Q8_0, bf16 reference": {
+  "source": "results/layer_compare_0.5b_bf16_selfconv.csv",
+  "layers": 23,
+  "per_category": {
+   "english": 0.0309318075468868,
+   "code": 0.026992201197855236,
+   "numbers": 0.029072245207715085,
+   "hindi": 0.034247054892144066,
+   "arabic": 0.02519512531352081,
+   "chinese": 0.023207414582117728
+  },
+  "all": 0.02837780000824649,
+  "peak_layer": 12
+ },
+ "1.5B, self-converted Q8_0, bf16 reference": {
+  "source": "results/layer_compare_1.5b_bf16_selfconv.csv",
+  "layers": 27,
+  "per_category": {
+   "english": 0.02874874034200839,
+   "code": 0.022367355605372934,
+   "numbers": 0.02639592164814368,
+   "hindi": 0.03501395423698344,
+   "arabic": 0.027139766115809646,
+   "chinese": 0.021730038075032453
+  },
+  "all": 0.02674758788883698,
+  "peak_layer": 5
+ }
+}

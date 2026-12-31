@@ -38,11 +38,13 @@ def scores(path):
 
 
 def main(out_dir=Path("docs/figures")):
-    out = {"correctness": {}, "gpu_21": None, "thread_noise": {}}
+    out = {"correctness": {}, "correctness_varied": {}, "gpu_21": None, "thread_noise": {}}
     for model in MODELS:
         b.use_model(model, "")
         folder = b.results_dir()
         out["correctness"][model] = scores(folder / "correctness-extended.json")
+        if (folder / "correctness-varied.json").exists():
+            out["correctness_varied"][model] = scores(folder / "correctness-varied.json")
         if (folder / "thread_noise.json").exists():
             out["thread_noise"][model] = {"source": str(folder / "thread_noise.json"),
                                           **load(folder / "thread_noise.json")}
