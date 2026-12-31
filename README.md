@@ -157,6 +157,17 @@ tests/              unit tests and tiny-model runner tests
 docs/               interface and activation notes
 ```
 
+## Project documents
+
+- [CHANGELOG.md](CHANGELOG.md): what has changed (nothing released yet).
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, how to run each CI job locally,
+  conventions.
+- [docs/licence_note.md](docs/licence_note.md): there is **no licence yet**,
+  so others may not reuse the code; the note lists the usual choices, for the
+  team to decide.
+- [docs/release_checklist.md](docs/release_checklist.md): what must happen
+  before a first release.
+
 ## Team
 
 - Engines, benchmarking, tests, CI, Docker: Person A

@@ -747,3 +747,25 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   it is faster). Before, it assumed only the reference could pass.
 - An earlier note above ("Tiny-model KLs can be about -1e-17 ... left as
   computed") is superseded by this.
+
+## Threads and batching; bench_all.py end to end
+
+- `scripts/thread_noise.py` -> `results/<model>/thread_noise.json`,
+  write-up `docs/thread_noise.md`. On Qwen2.5-0.5B and SmolLM2-360M, llama.cpp
+  and ONNX Runtime are bit-identical at 1, 4, 8 and 20 threads (checked that
+  the thread setting took effect: CPU/wall 1.0 at 1 thread, ~19.5 at 20). HF
+  (PyTorch) is not: thread count or batch size changes logits by up to ~1e-4
+  (mean KL 2e-12 to 1.5e-11), about the size of the HF-vs-ONNX engine noise,
+  with no token changes. The script now exits with an error if an engine
+  fails (it used to print the error and exit 0).
+- `bench_all.py`, first full run, from a clean folder holding only SmolLM2's
+  GGUF (`--runs 3`, CPU): exit 0 in 888 s, peak RAM 3.9 GB. It skipped the
+  other models (GGUF not there) and wrote collect runs (21 prompts),
+  correctness, benchmark, pareto and `results/bench.csv` (9 rows). Its Q8
+  correctness (mean KL 4.09e-3 [1.58e-3, 7.35e-3], top-1 0.95) equals the
+  saved first-21 numbers for SmolLM2 (`docs/figures/sample-compare-smollm2-360m.md`).
+  Speeds were lower than in `docs/results.md` because large downloads ran at
+  the same time; not comparable. Close to the 15-minute limit for one model:
+  for several models, run the steps per model.
+- README links CHANGELOG.md, CONTRIBUTING.md, the licence note and the release
+  checklist.
