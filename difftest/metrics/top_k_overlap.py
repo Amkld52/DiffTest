@@ -2,7 +2,7 @@ import numpy as np
 
 
 def top_k_overlap(logits_a: np.ndarray, logits_b: np.ndarray, k: int = 5) -> float:
-    """Calculate the proportion of shared tokens in the top K predictions."""
+    """Return the fraction of shared top-k IDs, breaking ties by lower token ID."""
 
     # Make sure k is a valid integer
     if not isinstance(k, int) or isinstance(k, bool):
@@ -31,10 +31,13 @@ def top_k_overlap(logits_a: np.ndarray, logits_b: np.ndarray, k: int = 5) -> flo
     if not np.all(np.isfinite(logits_a)) or not np.all(np.isfinite(logits_b)):
         raise ValueError("Logits must contain only finite numbers")
 
-    # Find the token IDs with the highest scores
-    top_a = np.argsort(logits_a)[-k:]
-    top_b = np.argsort(logits_b)[-k:]
-        # Count how many top token IDs both models share
+    # lexsort uses the last key first. Reversing the ascending order gives
+    # descending logits and ascending IDs without negating the logits.
+    negative_ids = -np.arange(logits_a.size)
+    top_a = np.lexsort((negative_ids, logits_a))[::-1][:k]
+    top_b = np.lexsort((negative_ids, logits_b))[::-1][:k]
+
+    # Count how many top token IDs both models share
     common_tokens = np.intersect1d(top_a, top_b)
 
     # Return the proportion of shared tokens

@@ -28,6 +28,37 @@ def test_no_overlap():
     assert top_k_overlap(logits_a, logits_b, k=2) == 0.0
 
 
+@pytest.mark.parametrize("b", [[2.0, 1.0, 0.0], [1.0, 2.0, 0.0]])
+def test_top_one_matches_argmax_with_tied_maximum(b):
+    a = np.array([1.0, 1.0, 0.0])
+    b = np.array(b)
+    expected = float(np.argmax(a) == np.argmax(b))
+    assert top_k_overlap(a, b, k=1) == expected
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float64])
+def test_top_k_boundary_tie_prefers_lower_token_id(dtype):
+    # Token 3 wins outright. Token 1 beats token 2 for the remaining slot.
+    a = np.array([0, 4, 4, 5], dtype=dtype)
+    b = np.array([0, 4, 1, 5], dtype=dtype)
+    assert top_k_overlap(a, b, k=2) == 1.0
+
+
+def test_top_k_all_equal_selects_lowest_ids():
+    assert top_k_overlap(np.ones(4), np.array([4, 3, 2, 1]), k=2) == 1.0
+
+
+def test_top_k_full_vocabulary():
+    a = np.array([1.0, 3.0, 2.0])
+    assert top_k_overlap(a, -a, k=a.size) == 1.0
+
+
+def test_top_k_symmetric_with_ties():
+    a = np.array([3, 3, 1, 0])
+    b = np.array([1, 2, 3, 2])
+    assert top_k_overlap(a, b, k=2) == top_k_overlap(b, a, k=2) == 0.5
+
+
 # Check that an invalid k is rejected
 @pytest.mark.parametrize("k", [0, -1, 1.5, True])
 def test_invalid_k(k):
