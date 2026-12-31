@@ -820,3 +820,13 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Speed (`benchmark-variants.json`, 2 runs): Q4_K_M only 17.5 tok/s with
   1.2 s latency (both runs), far slower than Q5_K_M (69.5). Not explained;
   reported as measured.
+
+## GGUF variants: Pythia-410M
+
+- mradermacher GGUFs (F16, Q6_K, Q5_K_M, Q4_K_M), 129 prompts, vs HF fp32
+  (`results/EleutherAI--pythia-410m/correctness-extended.json`): F16 1e-4
+  [1e-4, 1e-4], Q8_0 0.0016 [0.0014, 0.0019], Q6_K 0.0112 [0.0095, 0.0134],
+  Q5_K_M 0.0186 [0.0156, 0.0220], Q4_K_M 0.0549 [0.0441, 0.0676] mean KL.
+- As on Granite, the 16-bit file is near fp32, so Q8's gap is quantisation.
+  Speeds (2 runs): Q6_K 37.2, Q5_K_M 36.0, Q8 31.6, Q4_K_M 31.8, F16 23.9,
+  HF fp32 12.8 tok/s.
