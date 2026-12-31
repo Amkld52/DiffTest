@@ -1,0 +1,1073 @@
+{
+ "models": [
+  "Qwen2.5-0.5B",
+  "SmolLM2-360M",
+  "Granite-4.0-350M",
+  "Pythia-410M",
+  "GPT-2-Medium"
+ ],
+ "pairwise_models": {
+  "Qwen2.5-0.5B - SmolLM2-360M": {
+   "mean_diff": 0.026597256161111128,
+   "ci": [
+    0.02129439164067066,
+    0.03244645116507523
+   ],
+   "ratio_of_means": 9.34876455023912
+  },
+  "Qwen2.5-0.5B - Granite-4.0-350M": {
+   "mean_diff": 0.024242642506321608,
+   "ci": [
+    0.018532436170961453,
+    0.030308846628543832
+   ],
+   "ratio_of_means": 5.375624046113171
+  },
+  "Qwen2.5-0.5B - Pythia-410M": {
+   "mean_diff": 0.028159668842985607,
+   "ci": [
+    0.02278994768499217,
+    0.034053025700810494
+   ],
+   "ratio_of_means": 18.34654626896104
+  },
+  "Qwen2.5-0.5B - GPT-2-Medium": {
+   "mean_diff": 0.004523556394612476,
+   "ci": [
+    -0.0014264774335519747,
+    0.010947289940550662
+   ],
+   "ratio_of_means": 1.1790835741158903
+  },
+  "SmolLM2-360M - Granite-4.0-350M": {
+   "mean_diff": -0.002354613654789518,
+   "ci": [
+    -0.004572698593765896,
+    -0.0007132286863337803
+   ],
+   "ratio_of_means": 0.5750090311104985
+  },
+  "SmolLM2-360M - Pythia-410M": {
+   "mean_diff": 0.0015624126818744775,
+   "ci": [
+    0.0009489384168144702,
+    0.0022831503698739096
+   ],
+   "ratio_of_means": 1.962456768524754
+  },
+  "SmolLM2-360M - GPT-2-Medium": {
+   "mean_diff": -0.022073699766498645,
+   "ci": [
+    -0.025273233383091776,
+    -0.019024136549956744
+   ],
+   "ratio_of_means": 0.1261218600361191
+  },
+  "Granite-4.0-350M - Pythia-410M": {
+   "mean_diff": 0.003917026336663995,
+   "ci": [
+    0.002361367597981679,
+    0.006133981219042359
+   ],
+   "ratio_of_means": 3.412914688895786
+  },
+  "Granite-4.0-350M - GPT-2-Medium": {
+   "mean_diff": -0.019719086111709132,
+   "ci": [
+    -0.023279300816234725,
+    -0.016065009281451735
+   ],
+   "ratio_of_means": 0.2193389202819016
+  },
+  "Pythia-410M - GPT-2-Medium": {
+   "mean_diff": -0.023636112448373128,
+   "ci": [
+    -0.026841577978970632,
+    -0.020569703647350317
+   ],
+   "ratio_of_means": 0.06426733167270188
+  }
+ },
+ "pairwise_setups": {
+  "Qwen2.5-0.5B": {
+   "q8 - bf16": {
+    "mean_diff": 0.028009628204576982,
+    "ci": [
+     0.022882454130527516,
+     0.0337277606395352
+    ],
+    "ratio_of_means": 16.794314195555287
+   }
+  },
+  "SmolLM2-360M": {
+   "q8 - bf16": {
+    "mean_diff": 0.0026895630293183306,
+    "ci": [
+     0.002139013121568447,
+     0.003365515664170822
+    ],
+    "ratio_of_means": 6.420227969373725
+   }
+  },
+  "Granite-4.0-350M": {
+   "q8 - bf16": {
+    "mean_diff": 0.004673897214582958,
+    "ci": [
+     0.003143205286253083,
+     0.006909018727354852
+    ],
+    "ratio_of_means": 6.394070707515202
+   }
+  },
+  "Pythia-410M": {
+   "q8 - bf16": {
+    "mean_diff": -0.00727389312121302,
+    "ci": [
+     -0.009140060766725907,
+     -0.005777022053535418
+    ],
+    "ratio_of_means": 0.18245620432862117
+   }
+  }
+ },
+ "divergence": {
+  "Qwen2.5-0.5B": {
+   "llama.cpp q8 cpu": {
+    "share_identical_16": 0.23255813953488372,
+    "share_diverge_at_0": 0.10077519379844961,
+    "median_first_div": 4.0,
+    "mean_first_div": 4.878787878787879,
+    "share_match_after_div": 0.09525870954442384,
+    "histogram": [
+     13,
+     11,
+     14,
+     6,
+     6,
+     9,
+     8,
+     9,
+     3,
+     3,
+     6,
+     3,
+     4,
+     3,
+     0,
+     1,
+     30
+    ]
+   },
+   "hf bf16 cpu": {
+    "share_identical_16": 0.6821705426356589,
+    "share_diverge_at_0": 0.023255813953488372,
+    "median_first_div": 5.0,
+    "mean_first_div": 6.585365853658536,
+    "share_match_after_div": 0.09434824434824435,
+    "histogram": [
+     3,
+     7,
+     1,
+     3,
+     6,
+     2,
+     3,
+     0,
+     0,
+     0,
+     1,
+     4,
+     4,
+     2,
+     3,
+     2,
+     88
+    ]
+   },
+   "onnxruntime fp32 cpu": {
+    "share_identical_16": 1.0,
+    "share_diverge_at_0": 0.0,
+    "median_first_div": null,
+    "mean_first_div": null,
+    "share_match_after_div": null,
+    "histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     129
+    ]
+   }
+  },
+  "SmolLM2-360M": {
+   "llama.cpp q8 cpu": {
+    "share_identical_16": 0.5503875968992248,
+    "share_diverge_at_0": 0.06201550387596899,
+    "median_first_div": 6.0,
+    "mean_first_div": 6.0344827586206895,
+    "share_match_after_div": 0.08800442852166988,
+    "histogram": [
+     8,
+     3,
+     1,
+     7,
+     4,
+     4,
+     7,
+     3,
+     4,
+     4,
+     2,
+     1,
+     7,
+     0,
+     3,
+     0,
+     71
+    ]
+   },
+   "hf bf16 cpu": {
+    "share_identical_16": 0.7131782945736435,
+    "share_diverge_at_0": 0.007751937984496124,
+    "median_first_div": 6.0,
+    "mean_first_div": 5.891891891891892,
+    "share_match_after_div": 0.13283984533984533,
+    "histogram": [
+     1,
+     6,
+     3,
+     4,
+     1,
+     3,
+     4,
+     3,
+     3,
+     1,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     92
+    ]
+   },
+   "onnxruntime fp32 cpu": {
+    "share_identical_16": 1.0,
+    "share_diverge_at_0": 0.0,
+    "median_first_div": null,
+    "mean_first_div": null,
+    "share_match_after_div": null,
+    "histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     129
+    ]
+   }
+  },
+  "Granite-4.0-350M": {
+   "llama.cpp q8 cpu": {
+    "share_identical_16": 0.6124031007751938,
+    "share_diverge_at_0": 0.03875968992248062,
+    "median_first_div": 4.0,
+    "mean_first_div": 5.36,
+    "share_match_after_div": 0.11528055278055277,
+    "histogram": [
+     5,
+     10,
+     6,
+     3,
+     4,
+     1,
+     2,
+     4,
+     2,
+     2,
+     3,
+     0,
+     1,
+     1,
+     3,
+     3,
+     79
+    ]
+   },
+   "hf bf16 cpu": {
+    "share_identical_16": 0.7364341085271318,
+    "share_diverge_at_0": 0.007751937984496124,
+    "median_first_div": 7.0,
+    "mean_first_div": 7.294117647058823,
+    "share_match_after_div": 0.19628262362637364,
+    "histogram": [
+     1,
+     3,
+     4,
+     1,
+     3,
+     2,
+     1,
+     3,
+     1,
+     2,
+     4,
+     0,
+     2,
+     4,
+     2,
+     1,
+     95
+    ]
+   },
+   "onnxruntime fp32 cpu": {
+    "share_identical_16": 1.0,
+    "share_diverge_at_0": 0.0,
+    "median_first_div": null,
+    "mean_first_div": null,
+    "share_match_after_div": null,
+    "histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     129
+    ]
+   }
+  },
+  "Pythia-410M": {
+   "llama.cpp q8 cpu": {
+    "share_identical_16": 0.6744186046511628,
+    "share_diverge_at_0": 0.007751937984496124,
+    "median_first_div": 6.0,
+    "mean_first_div": 6.214285714285714,
+    "share_match_after_div": 0.2114602758352758,
+    "histogram": [
+     1,
+     5,
+     7,
+     4,
+     2,
+     0,
+     3,
+     6,
+     0,
+     3,
+     2,
+     2,
+     3,
+     1,
+     1,
+     2,
+     87
+    ]
+   },
+   "hf bf16 cpu": {
+    "share_identical_16": 0.4418604651162791,
+    "share_diverge_at_0": 0.08527131782945736,
+    "median_first_div": 4.0,
+    "mean_first_div": 5.236111111111111,
+    "share_match_after_div": 0.15751677899565222,
+    "histogram": [
+     11,
+     5,
+     11,
+     3,
+     7,
+     5,
+     2,
+     8,
+     2,
+     5,
+     3,
+     2,
+     2,
+     2,
+     3,
+     1,
+     57
+    ]
+   },
+   "onnxruntime fp32 cpu": {
+    "share_identical_16": 1.0,
+    "share_diverge_at_0": 0.0,
+    "median_first_div": null,
+    "mean_first_div": null,
+    "share_match_after_div": null,
+    "histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     129
+    ]
+   }
+  },
+  "GPT-2-Medium": {
+   "llama.cpp q8 cpu": {
+    "share_identical_16": 0.20155038759689922,
+    "share_diverge_at_0": 0.20930232558139536,
+    "median_first_div": 2.0,
+    "mean_first_div": 3.29126213592233,
+    "share_match_after_div": 0.13153704440112207,
+    "histogram": [
+     27,
+     20,
+     9,
+     9,
+     7,
+     6,
+     8,
+     6,
+     1,
+     2,
+     0,
+     2,
+     2,
+     2,
+     2,
+     0,
+     26
+    ]
+   },
+   "onnxruntime fp32 cpu": {
+    "share_identical_16": 1.0,
+    "share_diverge_at_0": 0.0,
+    "median_first_div": null,
+    "mean_first_div": null,
+    "share_match_after_div": null,
+    "histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     129
+    ]
+   }
+  }
+ },
+ "layers": {
+  "Qwen2.5-0.5B": {
+   "n_changed": 13,
+   "mean_layer_rel_l2_changed": 0.08605093361181532,
+   "mean_layer_rel_l2_same": 0.08048934256049316,
+   "auc_mean_layer_rel_l2": 0.5676392572944297,
+   "auc_last_layer_rel_l2": 0.5417771883289124,
+   "auc_small_ref_margin": 0.853448275862069,
+   "median_margin_changed": 0.020512896637436176,
+   "median_margin_same": 0.2871875359459125,
+   "spearman_kl_vs_mean_layer": 0.09427549194991057
+  },
+  "SmolLM2-360M": {
+   "n_changed": 8,
+   "mean_layer_rel_l2_changed": 0.021210969801034187,
+   "mean_layer_rel_l2_same": 0.022420641745921923,
+   "auc_mean_layer_rel_l2": 0.44421487603305787,
+   "auc_last_layer_rel_l2": 0.4597107438016529,
+   "auc_small_ref_margin": 0.8977272727272727,
+   "median_margin_changed": 0.01981541396509598,
+   "median_margin_same": 0.3520519452156868,
+   "spearman_kl_vs_mean_layer": 0.3004919499105546
+  },
+  "Granite-4.0-350M": {
+   "n_changed": 5,
+   "mean_layer_rel_l2_changed": 0.030446011649397968,
+   "mean_layer_rel_l2_same": 0.030701134581430166,
+   "auc_mean_layer_rel_l2": 0.5387096774193548,
+   "auc_last_layer_rel_l2": 0.7806451612903226,
+   "auc_small_ref_margin": 0.9403225806451613,
+   "median_margin_changed": 0.019307306002032787,
+   "median_margin_same": 0.28262207723192795,
+   "spearman_kl_vs_mean_layer": 0.28931686046511634
+  },
+  "Pythia-410M": {
+   "n_changed": 1,
+   "mean_layer_rel_l2_changed": 0.021499311725331174,
+   "mean_layer_rel_l2_same": 0.020580035853828386,
+   "auc_mean_layer_rel_l2": 0.6328125,
+   "auc_last_layer_rel_l2": 0.734375,
+   "auc_small_ref_margin": 0.9453125,
+   "median_margin_changed": 0.0036390022775521086,
+   "median_margin_same": 0.06850854750891228,
+   "spearman_kl_vs_mean_layer": 0.11967240608228982
+  },
+  "GPT-2-Medium": {
+   "n_changed": 27,
+   "mean_layer_rel_l2_changed": 0.009622116940016478,
+   "mean_layer_rel_l2_same": 0.010082132751604453,
+   "auc_mean_layer_rel_l2": 0.4084967320261438,
+   "auc_last_layer_rel_l2": 0.3431372549019608,
+   "auc_small_ref_margin": 0.8605664488017429,
+   "median_margin_changed": 0.01314853267680826,
+   "median_margin_same": 0.08996787113536568,
+   "spearman_kl_vs_mean_layer": -0.27576028622540255
+  }
+ },
+ "prompts": {
+  "Qwen2.5-0.5B": {
+   "top10": [
+    {
+     "id": "p004",
+     "category": "english",
+     "text": "Roses are red, violets are",
+     "kl": 0.20618325071756285,
+     "top1_changed": 1,
+     "ref_margin": 0.31454472917213194
+    },
+    {
+     "id": "p067",
+     "category": "numbers",
+     "text": "One dozen equals",
+     "kl": 0.1714998451616805,
+     "top1_changed": 0,
+     "ref_margin": 0.30186203990431215
+    },
+    {
+     "id": "p075",
+     "category": "numbers",
+     "text": "The number of sides of a triangle is",
+     "kl": 0.15176465156451963,
+     "top1_changed": 0,
+     "ref_margin": 0.24236990009349765
+    },
+    {
+     "id": "p127",
+     "category": "chinese",
+     "text": "我正在学习",
+     "kl": 0.14165054391374526,
+     "top1_changed": 0,
+     "ref_margin": 0.4373361388123402
+    },
+    {
+     "id": "p093",
+     "category": "hindi",
+     "text": "किताबें पढ़ना",
+     "kl": 0.11427978530357188,
+     "top1_changed": 0,
+     "ref_margin": 0.20099721485707508
+    },
+    {
+     "id": "p065",
+     "category": "numbers",
+     "text": "The number after 99 is",
+     "kl": 0.09498556904045691,
+     "top1_changed": 0,
+     "ref_margin": 0.37667137849716414
+    },
+    {
+     "id": "p027",
+     "category": "english",
+     "text": "Ice is the solid form of",
+     "kl": 0.09099176279565042,
+     "top1_changed": 0,
+     "ref_margin": 0.5307509246492482
+    },
+    {
+     "id": "p034",
+     "category": "english",
+     "text": "The tallest mountain in the world is",
+     "kl": 0.08608521224838013,
+     "top1_changed": 0,
+     "ref_margin": 0.5352165252068146
+    },
+    {
+     "id": "p091",
+     "category": "hindi",
+     "text": "मेरा पसंदीदा खेल",
+     "kl": 0.07080985935285743,
+     "top1_changed": 1,
+     "ref_margin": 0.04380564383734642
+    },
+    {
+     "id": "p006",
+     "category": "code",
+     "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
+     "kl": 0.07021869104175564,
+     "top1_changed": 1,
+     "ref_margin": 0.1201000958490385
+    }
+   ],
+   "spearman_kl_vs_length": -0.1793387104831199,
+   "spearman_kl_vs_ref_margin": -0.4572674418604652
+  },
+  "SmolLM2-360M": {
+   "top10": [
+    {
+     "id": "p007",
+     "category": "code",
+     "text": "for i in range(10):\n    print(",
+     "kl": 0.028657462629389667,
+     "top1_changed": 1,
+     "ref_margin": 0.20992245045197028
+    },
+    {
+     "id": "p006",
+     "category": "code",
+     "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
+     "kl": 0.01781238216078784,
+     "top1_changed": 0,
+     "ref_margin": 0.06670758219756065
+    },
+    {
+     "id": "p089",
+     "category": "hindi",
+     "text": "गाय हमें देती है",
+     "kl": 0.011980282488615095,
+     "top1_changed": 1,
+     "ref_margin": 0.026997579211184924
+    },
+    {
+     "id": "p100",
+     "category": "arabic",
+     "text": "الماء يغلي عند",
+     "kl": 0.010934368992164337,
+     "top1_changed": 0,
+     "ref_margin": 0.1229234669489733
+    },
+    {
+     "id": "p016",
+     "category": "arabic",
+     "text": "عاصمة مصر هي",
+     "kl": 0.010593881216796622,
+     "top1_changed": 0,
+     "ref_margin": 0.09711168590955614
+    },
+    {
+     "id": "p101",
+     "category": "arabic",
+     "text": "أكبر دولة عربية هي",
+     "kl": 0.01004956749323938,
+     "top1_changed": 0,
+     "ref_margin": 0.0762760490459227
+    },
+    {
+     "id": "p057",
+     "category": "code",
+     "text": "git commit -m",
+     "kl": 0.009429328532434826,
+     "top1_changed": 0,
+     "ref_margin": 0.08226385941968534
+    },
+    {
+     "id": "p120",
+     "category": "chinese",
+     "text": "水的化学式是",
+     "kl": 0.009054094748338924,
+     "top1_changed": 0,
+     "ref_margin": 0.2625710660541939
+    },
+    {
+     "id": "p129",
+     "category": "chinese",
+     "text": "请问，火车站在",
+     "kl": 0.008274957972009948,
+     "top1_changed": 0,
+     "ref_margin": 0.3935699585936566
+    },
+    {
+     "id": "p123",
+     "category": "chinese",
+     "text": "这本书很",
+     "kl": 0.008133536001866223,
+     "top1_changed": 0,
+     "ref_margin": 0.17832621691516856
+    }
+   ],
+   "spearman_kl_vs_length": 0.06137940450089225,
+   "spearman_kl_vs_ref_margin": -0.6188059033989267
+  },
+  "Granite-4.0-350M": {
+   "top10": [
+    {
+     "id": "p028",
+     "category": "english",
+     "text": "The first month of the year is",
+     "kl": 0.11906275657172981,
+     "top1_changed": 0,
+     "ref_margin": 0.2890930214953789
+    },
+    {
+     "id": "p078",
+     "category": "hindi",
+     "text": "आसमान का रंग",
+     "kl": 0.04378737236459186,
+     "top1_changed": 0,
+     "ref_margin": 0.049258423899681325
+    },
+    {
+     "id": "p041",
+     "category": "code",
+     "text": "import os\nfiles = os.listdir(",
+     "kl": 0.021283040515055033,
+     "top1_changed": 0,
+     "ref_margin": 0.007776848143757786
+    },
+    {
+     "id": "p051",
+     "category": "code",
+     "text": "squares = [x * x for x in",
+     "kl": 0.01871349123567056,
+     "top1_changed": 0,
+     "ref_margin": 0.540998494216129
+    },
+    {
+     "id": "p004",
+     "category": "english",
+     "text": "Roses are red, violets are",
+     "kl": 0.018462857171824762,
+     "top1_changed": 0,
+     "ref_margin": 0.949002042447683
+    },
+    {
+     "id": "p085",
+     "category": "hindi",
+     "text": "ताजमहल किस शहर में है?",
+     "kl": 0.015890358513719033,
+     "top1_changed": 0,
+     "ref_margin": 0.08199842873909965
+    },
+    {
+     "id": "p125",
+     "category": "chinese",
+     "text": "一加一等于",
+     "kl": 0.015639000791374577,
+     "top1_changed": 0,
+     "ref_margin": 0.014361619545226932
+    },
+    {
+     "id": "p096",
+     "category": "arabic",
+     "text": "أنا أحب أن",
+     "kl": 0.014760475500679798,
+     "top1_changed": 0,
+     "ref_margin": 0.0920472149722085
+    },
+    {
+     "id": "p097",
+     "category": "arabic",
+     "text": "في الصباح أشرب",
+     "kl": 0.013372788549799704,
+     "top1_changed": 0,
+     "ref_margin": 0.18677986843922664
+    },
+    {
+     "id": "p123",
+     "category": "chinese",
+     "text": "这本书很",
+     "kl": 0.012523669051197919,
+     "top1_changed": 0,
+     "ref_margin": 0.09692506023064168
+    }
+   ],
+   "spearman_kl_vs_length": -0.023897410600468755,
+   "spearman_kl_vs_ref_margin": -0.5450693202146691
+  },
+  "Pythia-410M": {
+   "top10": [
+    {
+     "id": "p036",
+     "category": "english",
+     "text": "The chemical symbol for gold is",
+     "kl": 0.008559563561544492,
+     "top1_changed": 0,
+     "ref_margin": 0.05920045046750656
+    },
+    {
+     "id": "p049",
+     "category": "code",
+     "text": "#include <stdio.h>\nint main() {\n    printf(",
+     "kl": 0.0068516507472422385,
+     "top1_changed": 0,
+     "ref_margin": 0.14756609382464547
+    },
+    {
+     "id": "p077",
+     "category": "hindi",
+     "text": "एक सप्ताह में सात",
+     "kl": 0.00593064520720688,
+     "top1_changed": 0,
+     "ref_margin": 0.2010300541225868
+    },
+    {
+     "id": "p096",
+     "category": "arabic",
+     "text": "أنا أحب أن",
+     "kl": 0.004727905527697437,
+     "top1_changed": 0,
+     "ref_margin": 0.11172907162910922
+    },
+    {
+     "id": "p057",
+     "category": "code",
+     "text": "git commit -m",
+     "kl": 0.004171622374481789,
+     "top1_changed": 0,
+     "ref_margin": 0.28247854318450816
+    },
+    {
+     "id": "p070",
+     "category": "numbers",
+     "text": "There are 60 minutes in an hour, so 2 hours have",
+     "kl": 0.004142461279324625,
+     "top1_changed": 0,
+     "ref_margin": 0.068358084928163
+    },
+    {
+     "id": "p022",
+     "category": "english",
+     "text": "The sun rises in the",
+     "kl": 0.004136665297606073,
+     "top1_changed": 0,
+     "ref_margin": 0.09363611984827061
+    },
+    {
+     "id": "p111",
+     "category": "arabic",
+     "text": "الرياضيات علم",
+     "kl": 0.004011133979698208,
+     "top1_changed": 0,
+     "ref_margin": 0.3059178311067995
+    },
+    {
+     "id": "p011",
+     "category": "numbers",
+     "text": "100 divided by 4 is",
+     "kl": 0.0037665295059071467,
+     "top1_changed": 0,
+     "ref_margin": 0.003533416571170206
+    },
+    {
+     "id": "p004",
+     "category": "english",
+     "text": "Roses are red, violets are",
+     "kl": 0.003668734510573382,
+     "top1_changed": 0,
+     "ref_margin": 0.09357046097498836
+    }
+   ],
+   "spearman_kl_vs_length": -0.37700081675857605,
+   "spearman_kl_vs_ref_margin": -0.1542318872987478
+  },
+  "GPT-2-Medium": {
+   "top10": [
+    {
+     "id": "p042",
+     "category": "code",
+     "text": "nums = [3, 1, 2]\nnums.",
+     "kl": 0.11262321668970743,
+     "top1_changed": 0,
+     "ref_margin": 0.39054007589981443
+    },
+    {
+     "id": "p104",
+     "category": "arabic",
+     "text": "مرحبا، كيف",
+     "kl": 0.08366936246546827,
+     "top1_changed": 0,
+     "ref_margin": 0.015207039293601274
+    },
+    {
+     "id": "p123",
+     "category": "chinese",
+     "text": "这本书很",
+     "kl": 0.06695714627236779,
+     "top1_changed": 0,
+     "ref_margin": 0.05459163066952044
+    },
+    {
+     "id": "p006",
+     "category": "code",
+     "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
+     "kl": 0.06024141876584117,
+     "top1_changed": 0,
+     "ref_margin": 0.20585394146909616
+    },
+    {
+     "id": "p001",
+     "category": "english",
+     "text": "The capital of France is",
+     "kl": 0.05576093273013831,
+     "top1_changed": 0,
+     "ref_margin": 0.11954651532180191
+    },
+    {
+     "id": "p018",
+     "category": "arabic",
+     "text": "الشمس تشرق من",
+     "kl": 0.0528623887605178,
+     "top1_changed": 0,
+     "ref_margin": 0.08397480087860715
+    },
+    {
+     "id": "p122",
+     "category": "chinese",
+     "text": "我们明天去",
+     "kl": 0.05261572833106751,
+     "top1_changed": 0,
+     "ref_margin": 0.0035871422314272122
+    },
+    {
+     "id": "p124",
+     "category": "chinese",
+     "text": "中秋节的时候，人们吃",
+     "kl": 0.0522713887616433,
+     "top1_changed": 1,
+     "ref_margin": 0.0068624090460397
+    },
+    {
+     "id": "p128",
+     "category": "chinese",
+     "text": "黄河是中国的",
+     "kl": 0.050951383610575454,
+     "top1_changed": 1,
+     "ref_margin": 0.02690345845787885
+    },
+    {
+     "id": "p121",
+     "category": "chinese",
+     "text": "熊猫生活在",
+     "kl": 0.04875063160233164,
+     "top1_changed": 1,
+     "ref_margin": 0.013629166991140959
+    }
+   ],
+   "spearman_kl_vs_length": -0.24310191007143417,
+   "spearman_kl_vs_ref_margin": -0.5281194096601074
+  },
+  "shared_top10": [
+   {
+    "id": "p123",
+    "text": "这本书很",
+    "category": "chinese",
+    "models": 3
+   },
+   {
+    "id": "p006",
+    "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
+    "category": "code",
+    "models": 3
+   },
+   {
+    "id": "p004",
+    "text": "Roses are red, violets are",
+    "category": "english",
+    "models": 3
+   },
+   {
+    "id": "p096",
+    "text": "أنا أحب أن",
+    "category": "arabic",
+    "models": 2
+   },
+   {
+    "id": "p057",
+    "text": "git commit -m",
+    "category": "code",
+    "models": 2
+   }
+  ],
+  "expected_pair_overlap_if_random": 0.7751937984496124
+ },
+ "noise": {
+  "Qwen2.5-0.5B": {
+   "onnx_kl_p99": 1.5295629927887122e-10,
+   "share_q8_above_onnx_p99": 1.0,
+   "bf16_kl_p95": 0.004648444360908415,
+   "bf16_kl_p99": 0.014082807137698189,
+   "share_q8_above_bf16_p95": 0.8604651162790697,
+   "share_q8_above_bf16_p99": 0.6666666666666666,
+   "share_bf16_above_onnx_p99": 1.0
+  },
+  "SmolLM2-360M": {
+   "onnx_kl_p99": 1.9019876082103584e-11,
+   "share_q8_above_onnx_p99": 1.0,
+   "bf16_kl_p95": 0.0013420953594649842,
+   "bf16_kl_p99": 0.002493180999221282,
+   "share_q8_above_bf16_p95": 0.689922480620155,
+   "share_q8_above_bf16_p99": 0.4806201550387597,
+   "share_bf16_above_onnx_p99": 1.0
+  },
+  "Granite-4.0-350M": {
+   "onnx_kl_p99": 3.5750889077403324e-11,
+   "share_q8_above_onnx_p99": 1.0,
+   "bf16_kl_p95": 0.0021056435480444487,
+   "bf16_kl_p99": 0.002724267250605389,
+   "share_q8_above_bf16_p95": 0.6356589147286822,
+   "share_q8_above_bf16_p99": 0.5348837209302325,
+   "share_bf16_above_onnx_p99": 1.0
+  },
+  "Pythia-410M": {
+   "onnx_kl_p99": 6.5246949256238824e-09,
+   "share_q8_above_onnx_p99": 1.0,
+   "bf16_kl_p95": 0.02162309565922148,
+   "bf16_kl_p99": 0.044523057334089004,
+   "share_q8_above_bf16_p95": 0.0,
+   "share_q8_above_bf16_p99": 0.0,
+   "share_bf16_above_onnx_p99": 1.0
+  },
+  "GPT-2-Medium": {
+   "onnx_kl_p99": 1.8842073178674166e-10,
+   "share_q8_above_onnx_p99": 1.0
+  }
+ }
+}

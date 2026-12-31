@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 549" width="760" height="549" role="img" aria-label="llama.cpp Q8 mean KL per prompt category for 5 models, 105 varied prompts, with 95% confidence intervals">
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}.f-s4{fill:#c98500}.k-s4{stroke:#c98500}.f-s5{fill:#d55181}.k-s5{stroke:#d55181}}</style>
+<rect width="760" height="549" fill="#fcfcfb" class="f-surface"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp Q8: mean KL per prompt category, 105 varied prompts (log scale)</text>
+<text x="16" y="46" fill="#52514e" class="f-ink2">dot = mean KL vs HF fp32, line = 95% confidence interval</text>
+<line x1="200.0" x2="200.0" y1="58" y2="503" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="200.0" y="519" text-anchor="middle" fill="#52514e" class="f-ink2">1e-4</text>
+<line x1="330.0" x2="330.0" y1="58" y2="503" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="330.0" y="519" text-anchor="middle" fill="#52514e" class="f-ink2">1e-3</text>
+<line x1="460.0" x2="460.0" y1="58" y2="503" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="460.0" y="519" text-anchor="middle" fill="#52514e" class="f-ink2">1e-2</text>
+<line x1="590.0" x2="590.0" y1="58" y2="503" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="590.0" y="519" text-anchor="middle" fill="#52514e" class="f-ink2">1e-1</text>
+<line x1="720.0" x2="720.0" y1="58" y2="503" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="720.0" y="519" text-anchor="middle" fill="#52514e" class="f-ink2">1e0</text>
+<text x="460.0" y="543" text-anchor="middle" fill="#52514e" class="f-ink2">mean KL over the category's prompts, log scale</text>
+<text x="16" y="74.0" font-weight="600" fill="#0b0b0b" class="f-ink">long</text>
+<text x="190" y="77.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<g><title>Qwen2.5-0.5B, long (n=21): mean KL 0.0129 (95% CI 0.0099 to 0.0163)</title>
+<line x1="459.2" x2="487.5" y1="73.5" y2="73.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="474.5" cy="73.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="474.5" cy="73.5" r="12" fill="transparent"/></g>
+<text x="190" y="92.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<g><title>SmolLM2-360M, long (n=21): mean KL 0.0027 (95% CI 0.0022 to 0.0032)</title>
+<line x1="373.9" x2="396.1" y1="88.5" y2="88.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="385.9" cy="88.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="385.9" cy="88.5" r="12" fill="transparent"/></g>
+<text x="190" y="107.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<g><title>Granite-4.0-350M, long (n=21): mean KL 0.0032 (95% CI 0.0023 to 0.0042)</title>
+<line x1="376.8" x2="411.0" y1="103.5" y2="103.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="395.6" cy="103.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="395.6" cy="103.5" r="12" fill="transparent"/></g>
+<text x="190" y="122.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<g><title>Pythia-410M, long (n=21): mean KL 0.0016 (95% CI 0.0011 to 0.0022)</title>
+<line x1="337.1" x2="374.2" y1="118.5" y2="118.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="356.5" cy="118.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="356.5" cy="118.5" r="12" fill="transparent"/></g>
+<text x="190" y="137.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<g><title>GPT-2-Medium, long (n=21): mean KL 0.0288 (95% CI 0.0183 to 0.0426)</title>
+<line x1="494.3" x2="541.8" y1="133.5" y2="133.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="519.8" cy="133.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="519.8" cy="133.5" r="12" fill="transparent"/></g>
+<text x="16" y="163.0" font-weight="600" fill="#0b0b0b" class="f-ink">instruction</text>
+<text x="190" y="166.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<g><title>Qwen2.5-0.5B, instruction (n=21): mean KL 0.0290 (95% CI 0.0188 to 0.0420)</title>
+<line x1="495.5" x2="541.0" y1="162.5" y2="162.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="520.1" cy="162.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="520.1" cy="162.5" r="12" fill="transparent"/></g>
+<text x="190" y="181.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<g><title>SmolLM2-360M, instruction (n=20): mean KL 0.0059 (95% CI 0.0042 to 0.0078)</title>
+<line x1="411.3" x2="446.1" y1="177.5" y2="177.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="430.4" cy="177.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="430.4" cy="177.5" r="12" fill="transparent"/></g>
+<text x="190" y="196.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<g><title>Granite-4.0-350M, instruction (n=21): mean KL 0.0070 (95% CI 0.0048 to 0.0095)</title>
+<line x1="419.0" x2="456.8" y1="192.5" y2="192.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="439.8" cy="192.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="439.8" cy="192.5" r="12" fill="transparent"/></g>
+<text x="190" y="211.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<g><title>Pythia-410M, instruction (n=21): mean KL 0.0028 (95% CI 0.0015 to 0.0050)</title>
+<line x1="353.6" x2="420.4" y1="207.5" y2="207.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="388.1" cy="207.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="388.1" cy="207.5" r="12" fill="transparent"/></g>
+<text x="190" y="226.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<g><title>GPT-2-Medium, instruction (n=21): mean KL 0.0242 (95% CI 0.0195 to 0.0291)</title>
+<line x1="497.6" x2="520.2" y1="222.5" y2="222.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="509.9" cy="222.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="509.9" cy="222.5" r="12" fill="transparent"/></g>
+<text x="16" y="252.0" font-weight="600" fill="#0b0b0b" class="f-ink">json</text>
+<text x="190" y="255.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<g><title>Qwen2.5-0.5B, json (n=21): mean KL 0.0250 (95% CI 0.0054 to 0.0505)</title>
+<line x1="425.5" x2="551.5" y1="251.5" y2="251.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="511.7" cy="251.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="511.7" cy="251.5" r="12" fill="transparent"/></g>
+<text x="190" y="270.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<g><title>SmolLM2-360M, json (n=21): mean KL 0.0019 (95% CI 0.0005 to 0.0042)</title>
+<line x1="290.2" x2="411.4" y1="266.5" y2="266.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="367.6" cy="266.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="367.6" cy="266.5" r="12" fill="transparent"/></g>
+<text x="190" y="285.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<g><title>Granite-4.0-350M, json (n=21): mean KL 0.0026 (95% CI 0.0010 to 0.0045)</title>
+<line x1="330.9" x2="415.1" y1="281.5" y2="281.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="383.0" cy="281.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="383.0" cy="281.5" r="12" fill="transparent"/></g>
+<text x="190" y="300.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<g><title>Pythia-410M, json (n=21): mean KL 0.0014 (95% CI 0.0008 to 0.0020)</title>
+<line x1="319.9" x2="369.0" y1="296.5" y2="296.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="347.3" cy="296.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="347.3" cy="296.5" r="12" fill="transparent"/></g>
+<text x="190" y="315.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<g><title>GPT-2-Medium, json (n=21): mean KL 0.0095 (95% CI 0.0041 to 0.0158)</title>
+<line x1="410.1" x2="486.0" y1="311.5" y2="311.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="456.9" cy="311.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="456.9" cy="311.5" r="12" fill="transparent"/></g>
+<text x="16" y="341.0" font-weight="600" fill="#0b0b0b" class="f-ink">reasoning</text>
+<text x="190" y="344.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<g><title>Qwen2.5-0.5B, reasoning (n=21): mean KL 0.0399 (95% CI 0.0265 to 0.0576)</title>
+<line x1="515.0" x2="558.9" y1="340.5" y2="340.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="538.1" cy="340.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="538.1" cy="340.5" r="12" fill="transparent"/></g>
+<text x="190" y="359.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<g><title>SmolLM2-360M, reasoning (n=21): mean KL 0.0038 (95% CI 0.0026 to 0.0052)</title>
+<line x1="384.9" x2="422.5" y1="355.5" y2="355.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="405.5" cy="355.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="405.5" cy="355.5" r="12" fill="transparent"/></g>
+<text x="190" y="374.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<g><title>Granite-4.0-350M, reasoning (n=21): mean KL 0.0224 (95% CI 0.0113 to 0.0397)</title>
+<line x1="467.0" x2="537.8" y1="370.5" y2="370.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="505.4" cy="370.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="505.4" cy="370.5" r="12" fill="transparent"/></g>
+<text x="190" y="389.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<g><title>Pythia-410M, reasoning (n=21): mean KL 0.0021 (95% CI 0.0016 to 0.0027)</title>
+<line x1="356.4" x2="386.4" y1="385.5" y2="385.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="372.5" cy="385.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="372.5" cy="385.5" r="12" fill="transparent"/></g>
+<text x="190" y="404.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<g><title>GPT-2-Medium, reasoning (n=21): mean KL 0.0306 (95% CI 0.0262 to 0.0347)</title>
+<line x1="514.3" x2="530.2" y1="400.5" y2="400.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="523.1" cy="400.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="523.1" cy="400.5" r="12" fill="transparent"/></g>
+<text x="16" y="430.0" font-weight="600" fill="#0b0b0b" class="f-ink">translation</text>
+<text x="190" y="433.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<g><title>Qwen2.5-0.5B, translation (n=21): mean KL 0.0605 (95% CI 0.0344 to 0.0925)</title>
+<line x1="529.7" x2="585.6" y1="429.5" y2="429.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="561.6" cy="429.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="561.6" cy="429.5" r="12" fill="transparent"/></g>
+<text x="190" y="448.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<g><title>SmolLM2-360M, translation (n=21): mean KL 0.0119 (95% CI 0.0051 to 0.0210)</title>
+<line x1="421.7" x2="502.0" y1="444.5" y2="444.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="469.7" cy="444.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="469.7" cy="444.5" r="12" fill="transparent"/></g>
+<text x="190" y="463.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<g><title>Granite-4.0-350M, translation (n=21): mean KL 0.0120 (95% CI 0.0066 to 0.0201)</title>
+<line x1="436.9" x2="499.4" y1="459.5" y2="459.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="470.5" cy="459.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="470.5" cy="459.5" r="12" fill="transparent"/></g>
+<text x="190" y="478.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<g><title>Pythia-410M, translation (n=21): mean KL 0.0016 (95% CI 0.0011 to 0.0020)</title>
+<line x1="337.5" x2="368.9" y1="474.5" y2="474.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="355.2" cy="474.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="355.2" cy="474.5" r="12" fill="transparent"/></g>
+<text x="190" y="493.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<g><title>GPT-2-Medium, translation (n=21): mean KL 0.0174 (95% CI 0.0146 to 0.0204)</title>
+<line x1="481.3" x2="500.3" y1="489.5" y2="489.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="491.2" cy="489.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="491.2" cy="489.5" r="12" fill="transparent"/></g>
+</svg>

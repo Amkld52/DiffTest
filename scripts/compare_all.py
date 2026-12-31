@@ -1,4 +1,10 @@
-"""Compare HF int8, HF int4 and llama.cpp Q8 against the HF fp16 reference."""
+"""Compare HF int8, HF int4 and llama.cpp Q8 against the HF fp16 reference.
+
+Defaults to Qwen2.5-0.5B. Another model, for example:
+  python scripts/compare_all.py --model Qwen/Qwen2.5-1.5B-Instruct \
+      --gguf models/qwen2.5-1.5b-instruct-q8_0.gguf
+"""
+import argparse
 import gc
 
 import numpy as np
@@ -7,8 +13,13 @@ import torch
 from difftest.runners.hf import HFRunner
 from difftest.runners.llamacpp import LlamaCppRunner
 
-MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-GGUF = "models/qwen2.5-0.5b-instruct-q8_0.gguf"
+parser = argparse.ArgumentParser()
+parser.add_argument("--model", default="Qwen/Qwen2.5-0.5B-Instruct",
+                    help="Hugging Face model id")
+parser.add_argument("--gguf", default="models/qwen2.5-0.5b-instruct-q8_0.gguf",
+                    help="path to the matching llama.cpp Q8 file")
+args = parser.parse_args()
+MODEL, GGUF = args.model, args.gguf
 N_NEW = 16
 PROMPTS = [
     "The capital of France is",

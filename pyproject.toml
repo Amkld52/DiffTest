@@ -9,5 +9,15 @@ description = "Differential testing for LLM inference stacks"
 requires-python = ">=3.10"
 dependencies = ["numpy"]
 
-[tool.setuptools.packages.find]
-include = ["difftest*"]
+[project.scripts]
+difftest = "difftest.cli:main"
+
+# The scripts in scripts/ are shipped too, as the package "difftest_scripts",
+# so the `difftest` command works after a plain pip install. Packages are
+# listed by hand because of that mapping: add new ones here (for example
+# "difftest.metrics" once it is merged).
+[tool.setuptools]
+packages = ["difftest", "difftest.runners", "difftest_scripts"]
+
+[tool.setuptools.package-dir]
+difftest_scripts = "scripts"

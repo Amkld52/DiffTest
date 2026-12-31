@@ -22,3 +22,55 @@ jobs:
         run: ruff check difftest scripts tests
       - name: Test
         run: pytest -q
+
+  # Runs the real runners (HF, llama.cpp, ONNX Runtime) on tiny models, on CPU,
+  # with the same pinned versions as the Dockerfile. Slower: llama.cpp is
+  # compiled from source, so pip's cache is kept between runs.
+  runners:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Cache tiny test models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-tiny-models-${{ hashFiles('tests/test_runners_tiny.py') }}
+      - name: Install
+        env:
+          # Build llama.cpp for a generic x86-64 CPU, as the Dockerfile does.
+          # A "native" build uses the build machine's newest instructions; on a
+          # runner with an older CPU, loading a model then crashes with
+          # "Illegal instruction".
+          CMAKE_ARGS: "-DGGML_NATIVE=OFF"
+        run: |
+          pip install --upgrade pip
+          # Compile llama-cpp-python fresh every time (slower, about 3 min).
+          # pip's cache, restored between runs, may hold a wheel built with
+          # other flags, and pip would reuse it without looking at CMAKE_ARGS.
+          pip install --no-cache-dir llama_cpp_python==$(grep -i '^llama_cpp_python==' requirements.txt | cut -d= -f3)
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            -r requirements.txt
+          pip install -e . --no-deps
+      - name: Runner tests
+        env:
+          DIFFTEST_REQUIRE_RUNNERS: "1"  # missing library = failure, not skip
+        run: pytest -q tests/test_runners_tiny.py
+
+  # Builds the CPU Dockerfile and runs the light tests inside the image, so
+  # the image is checked even on machines without Docker. The runner tests
+  # (tiny models) are left to the "runners" job above.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU image
+        run: docker build -t difftest:ci .
+      - name: Light tests inside the image
+        run: docker run --rm difftest:ci pytest -q --ignore=tests/test_runners_tiny.py
+      - name: Worked example inside the image (tiny model, CPU)
+        run: docker run --rm difftest:ci python examples/tiny/run_example.py /tmp/example
