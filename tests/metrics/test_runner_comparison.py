@@ -1,6 +1,7 @@
 """Exercise the real comparison pipeline without loading inference backends."""
 
 from dataclasses import dataclass
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -115,3 +116,93 @@ def test_runner_logit_errors_propagate(bad_logits, message):
     b = FakeRunner("candidate", "yes", [0], bad_logits)
     with pytest.raises(ValueError, match=message):
         compare_runners(a, b, "Ready?", k=1)
+
+
+@pytest.fixture
+def runners():
+    return (
+        FakeRunner("reference", "yes", [1], [0, 1]),
+        FakeRunner("candidate", "yes", [1], [0, 1]),
+    )
+
+
+def test_explicit_generation_limits_and_positional_k(runners):
+    for runner in runners:
+        runner.generate = Mock(wraps=runner.generate)
+    for limit in (32, 1):
+        options = {} if limit == 32 else {"max_new_tokens": limit}
+        result = compare_runners(*runners, "Ready?", 1, **options)
+        assert result["metrics"]["token_match_rate"] == 1.0
+        for runner in runners:
+            runner.generate.assert_called_with(["Ready?"], max_new_tokens=limit)
+
+
+def test_limit_is_keyword_only(runners):
+    with pytest.raises(TypeError):
+        compare_runners(*runners, "Ready?", 1, 2)
+
+
+@pytest.mark.parametrize("limit", [True, False, 0, -1, 1.5, "2", None])
+def test_invalid_limit_rejected_before_generation(runners, limit):
+    with pytest.raises(ValueError, match="max_new_tokens must be a positive integer"):
+        compare_runners(*runners, "Ready?", 1, max_new_tokens=limit)
+    assert all(not r.generation_calls and not r.logit_calls for r in runners)
+
+
+@pytest.mark.parametrize(
+    "records, message",
+    [
+        (None, "list of records"),
+        ([], "one generation record, got 0"),
+        ([None, None], "one generation record, got 2"),
+        ([None], "missing or mismatched prompt"),
+        ([GenerationResult(np.array(["Ready?"]), "yes", [1])], "mismatched prompt"),
+        ([GenerationResult("Other", "yes", [1])], "mismatched prompt"),
+        ([GenerationResult("Ready?", None, [1])], "text must be a string"),
+        ([GenerationResult("Ready?", "yes", (1,))], "token_ids must be a list"),
+        ([GenerationResult("Ready?", "yes", [1, 0])], "exceed max_new_tokens=1"),
+    ],
+)
+def test_invalid_generation_record(runners, records, message):
+    runners[1].generate = Mock(return_value=records)
+    with pytest.raises(ValueError, match=rf"Runner B \(candidate\): .*{message}"):
+        compare_runners(*runners, "Ready?", k=1, max_new_tokens=1)
+
+
+@pytest.mark.parametrize("token", [-1, True, False, 1.0, "1", np.int64(1)])
+def test_invalid_token_id(runners, token):
+    runners[0].token_ids = [0, token]
+    with pytest.raises(ValueError, match=r"Runner A \(reference\): token_ids\[1\].*non-negative"):
+        compare_runners(*runners, "Ready?", k=1)
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_token_id_checked_against_own_vocabulary(runners, side):
+    runners[side].token_ids = [2]
+    runners[1 - side].logits = np.ones(3)
+    with pytest.raises(ValueError, match=rf"{runners[side].name}.*outside vocabulary of size 2"):
+        compare_runners(*runners, "Ready?", k=1)
+
+
+@pytest.mark.parametrize(
+    "logits",
+    [[0.0, 1.0], np.array([0, 1]), np.ones(2, complex), np.ones(2, bool), np.ones(2, object)],
+)
+def test_reject_non_float_runner_logits(runners, logits):
+    runners[1].get_logits = Mock(return_value=logits)
+    with pytest.raises(ValueError, match=r"Runner B \(candidate\).*real floating-point NumPy"):
+        compare_runners(*runners, "Ready?", k=1)
+
+
+def test_reject_empty_logits_even_for_empty_generation(runners):
+    runners[0].token_ids = []
+    runners[0].logits = np.array([])
+    with pytest.raises(ValueError, match=r"Runner A \(reference\).*non-empty"):
+        compare_runners(*runners, "Ready?", k=1)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64])
+def test_accept_real_float_logits(runners, dtype):
+    runners[0].logits = runners[0].logits.astype(dtype)
+    result = compare_runners(*runners, "Ready?", k=1)
+    assert result["metrics"]["kl_divergence"] == 0.0
