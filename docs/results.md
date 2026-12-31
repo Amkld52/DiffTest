@@ -140,6 +140,7 @@ other GGUFs were skipped because of the token mismatch in Limitations.
 <!-- table: all_setups -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
+| Qwen2.5-0.5B | llama.cpp F16 (self-converted) | 5.65e-06 [4.21e-06, 7.41e-06] | 0.99 [0.98, 1] | 0.99 |
 | Qwen2.5-0.5B | llama.cpp F16/BF16 | 0.0264 [0.0217, 0.0317] | 0.91 [0.86, 0.96] | 0.52 |
 | Qwen2.5-0.5B | llama.cpp Q8_0 | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
 | Qwen2.5-0.5B | llama.cpp Q6_K | 0.03 [0.0246, 0.0365] | 0.91 [0.85, 0.95] | 0.53 |
@@ -169,10 +170,13 @@ other GGUFs were skipped because of the token mismatch in Limitations.
 <!-- /table -->
 
 - **llama.cpp's own 16-bit file is very close to HF fp32 on Granite, Pythia
-  and GPT-2, but not on Qwen.** On Qwen it is almost as far off as Q8_0.
-  The demonstrated cause is that the official Qwen GGUF files hold different
-  weights from the HF release (`docs/qwen_16bit_gap.md`). Why the publisher's
-  weights differ is not known.
+  and GPT-2, but the official Qwen one is not.** On Qwen it is almost as far
+  off as Q8_0, because the official Qwen GGUF files hold different weights
+  from the HF release. A Qwen F16 GGUF converted here from the HF weights
+  with llama.cpp's own script ("self-converted" row) is as close to HF fp32
+  as the other models' 16-bit files, so the engine is not the cause
+  (`docs/qwen_16bit_gap.md`). How and why the publisher's weights differ is
+  not known.
 - **Fewer bits usually means a larger difference**, but the steps are
   uneven: some files mix several quantisation types inside
   (`docs/figures/gguf_tensor_types.json`), so a file's name does not fully
@@ -468,10 +472,12 @@ The same limits give different answers on different models.
   people keep plants at home.\n\n1."). SmolLM2's GGUF tokenizes its "\n\n"
   as one token where HF uses two. It is left out of SmolLM2's varied
   results, and SmolLM2's other GGUF file types were not run.
-- **Open Qwen question.** Qwen's llama.cpp results measure the publisher's
-  GGUF weights, which differ from the HF weights. The numbers are kept as
-  measured, but for Qwen they mix the engine difference with the weight
-  difference. Why the weights differ is not known (`docs/qwen_16bit_gap.md`).
+- **Open Qwen question.** Qwen's llama.cpp results from the official GGUF
+  files measure the publisher's weights, which differ from the HF weights.
+  The numbers are kept as measured, but for Qwen they mix the engine
+  difference with the weight difference. With self-converted weights the
+  engine difference is small; how and why the published weights differ is
+  not known (`docs/qwen_16bit_gap.md`).
 - **Reduced coverage.** GPT-2 has no bf16 run. GPU numbers exist only for
   Qwen on the first 21 prompts; the guide for running the GPU setups on the
   extended set (`docs/gpu_run.md`) is untested.

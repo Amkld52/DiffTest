@@ -102,6 +102,74 @@ def q8_excess():
                   "Q8_0 minus 16-bit", "share of Q8_0 KL already in 16-bit"], rows)
 
 
+def tensor_kind(name):
+    """'attn_q.weight' for 'blk.3.attn_q.weight'; whole name otherwise."""
+    parts = name.split(".")
+    return ".".join(parts[2:]) if parts[0] == "blk" else name
+
+
+ROUNDING = 1e-6  # relative L2 below this is float rounding, not a change of weights
+
+
+def qwen_selfconv_files():
+    """Every tensor of the official and the self-converted Qwen F16 vs HF."""
+    d = read("qwen_selfconv_tensors.json")
+    rows = []
+    for f in d["files"]:
+        beyond = sum(r.get("rel_l2", 0) > ROUNDING for r in f["tensors"])
+        rows.append([Path(f["file"]).name, f["sha256"][:12], f["tensors_compared"],
+                     f["identical"], f["differing"], beyond,
+                     fmt(f["rel_l2_median"]), fmt(f["rel_l2_max"])])
+    return table(["GGUF file", "SHA-256 (start)", "tensors compared",
+                  "bit-identical to HF (after rounding to the file's type)", "not bit-identical",
+                  f"relative L2 above {ROUNDING:g}", "median relative L2", "largest relative L2"], rows)
+
+
+def qwen_selfconv_kinds():
+    """The official Qwen F16 GGUF vs HF, by tensor kind."""
+    d = read("qwen_selfconv_tensors.json")
+    official = next(f for f in d["files"] if "selfconv" not in f["file"])
+    kinds = {}
+    for r in official["tensors"]:
+        kinds.setdefault(tensor_kind(r["tensor"]), []).append(r["rel_l2"])
+    rows = []
+    for kind, rel in sorted(kinds.items()):
+        rel = sorted(rel)
+        rows.append([kind, len(rel), sum(v > ROUNDING for v in rel),
+                     fmt(rel[len(rel) // 2]), fmt(rel[-1])])
+    return table(["tensor", "count", f"relative L2 above {ROUNDING:g}",
+                  "median relative L2", "largest relative L2"], rows)
+
+
+RESCALING_NAMES = {"attn_q": "q: W_q * diag(attn_norm)", "attn_k": "k: W_k * diag(attn_norm)",
+                   "attn_v": "v: W_v * diag(attn_norm)", "ffn_gate": "gate: W_gate * diag(ffn_norm)",
+                   "v_to_o": "v -> o: W_o[:, head] @ W_v[kv head] * diag(attn_norm)",
+                   "up_to_down": "up -> down: per channel i, norm(W_down[:, i]) * norm(W_up[i, :] * diag(ffn_norm))"}
+
+
+def qwen_rescaling():
+    """Rescaling-invariant products, official Qwen F16 vs HF, over all layers."""
+    d = read("qwen_rescaling.json")
+    rows = [[RESCALING_NAMES[k], fmt(v["median"]), fmt(v["min"]), fmt(v["max"])]
+            for k, v in d["summary"].items()]
+    return table(["product (unchanged by an equivalent rescaling)",
+                  "median relative L2 over layers", "smallest", "largest"], rows)
+
+
+def qwen_selfconv_scores():
+    """Qwen on the 129 prompts: official vs self-converted F16 vs HF fp32."""
+    rows = []
+    by = {r["config"]: r for r in read("results_snapshot.json")["correctness"]
+          ["Qwen/Qwen2.5-0.5B-Instruct"]["results"]}
+    for setup, name in [("llama.cpp f16 cpu", "llama.cpp, official F16 GGUF"),
+                        ("llama.cpp f16 selfconv cpu", "llama.cpp, self-converted F16 GGUF")]:
+        if setup in by:
+            r = by[setup]
+            rows.append([name, with_ci(r, "mean_kl"), with_ci(r, "top1", 2), fmt(r["token_match"], 2)])
+    return table(["setup (vs HF fp32, 129 prompts)", "mean KL [95% CI]", "top-1 [95% CI]",
+                  "token match"], rows)
+
+
 def qwen_gap_tests():
     """Each tested cause of Qwen's 16-bit gap and what was measured."""
     t = read("qwen_16bit_gap.json")["tests"]
@@ -201,7 +269,8 @@ SHORT = {"Qwen/Qwen2.5-0.5B-Instruct": "Qwen2.5-0.5B", "HuggingFaceTB/SmolLM2-36
 SETUP_NAMES = {"hf fp32 cpu": "HF fp32", "llama.cpp q8 cpu": "llama.cpp Q8_0", "hf bf16 cpu": "HF bf16",
                "onnxruntime fp32 cpu": "ONNX Runtime fp32", "llama.cpp f16 cpu": "llama.cpp F16/BF16",
                "llama.cpp q6_k cpu": "llama.cpp Q6_K", "llama.cpp q5_k_m cpu": "llama.cpp Q5_K_M",
-               "llama.cpp q4_k_m cpu": "llama.cpp Q4_K_M", "hf fp32 cuda": "HF fp32 (GPU)",
+               "llama.cpp q4_k_m cpu": "llama.cpp Q4_K_M",
+               "llama.cpp f16 selfconv cpu": "llama.cpp F16 (self-converted)", "hf fp32 cuda": "HF fp32 (GPU)",
                "hf fp16 cuda": "HF fp16 (GPU)", "hf int8 cuda": "HF int8 (GPU)",
                "hf int4 cuda": "HF int4 (GPU)"}
 
@@ -227,7 +296,7 @@ def main_results():
 def all_setups():
     """Every CPU setup of every model on the 129 prompts (snapshot)."""
     snap = read("results_snapshot.json")["correctness"]
-    order = ["llama.cpp f16 cpu", "llama.cpp q8 cpu", "llama.cpp q6_k cpu",
+    order = ["llama.cpp f16 selfconv cpu", "llama.cpp f16 cpu", "llama.cpp q8 cpu", "llama.cpp q6_k cpu",
              "llama.cpp q5_k_m cpu", "llama.cpp q4_k_m cpu", "onnxruntime fp32 cpu"]
     rows = []
     for model, data in snap.items():
@@ -404,7 +473,9 @@ TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups"
           "thread_noise": thread_noise,
           "model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
-          "qwen_gap_tests": qwen_gap_tests, "gguf_weight_check": gguf_weight_check}
+          "qwen_gap_tests": qwen_gap_tests, "qwen_selfconv_files": qwen_selfconv_files,
+          "qwen_selfconv_kinds": qwen_selfconv_kinds, "qwen_rescaling": qwen_rescaling,
+          "qwen_selfconv_scores": qwen_selfconv_scores, "gguf_weight_check": gguf_weight_check}
 
 
 def fill(text):

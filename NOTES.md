@@ -1015,3 +1015,31 @@ so the gap is not from the 8-bit weights; its cause is open.
 - Changed presentation, same data: numbers in generated tables show three
   significant figures, so for example the 21-prompt HF fp16 GPU mean KL now
   reads 3.38e-05 where the old hand-typed table said 0.0000.
+
+## Qwen weights claim tested with a self-converted GGUF
+
+- Converted the HF safetensors of Qwen2.5-0.5B-Instruct (commit 7ae5576) to
+  F16 with `convert_hf_to_gguf.py` from the llama.cpp source bundled in the
+  llama-cpp-python 0.3.37 sdist (downloaded from PyPI, SHA-256 checked
+  against PyPI's). The converter needed `sentencepiece` (only to find that
+  Qwen has no SentencePiece model and fall back to its BPE vocabulary); it
+  was installed into a separate folder on PYTHONPATH, not into the project
+  venv. Output: `models/qwen2.5-0.5b-instruct-f16-selfconv.gguf` (git-ignored;
+  hash in `docs/figures/qwen_selfconv_tensors.json`).
+- `scripts/compare_gguf_tensors.py`: every tensor vs a reference (HF
+  safetensors for the Qwen2 layout, or another GGUF). Self-converted: every
+  tensor bit-identical to HF after rounding to F16. Official: every
+  attention, MLP and norm weight differs; biases, embeddings, head and final
+  norm match.
+- `scripts/qwen_rescaling_check.py`: q and k of the official file differ from
+  HF only by a scale moved into the norm (products agree to F16 rounding);
+  v, o, gate, up and down still differ after undoing any rescaling. No claim
+  is made about how the file was produced.
+- New setup `llama.cpp f16 selfconv cpu` (Qwen only). On the 129 prompts it is
+  as close to HF fp32 as the other models' 16-bit files: the engine is fine,
+  the published GGUF is the difference. docs/qwen_16bit_gap.md and
+  docs/results.md updated; generated tables throughout.
+- The self-converted GGUF is not in `model_files.json` (it is not from a
+  repository), so collect_runs warns that it cannot be verified. Choice
+  (conservative): keep the warning rather than add a local file to a list
+  meant for repository files; its hash is recorded in the comparison file.

@@ -79,6 +79,9 @@ CONFIGS = {
     "llama.cpp q6_k cpu": ("llamacpp", {"variant": "q6_k"}),
     "llama.cpp q5_k_m cpu": ("llamacpp", {"variant": "q5_k_m"}),
     "llama.cpp q4_k_m cpu": ("llamacpp", {"variant": "q4_k_m"}),
+    # GGUF converted from the HF weights here with llama.cpp's own script
+    # (docs/qwen_16bit_gap.md); only listed for models that have such a file.
+    "llama.cpp f16 selfconv cpu": ("llamacpp", {"variant": "f16_selfconv"}),
 }
 
 # model -> variant -> (GGUF file, precision as stored in the file). Sources:
@@ -90,7 +93,8 @@ GGUF_VARIANTS = {
         "f16": ("models/qwen2.5-0.5b-instruct-fp16.gguf", "f16"),
         "q6_k": ("models/qwen2.5-0.5b-instruct-q6_k.gguf", "q6_k"),
         "q5_k_m": ("models/qwen2.5-0.5b-instruct-q5_k_m.gguf", "q5_k_m"),
-        "q4_k_m": ("models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "q4_k_m")},
+        "q4_k_m": ("models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "q4_k_m"),
+        "f16_selfconv": ("models/qwen2.5-0.5b-instruct-f16-selfconv.gguf", "f16")},
     "HuggingFaceTB/SmolLM2-360M-Instruct": {
         "f16": ("models/SmolLM2-360M-Instruct-f16.gguf", "f16"),
         "q6_k": ("models/SmolLM2-360M-Instruct-Q6_K.gguf", "q6_k"),
