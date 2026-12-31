@@ -71,17 +71,23 @@ def main():
         if options.get("device") == "cuda" and not torch.cuda.is_available():
             print(f"skip {label}: no CUDA GPU")
             continue
+        if not b.available(label):
+            print(f"skip {label}: no GGUF file for this model")
+            continue
         print(f"collecting {label} ...", flush=True)
         runner, model_id, options = b.make_runner(label)
         runner.load(model_id, **options)
         if stack == "llamacpp":
-            version = "sha256:" + file_sha256(b.GGUF)
+            version = "sha256:" + file_sha256(model_id)  # model_id is the GGUF path
         elif stack == "onnx":
             version = runner.model_sha  # resolved by the runner when loading
         else:
             version = hub_commit(b.MODEL)
         # The GGUF file decides llama.cpp's precision; ONNX is always fp32.
-        precision = options.get("precision") or ("q8_0" if stack == "llamacpp" else "fp32")
+        if stack == "llamacpp":
+            precision = b.gguf_file(label)[1]
+        else:
+            precision = options.get("precision") or "fp32"
         run = collect(runner, prompts, out[label], model=model_id,
                       precision=precision, device=options.get("device", "cpu"),
                       model_version=version, max_new_tokens=N_NEW)

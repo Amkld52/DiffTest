@@ -70,8 +70,10 @@ def step(script, model, *extra):
 
 def setups(model, has_cuda):
     """The configurations to run for this model on this machine."""
+    b.use_model(model["model"], model["gguf"])  # so available() checks this model's files
     return [c for c in b.CONFIGS if c not in model["skip"]
-            and (has_cuda or b.CONFIGS[c][1].get("device") != "cuda")]
+            and (has_cuda or b.CONFIGS[c][1].get("device") != "cuda")
+            and b.available(c)]
 
 
 def csv_rows(model):

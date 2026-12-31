@@ -20,6 +20,7 @@ import json
 import math
 import sys
 from html import escape
+from pathlib import Path
 
 import benchmark as b
 from collect_runs import add_prompt_set_arg, suffix
@@ -232,12 +233,17 @@ def main():
     parser = argparse.ArgumentParser()
     b.add_model_args(parser)
     add_prompt_set_arg(parser)
+    parser.add_argument("--bench-file", default="benchmark.json",
+                        help="speed file in results/<model>/; a name like "
+                             "benchmark-variants.json adds '-variants' to the outputs")
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
     folder = b.results_dir()
     tag = suffix(args.prompt_set)
+    if args.bench_file != "benchmark.json":  # keep the default outputs untouched
+        tag += "-" + Path(args.bench_file).stem.removeprefix("benchmark-")
     try:
-        bench = json.loads((folder / "benchmark.json").read_text(encoding="utf-8"))
+        bench = json.loads((folder / args.bench_file).read_text(encoding="utf-8"))
         corr = json.loads((folder / f"correctness{tag}.json").read_text(encoding="utf-8"))
     except FileNotFoundError as err:
         sys.exit(f"missing {err.filename}: run benchmark.py and correctness.py first")

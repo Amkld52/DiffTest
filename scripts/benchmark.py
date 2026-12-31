@@ -73,7 +73,69 @@ CONFIGS = {
     # (docs/gpu_run.md). "device" only labels the run for the scripts.
     "llama.cpp q8 cuda": ("llamacpp", {"n_gpu_layers": -1, "device": "cuda"}),
     "onnxruntime fp32 cpu": ("onnx", {}),
+    # More llama.cpp GGUF precisions, one file per model in GGUF_VARIANTS.
+    # A model without the file listed simply skips the setup.
+    "llama.cpp f16 cpu": ("llamacpp", {"variant": "f16"}),
+    "llama.cpp q6_k cpu": ("llamacpp", {"variant": "q6_k"}),
+    "llama.cpp q5_k_m cpu": ("llamacpp", {"variant": "q5_k_m"}),
+    "llama.cpp q4_k_m cpu": ("llamacpp", {"variant": "q4_k_m"}),
 }
+
+# model -> variant -> (GGUF file, precision as stored in the file). Sources:
+# the publisher's GGUF repo where it has the file (Qwen, Granite), otherwise a
+# widely used quantiser (bartowski for SmolLM2, mradermacher for Pythia and
+# GPT-2). Granite publishes a BF16 file, not F16, so its "f16" setup is BF16.
+GGUF_VARIANTS = {
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+        "f16": ("models/qwen2.5-0.5b-instruct-fp16.gguf", "f16"),
+        "q6_k": ("models/qwen2.5-0.5b-instruct-q6_k.gguf", "q6_k"),
+        "q5_k_m": ("models/qwen2.5-0.5b-instruct-q5_k_m.gguf", "q5_k_m"),
+        "q4_k_m": ("models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "q4_k_m")},
+    "HuggingFaceTB/SmolLM2-360M-Instruct": {
+        "f16": ("models/SmolLM2-360M-Instruct-f16.gguf", "f16"),
+        "q6_k": ("models/SmolLM2-360M-Instruct-Q6_K.gguf", "q6_k"),
+        "q5_k_m": ("models/SmolLM2-360M-Instruct-Q5_K_M.gguf", "q5_k_m"),
+        "q4_k_m": ("models/SmolLM2-360M-Instruct-Q4_K_M.gguf", "q4_k_m")},
+    "ibm-granite/granite-4.0-350m": {
+        "f16": ("models/granite-4.0-350m-bf16.gguf", "bf16"),
+        "q6_k": ("models/granite-4.0-350m-Q6_K.gguf", "q6_k"),
+        "q5_k_m": ("models/granite-4.0-350m-Q5_K_M.gguf", "q5_k_m"),
+        "q4_k_m": ("models/granite-4.0-350m-Q4_K_M.gguf", "q4_k_m")},
+    "EleutherAI/pythia-410m": {
+        "f16": ("models/pythia-410m.f16.gguf", "f16"),
+        "q6_k": ("models/pythia-410m.Q6_K.gguf", "q6_k"),
+        "q5_k_m": ("models/pythia-410m.Q5_K_M.gguf", "q5_k_m"),
+        "q4_k_m": ("models/pythia-410m.Q4_K_M.gguf", "q4_k_m")},
+    "openai-community/gpt2-medium": {
+        "f16": ("models/gpt2-medium.f16.gguf", "f16"),
+        "q6_k": ("models/gpt2-medium.Q6_K.gguf", "q6_k"),
+        "q5_k_m": ("models/gpt2-medium.Q5_K_M.gguf", "q5_k_m"),
+        "q4_k_m": ("models/gpt2-medium.Q4_K_M.gguf", "q4_k_m")},
+}
+
+
+def gguf_file(label):
+    """(GGUF path, precision) for a llama.cpp setup of the current model.
+    The q8 setups use --gguf; the others look up GGUF_VARIANTS."""
+    variant = CONFIGS[label][1].get("variant")
+    if variant is None:
+        return GGUF, "q8_0"
+    try:
+        return GGUF_VARIANTS[MODEL][variant]
+    except KeyError:
+        raise FileNotFoundError(f"no {variant} GGUF listed for {MODEL} "
+                                "in GGUF_VARIANTS (scripts/benchmark.py)") from None
+
+
+def available(label):
+    """False for a llama.cpp setup whose GGUF file is not on disk (or not
+    listed for this model), so callers can skip it with a message."""
+    if CONFIGS[label][0] != "llamacpp":
+        return True
+    try:
+        return Path(gguf_file(label)[0]).exists()
+    except FileNotFoundError:
+        return False
 
 
 def make_runner(label):
@@ -85,7 +147,9 @@ def make_runner(label):
         return HFRunner(), MODEL, options
     if stack == "llamacpp":
         from difftest.runners.llamacpp import LlamaCppRunner
-        return LlamaCppRunner(), GGUF, options
+        # "variant" only picks the file; the runner does not take it.
+        load_options = {k: v for k, v in options.items() if k != "variant"}
+        return LlamaCppRunner(), gguf_file(label)[0], load_options
     from difftest.runners.onnxrt import OnnxRuntimeRunner
     return OnnxRuntimeRunner(), MODEL, options
 
@@ -132,6 +196,9 @@ def main():
     parser.add_argument("--runs", type=int, default=1,
                         help="fresh processes per configuration; speed varies "
                              "between runs, so use 3+ before comparing speeds")
+    parser.add_argument("--bench-file", default="benchmark.json",
+                        help="output file name in results/<model>/ (e.g. "
+                             "benchmark-variants.json, to keep benchmark.json)")
     parser.add_argument("--child", help=argparse.SUPPRESS)  # used internally
     add_model_args(parser)
     args = parser.parse_args()
@@ -149,6 +216,9 @@ def main():
     for label in labels:
         if "cuda" in label and not has_cuda:
             print(f"skip {label}: no CUDA GPU")
+            continue
+        if not available(label):
+            print(f"skip {label}: no GGUF file for this model")
             continue
         runs = []
         for i in range(args.runs):
@@ -181,7 +251,7 @@ def main():
     out = {"model": MODEL, "gguf": GGUF, "prompts": PROMPTS, "new_tokens": N_NEW,
            "repeats": REPEATS, "runs": args.runs, "machine": machine,
            "results": rows, "raw": raw}
-    out_path = results_dir() / "benchmark.json"
+    out_path = results_dir() / args.bench_file
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nsaved {out_path}")

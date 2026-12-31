@@ -57,11 +57,12 @@ def setup_list(text: str) -> list[str]:
     return [s.strip() for s in text.split(",") if s.strip()]
 
 
-def check_setups(setups: list[str], gguf: str) -> None:
+def check_setups(setups: list[str], gguf: str, model: str = DEFAULT_MODEL) -> None:
     """Fail early, with a clear message, on things that would fail later."""
     import importlib.util
     sys.path.insert(0, str(scripts_dir()))
     try:
+        import benchmark
         from benchmark import CONFIGS
     finally:
         sys.path.pop(0)
@@ -69,9 +70,15 @@ def check_setups(setups: list[str], gguf: str) -> None:
     if unknown:
         raise UsageError(f"unknown setup(s): {', '.join(unknown)}. "
                          f"Known: {', '.join(CONFIGS)}")
-    if any(CONFIGS[s][0] == "llamacpp" for s in setups) and not Path(gguf).exists():
+    if any(CONFIGS[s][0] == "llamacpp" and "variant" not in CONFIGS[s][1] for s in setups) \
+            and not Path(gguf).exists():
         raise UsageError(f"GGUF file not found: {gguf}. Download it first (README, "
                          "Quick start) or pass --gguf, or leave out the llama.cpp setups.")
+    benchmark.use_model(model, gguf)
+    missing = [s for s in setups if CONFIGS[s][1].get("variant") and not benchmark.available(s)]
+    if missing:
+        raise UsageError(f"no GGUF file for {', '.join(missing)} with {model}: see "
+                         "GGUF_VARIANTS in scripts/benchmark.py")
     if any(CONFIGS[s][1].get("device") == "cuda" for s in setups):
         has_cuda = False
         if importlib.util.find_spec("torch") is not None:
@@ -95,7 +102,7 @@ def run_script(name: str, *args: str) -> None:
 
 def cmd_compare(a) -> None:
     setups = setup_list(a.setups)
-    check_setups(setups, a.gguf)
+    check_setups(setups, a.gguf, a.model)
     if a.reference not in setups:
         setups.insert(0, a.reference)  # everything is scored against it
     model = ["--model", a.model, "--gguf", a.gguf]
@@ -107,7 +114,7 @@ def cmd_compare(a) -> None:
 
 def cmd_bench(a) -> None:
     setups = setup_list(a.setups)
-    check_setups(setups, a.gguf)
+    check_setups(setups, a.gguf, a.model)
     run_script("benchmark.py", "--model", a.model, "--gguf", a.gguf,
                "--runs", str(a.runs), "--only", ",".join(setups))
 

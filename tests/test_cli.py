@@ -98,3 +98,9 @@ def test_help_lists_every_command(capsys):
     out = capsys.readouterr().out
     for command in ["compare", "bench", "recommend", "reproduce"]:
         assert command in out
+
+
+def test_missing_variant_gguf_is_reported(calls, capsys):
+    with pytest.raises(SystemExit):
+        run(["compare", "--model", "Qwen/Qwen2.5-1.5B-Instruct", "--setups", "llama.cpp q6_k cpu"])
+    assert "no GGUF file for llama.cpp q6_k cpu" in capsys.readouterr().err

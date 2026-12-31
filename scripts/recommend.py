@@ -105,10 +105,12 @@ def main():
                         help="optional: smallest allowed token match (0-1)")
     b.add_model_args(parser)
     add_prompt_set_arg(parser)
+    parser.add_argument("--bench-file", default="benchmark.json",
+                        help="speed file in results/<model>/ (e.g. benchmark-variants.json)")
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
 
-    bench = load(b.results_dir() / "benchmark.json")
+    bench = load(b.results_dir() / args.bench_file)
     corr = load(b.results_dir() / f"correctness{suffix(args.prompt_set)}.json")
     try:
         result = recommend(bench, corr, args.max_mean_kl, args.min_top1,
