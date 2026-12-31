@@ -6,38 +6,45 @@
   "Pythia-410M",
   "GPT-2-Medium"
  ],
+ "q8_setup": {
+  "Qwen2.5-0.5B": "llama.cpp q8 selfconv cpu",
+  "SmolLM2-360M": "llama.cpp q8 cpu",
+  "Granite-4.0-350M": "llama.cpp q8 cpu",
+  "Pythia-410M": "llama.cpp q8 cpu",
+  "GPT-2-Medium": "llama.cpp q8 cpu"
+ },
  "pairwise_models": {
   "Qwen2.5-0.5B - SmolLM2-360M": {
-   "mean_diff": 0.026597256161111128,
+   "mean_diff": 0.000879490467149642,
    "ci": [
-    0.02129439164067066,
-    0.03244645116507523
+    -7.741451200034681e-05,
+    0.0018339870155155895
    ],
-   "ratio_of_means": 9.34876455023912
+   "ratio_of_means": 1.2760682827557286
   },
   "Qwen2.5-0.5B - Granite-4.0-350M": {
-   "mean_diff": 0.024242642506321608,
+   "mean_diff": -0.0014751231876398764,
    "ci": [
-    0.018532436170961453,
-    0.030308846628543832
+    -0.0037942148317415083,
+    0.00027130739004692687
    ],
-   "ratio_of_means": 5.375624046113171
+   "ratio_of_means": 0.733750786898209
   },
   "Qwen2.5-0.5B - Pythia-410M": {
-   "mean_diff": 0.028159668842985607,
+   "mean_diff": 0.0024419031490241195,
    "ci": [
-    0.02278994768499217,
-    0.034053025700810494
+    0.0017349113281989442,
+    0.0032718045201175637
    ],
-   "ratio_of_means": 18.34654626896104
+   "ratio_of_means": 2.5042288385937392
   },
   "Qwen2.5-0.5B - GPT-2-Medium": {
-   "mean_diff": 0.004523556394612476,
+   "mean_diff": -0.02119420929934901,
    "ci": [
-    -0.0014264774335519747,
-    0.010947289940550662
+    -0.024370235469048093,
+    -0.01818128781756033
    ],
-   "ratio_of_means": 1.1790835741158903
+   "ratio_of_means": 0.16094010535424885
   },
   "SmolLM2-360M - Granite-4.0-350M": {
    "mean_diff": -0.002354613654789518,
@@ -91,12 +98,12 @@
  "pairwise_setups": {
   "Qwen2.5-0.5B": {
    "q8 - bf16": {
-    "mean_diff": 0.028009628204576982,
+    "mean_diff": 0.0022918625106155,
     "ci": [
-     0.022882454130527516,
-     0.0337277606395352
+     0.0017217313507870572,
+     0.0029198195305879886
     ],
-    "ratio_of_means": 16.794314195555287
+    "ratio_of_means": 2.292355482953546
    }
   },
   "SmolLM2-360M": {
@@ -132,30 +139,30 @@
  },
  "divergence": {
   "Qwen2.5-0.5B": {
-   "llama.cpp q8 cpu": {
-    "share_identical_16": 0.23255813953488372,
-    "share_diverge_at_0": 0.10077519379844961,
-    "median_first_div": 4.0,
-    "mean_first_div": 4.878787878787879,
-    "share_match_after_div": 0.09525870954442384,
+   "llama.cpp q8 selfconv cpu": {
+    "share_identical_16": 0.5658914728682171,
+    "share_diverge_at_0": 0.031007751937984496,
+    "median_first_div": 7.0,
+    "mean_first_div": 6.803571428571429,
+    "share_match_after_div": 0.0874547777325555,
     "histogram": [
-     13,
-     11,
-     14,
-     6,
-     6,
-     9,
-     8,
-     9,
-     3,
-     3,
-     6,
-     3,
+     4,
+     7,
+     5,
+     4,
+     1,
+     2,
+     4,
      4,
      3,
-     0,
+     3,
+     3,
+     4,
+     4,
      1,
-     30
+     5,
+     2,
+     73
     ]
    },
    "hf bf16 cpu": {
@@ -508,15 +515,27 @@
  },
  "layers": {
   "Qwen2.5-0.5B": {
-   "n_changed": 13,
-   "mean_layer_rel_l2_changed": 0.08605093361181532,
-   "mean_layer_rel_l2_same": 0.08048934256049316,
-   "auc_mean_layer_rel_l2": 0.5676392572944297,
-   "auc_last_layer_rel_l2": 0.5417771883289124,
-   "auc_small_ref_margin": 0.853448275862069,
-   "median_margin_changed": 0.020512896637436176,
-   "median_margin_same": 0.2871875359459125,
-   "spearman_kl_vs_mean_layer": 0.09427549194991057
+   "n_changed": 4,
+   "mean_layer_rel_l2_changed": 0.021619043788636015,
+   "mean_layer_rel_l2_same": 0.02471114567694723,
+   "auc_mean_layer_rel_l2": 0.336,
+   "auc_last_layer_rel_l2": 0.54,
+   "auc_small_ref_margin": 0.98,
+   "auc_mean_layer_rel_l2_ci": [
+    0.11023622047244094,
+    0.5
+   ],
+   "auc_last_layer_rel_l2_ci": [
+    0.2388095238095238,
+    0.84251968503937
+   ],
+   "auc_small_ref_margin_ci": [
+    0.9488188976377953,
+    1.0
+   ],
+   "median_margin_changed": 0.003889067137871842,
+   "median_margin_same": 0.2720301623527095,
+   "spearman_kl_vs_mean_layer": 0.010716681574239715
   },
   "SmolLM2-360M": {
    "n_changed": 8,
@@ -525,6 +544,18 @@
    "auc_mean_layer_rel_l2": 0.44421487603305787,
    "auc_last_layer_rel_l2": 0.4597107438016529,
    "auc_small_ref_margin": 0.8977272727272727,
+   "auc_mean_layer_rel_l2_ci": [
+    0.24510795021590043,
+    0.6558943089430894
+   ],
+   "auc_last_layer_rel_l2_ci": [
+    0.1959623966942149,
+    0.7208722353352566
+   ],
+   "auc_small_ref_margin_ci": [
+    0.7925414172955156,
+    0.9680126984126983
+   ],
    "median_margin_changed": 0.01981541396509598,
    "median_margin_same": 0.3520519452156868,
    "spearman_kl_vs_mean_layer": 0.3004919499105546
@@ -536,6 +567,18 @@
    "auc_mean_layer_rel_l2": 0.5387096774193548,
    "auc_last_layer_rel_l2": 0.7806451612903226,
    "auc_small_ref_margin": 0.9403225806451613,
+   "auc_mean_layer_rel_l2_ci": [
+    0.25452755905511815,
+    0.7944464566929134
+   ],
+   "auc_last_layer_rel_l2_ci": [
+    0.6650609601219203,
+    0.890625
+   ],
+   "auc_small_ref_margin_ci": [
+    0.8870758661887694,
+    0.9845469773595373
+   ],
    "median_margin_changed": 0.019307306002032787,
    "median_margin_same": 0.28262207723192795,
    "spearman_kl_vs_mean_layer": 0.28931686046511634
@@ -547,6 +590,9 @@
    "auc_mean_layer_rel_l2": 0.6328125,
    "auc_last_layer_rel_l2": 0.734375,
    "auc_small_ref_margin": 0.9453125,
+   "auc_mean_layer_rel_l2_ci": null,
+   "auc_last_layer_rel_l2_ci": null,
+   "auc_small_ref_margin_ci": null,
    "median_margin_changed": 0.0036390022775521086,
    "median_margin_same": 0.06850854750891228,
    "spearman_kl_vs_mean_layer": 0.11967240608228982
@@ -558,6 +604,18 @@
    "auc_mean_layer_rel_l2": 0.4084967320261438,
    "auc_last_layer_rel_l2": 0.3431372549019608,
    "auc_small_ref_margin": 0.8605664488017429,
+   "auc_mean_layer_rel_l2_ci": [
+    0.2939570943075616,
+    0.5254755806259933
+   ],
+   "auc_last_layer_rel_l2_ci": [
+    0.23923286617461373,
+    0.4534728535353535
+   ],
+   "auc_small_ref_margin_ci": [
+    0.7972519180278649,
+    0.9176096181046676
+   ],
    "median_margin_changed": 0.01314853267680826,
    "median_margin_same": 0.08996787113536568,
    "spearman_kl_vs_mean_layer": -0.27576028622540255
@@ -567,88 +625,88 @@
   "Qwen2.5-0.5B": {
    "top10": [
     {
-     "id": "p004",
-     "category": "english",
-     "text": "Roses are red, violets are",
-     "kl": 0.20618325071756285,
-     "top1_changed": 1,
-     "ref_margin": 0.31454472917213194
+     "id": "p127",
+     "category": "chinese",
+     "text": "我正在学习",
+     "kl": 0.03895085016080717,
+     "top1_changed": 0,
+     "ref_margin": 0.4373361388123402
+    },
+    {
+     "id": "p080",
+     "category": "hindi",
+     "text": "भारत का राष्ट्रीय पक्षी",
+     "kl": 0.017840396727617364,
+     "top1_changed": 0,
+     "ref_margin": 0.6022241121984555
     },
     {
      "id": "p067",
      "category": "numbers",
      "text": "One dozen equals",
-     "kl": 0.1714998451616805,
+     "kl": 0.014305133813833224,
      "top1_changed": 0,
      "ref_margin": 0.30186203990431215
     },
     {
-     "id": "p075",
-     "category": "numbers",
-     "text": "The number of sides of a triangle is",
-     "kl": 0.15176465156451963,
-     "top1_changed": 0,
-     "ref_margin": 0.24236990009349765
-    },
-    {
-     "id": "p127",
-     "category": "chinese",
-     "text": "我正在学习",
-     "kl": 0.14165054391374526,
-     "top1_changed": 0,
-     "ref_margin": 0.4373361388123402
-    },
-    {
-     "id": "p093",
+     "id": "p085",
      "category": "hindi",
-     "text": "किताबें पढ़ना",
-     "kl": 0.11427978530357188,
+     "text": "ताजमहल किस शहर में है?",
+     "kl": 0.012464190580940882,
      "top1_changed": 0,
-     "ref_margin": 0.20099721485707508
-    },
-    {
-     "id": "p065",
-     "category": "numbers",
-     "text": "The number after 99 is",
-     "kl": 0.09498556904045691,
-     "top1_changed": 0,
-     "ref_margin": 0.37667137849716414
-    },
-    {
-     "id": "p027",
-     "category": "english",
-     "text": "Ice is the solid form of",
-     "kl": 0.09099176279565042,
-     "top1_changed": 0,
-     "ref_margin": 0.5307509246492482
-    },
-    {
-     "id": "p034",
-     "category": "english",
-     "text": "The tallest mountain in the world is",
-     "kl": 0.08608521224838013,
-     "top1_changed": 0,
-     "ref_margin": 0.5352165252068146
+     "ref_margin": 0.3708914860188347
     },
     {
      "id": "p091",
      "category": "hindi",
      "text": "मेरा पसंदीदा खेल",
-     "kl": 0.07080985935285743,
-     "top1_changed": 1,
+     "kl": 0.011579250020275135,
+     "top1_changed": 0,
      "ref_margin": 0.04380564383734642
     },
     {
-     "id": "p006",
-     "category": "code",
-     "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
-     "kl": 0.07021869104175564,
+     "id": "p119",
+     "category": "chinese",
+     "text": "他每天早上",
+     "kl": 0.010108562026126942,
      "top1_changed": 1,
-     "ref_margin": 0.1201000958490385
+     "ref_margin": 0.0022604832298858957
+    },
+    {
+     "id": "p073",
+     "category": "numbers",
+     "text": "25% of 200 is",
+     "kl": 0.009158645508624939,
+     "top1_changed": 0,
+     "ref_margin": 0.12712749763469353
+    },
+    {
+     "id": "p003",
+     "category": "english",
+     "text": "The largest planet in our solar system is",
+     "kl": 0.00905278492706785,
+     "top1_changed": 0,
+     "ref_margin": 0.027790711869213752
+    },
+    {
+     "id": "p049",
+     "category": "code",
+     "text": "#include <stdio.h>\nint main() {\n    printf(",
+     "kl": 0.00886432733158568,
+     "top1_changed": 0,
+     "ref_margin": 0.13355388719855946
+    },
+    {
+     "id": "p020",
+     "category": "chinese",
+     "text": "我喜欢吃",
+     "kl": 0.008476661988870806,
+     "top1_changed": 0,
+     "ref_margin": 0.09117664104660442
     }
    ],
-   "spearman_kl_vs_length": -0.1793387104831199,
-   "spearman_kl_vs_ref_margin": -0.4572674418604652
+   "spearman_kl_vs_length": -0.16481987950143218,
+   "spearman_kl_vs_ref_margin": -0.5517330053667264
   },
   "SmolLM2-360M": {
    "top10": [
@@ -1002,27 +1060,39 @@
     "models": 3
    },
    {
-    "id": "p006",
-    "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
-    "category": "code",
-    "models": 3
-   },
-   {
-    "id": "p004",
-    "text": "Roses are red, violets are",
-    "category": "english",
-    "models": 3
-   },
-   {
     "id": "p096",
     "text": "أنا أحب أن",
     "category": "arabic",
     "models": 2
    },
    {
+    "id": "p085",
+    "text": "ताजमहल किस शहर में है?",
+    "category": "hindi",
+    "models": 2
+   },
+   {
     "id": "p057",
     "text": "git commit -m",
     "category": "code",
+    "models": 2
+   },
+   {
+    "id": "p049",
+    "text": "#include <stdio.h>\nint main() {\n    printf(",
+    "category": "code",
+    "models": 2
+   },
+   {
+    "id": "p006",
+    "text": "import numpy as np\nx = np.array([1, 2, 3])\nprint(x.",
+    "category": "code",
+    "models": 2
+   },
+   {
+    "id": "p004",
+    "text": "Roses are red, violets are",
+    "category": "english",
     "models": 2
    }
   ],
@@ -1034,8 +1104,8 @@
    "share_q8_above_onnx_p99": 1.0,
    "bf16_kl_p95": 0.004648444360908415,
    "bf16_kl_p99": 0.014082807137698189,
-   "share_q8_above_bf16_p95": 0.8604651162790697,
-   "share_q8_above_bf16_p99": 0.6666666666666666,
+   "share_q8_above_bf16_p95": 0.32558139534883723,
+   "share_q8_above_bf16_p99": 0.023255813953488372,
    "share_bf16_above_onnx_p99": 1.0
   },
   "SmolLM2-360M": {
@@ -1068,6 +1138,112 @@
   "GPT-2-Medium": {
    "onnx_kl_p99": 1.8842073178674166e-10,
    "share_q8_above_onnx_p99": 1.0
+  }
+ },
+ "qwen_official": {
+  "Qwen2.5-0.5B": {
+   "setup": "llama.cpp q8 cpu",
+   "divergence": {
+    "share_identical_16": 0.23255813953488372,
+    "share_diverge_at_0": 0.10077519379844961,
+    "median_first_div": 4.0,
+    "mean_first_div": 4.878787878787879,
+    "share_match_after_div": 0.09525870954442384,
+    "histogram": [
+     13,
+     11,
+     14,
+     6,
+     6,
+     9,
+     8,
+     9,
+     3,
+     3,
+     6,
+     3,
+     4,
+     3,
+     0,
+     1,
+     30
+    ]
+   },
+   "layers": {
+    "n_changed": 13,
+    "mean_layer_rel_l2_changed": 0.08605093361181532,
+    "mean_layer_rel_l2_same": 0.08048934256049316,
+    "auc_mean_layer_rel_l2": 0.5676392572944297,
+    "auc_last_layer_rel_l2": 0.5417771883289124,
+    "auc_small_ref_margin": 0.853448275862069,
+    "auc_mean_layer_rel_l2_ci": [
+     0.40047691879866515,
+     0.7274875803623609
+    ],
+    "auc_last_layer_rel_l2_ci": [
+     0.38218229247528857,
+     0.6942160751203889
+    ],
+    "auc_small_ref_margin_ci": [
+     0.7534668721109399,
+     0.9380609378621978
+    ],
+    "median_margin_changed": 0.020512896637436176,
+    "median_margin_same": 0.2871875359459125,
+    "spearman_kl_vs_mean_layer": 0.09427549194991057
+   },
+   "noise": {
+    "onnx_kl_p99": 1.5295629927887122e-10,
+    "share_q8_above_onnx_p99": 1.0,
+    "bf16_kl_p95": 0.004648444360908415,
+    "bf16_kl_p99": 0.014082807137698189,
+    "share_q8_above_bf16_p95": 0.8604651162790697,
+    "share_q8_above_bf16_p99": 0.6666666666666666,
+    "share_bf16_above_onnx_p99": 1.0
+   },
+   "mean_kl": 0.02978302766072173,
+   "pairwise_models": {
+    "Qwen2.5-0.5B - SmolLM2-360M": {
+     "mean_diff": 0.026597256161111128,
+     "ci": [
+      0.02129439164067066,
+      0.03244645116507523
+     ],
+     "ratio_of_means": 9.34876455023912
+    },
+    "Qwen2.5-0.5B - Granite-4.0-350M": {
+     "mean_diff": 0.024242642506321608,
+     "ci": [
+      0.018532436170961453,
+      0.030308846628543832
+     ],
+     "ratio_of_means": 5.375624046113171
+    },
+    "Qwen2.5-0.5B - Pythia-410M": {
+     "mean_diff": 0.028159668842985607,
+     "ci": [
+      0.02278994768499217,
+      0.034053025700810494
+     ],
+     "ratio_of_means": 18.34654626896104
+    },
+    "Qwen2.5-0.5B - GPT-2-Medium": {
+     "mean_diff": 0.004523556394612476,
+     "ci": [
+      -0.0014264774335519747,
+      0.010947289940550662
+     ],
+     "ratio_of_means": 1.1790835741158903
+    }
+   },
+   "q8 - bf16": {
+    "mean_diff": 0.028009628204576982,
+    "ci": [
+     0.022882454130527516,
+     0.0337277606395352
+    ],
+    "ratio_of_means": 16.794314195555287
+   }
   }
  }
 }

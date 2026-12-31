@@ -24,7 +24,12 @@ python scripts/reproduce.py --write   # rebuild and overwrite docs/figures/ and
    - `summarise_speed.py`: `speed_runs5.json`
    - `summarise_clean_speed.py`: `speed_clean.json`
    - `detectable.py`: `detectable.json`
-2. **Compare** every number in these seven JSON files with
+   - `recommend_eval.py` on the clean speeds: `recommender_eval_clean.json`
+
+   Not rebuilt here: `q8_error_analysis.json` and its figure, because
+   `q8_error_analysis.py` reads every model's weights (about 2 minutes);
+   run it on its own.
+2. **Compare** every number in these eight JSON files with
    `docs/figures/`, to a relative tolerance of 1e-9, and every SVG byte for
    byte.
 3. **Doc tables.** Every `<!-- table: NAME -->` block in `docs/*.md` and

@@ -3,6 +3,7 @@
 <rect width="760" height="638" fill="#fcfcfb" class="f-surface"/>
 <text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp Q8: mean KL per prompt category, 129 prompts (log scale)</text>
 <text x="16" y="46" fill="#52514e" class="f-ink2">dot = mean KL vs HF fp32, line = 95% confidence interval</text>
+<text x="744" y="46" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B: Q8_0 converted here from the HF weights</text>
 <line x1="200.0" x2="200.0" y1="58" y2="592" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
 <text x="200.0" y="608" text-anchor="middle" fill="#52514e" class="f-ink2">1e-4</text>
 <line x1="330.0" x2="330.0" y1="58" y2="592" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
@@ -16,10 +17,10 @@
 <text x="460.0" y="632" text-anchor="middle" fill="#52514e" class="f-ink2">mean KL over the category's prompts, log scale</text>
 <text x="16" y="74.0" font-weight="600" fill="#0b0b0b" class="f-ink">english</text>
 <text x="190" y="77.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, english (n=22): mean KL 0.0338 (95% CI 0.0187 to 0.0540)</title>
-<line x1="495.3" x2="555.2" y1="73.5" y2="73.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="528.8" cy="73.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="528.8" cy="73.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, english (n=22): mean KL 0.0040 (95% CI 0.0029 to 0.0051)</title>
+<line x1="390.0" x2="422.4" y1="73.5" y2="73.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="407.9" cy="73.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="407.9" cy="73.5" r="12" fill="transparent"/></g>
 <text x="190" y="92.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, english (n=22): mean KL 0.0027 (95% CI 0.0019 to 0.0036)</title>
 <line x1="366.4" x2="402.0" y1="88.5" y2="88.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
@@ -42,10 +43,10 @@
 <circle cx="522.0" cy="133.5" r="12" fill="transparent"/></g>
 <text x="16" y="163.0" font-weight="600" fill="#0b0b0b" class="f-ink">code</text>
 <text x="190" y="166.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, code (n=22): mean KL 0.0153 (95% CI 0.0082 to 0.0239)</title>
-<line x1="449.0" x2="509.1" y1="162.5" y2="162.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="484.1" cy="162.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="484.1" cy="162.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, code (n=22): mean KL 0.0023 (95% CI 0.0014 to 0.0033)</title>
+<line x1="349.7" x2="398.0" y1="162.5" y2="162.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="377.5" cy="162.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="377.5" cy="162.5" r="12" fill="transparent"/></g>
 <text x="190" y="181.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, code (n=22): mean KL 0.0040 (95% CI 0.0016 to 0.0072)</title>
 <line x1="356.5" x2="441.8" y1="177.5" y2="177.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
@@ -68,10 +69,10 @@
 <circle cx="491.2" cy="222.5" r="12" fill="transparent"/></g>
 <text x="16" y="252.0" font-weight="600" fill="#0b0b0b" class="f-ink">numbers</text>
 <text x="190" y="255.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, numbers (n=22): mean KL 0.0421 (95% CI 0.0255 to 0.0623)</title>
-<line x1="512.8" x2="563.3" y1="251.5" y2="251.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="541.2" cy="251.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="541.2" cy="251.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, numbers (n=22): mean KL 0.0037 (95% CI 0.0024 to 0.0051)</title>
+<line x1="380.2" x2="422.4" y1="251.5" y2="251.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="403.2" cy="251.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="403.2" cy="251.5" r="12" fill="transparent"/></g>
 <text x="190" y="270.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, numbers (n=22): mean KL 0.0018 (95% CI 0.0012 to 0.0026)</title>
 <line x1="339.6" x2="383.1" y1="266.5" y2="266.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
@@ -94,10 +95,10 @@
 <circle cx="502.4" cy="311.5" r="12" fill="transparent"/></g>
 <text x="16" y="341.0" font-weight="600" fill="#0b0b0b" class="f-ink">hindi</text>
 <text x="190" y="344.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, hindi (n=21): mean KL 0.0231 (95% CI 0.0127 to 0.0364)</title>
-<line x1="473.6" x2="532.9" y1="340.5" y2="340.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="507.2" cy="340.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="507.2" cy="340.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, hindi (n=21): mean KL 0.0041 (95% CI 0.0024 to 0.0062)</title>
+<line x1="379.9" x2="432.6" y1="340.5" y2="340.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="409.9" cy="340.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="409.9" cy="340.5" r="12" fill="transparent"/></g>
 <text x="190" y="359.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, hindi (n=21): mean KL 0.0030 (95% CI 0.0020 to 0.0042)</title>
 <line x1="369.3" x2="411.4" y1="355.5" y2="355.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
@@ -120,10 +121,10 @@
 <circle cx="460.1" cy="400.5" r="12" fill="transparent"/></g>
 <text x="16" y="430.0" font-weight="600" fill="#0b0b0b" class="f-ink">arabic</text>
 <text x="190" y="433.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, arabic (n=21): mean KL 0.0303 (95% CI 0.0232 to 0.0376)</title>
-<line x1="507.6" x2="534.8" y1="429.5" y2="429.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="522.5" cy="429.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="522.5" cy="429.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, arabic (n=21): mean KL 0.0037 (95% CI 0.0031 to 0.0043)</title>
+<line x1="393.6" x2="413.0" y1="429.5" y2="429.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="404.1" cy="429.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="404.1" cy="429.5" r="12" fill="transparent"/></g>
 <text x="190" y="448.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, arabic (n=21): mean KL 0.0035 (95% CI 0.0023 to 0.0050)</title>
 <line x1="376.8" x2="420.5" y1="444.5" y2="444.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
@@ -146,10 +147,10 @@
 <circle cx="521.0" cy="489.5" r="12" fill="transparent"/></g>
 <text x="16" y="519.0" font-weight="600" fill="#0b0b0b" class="f-ink">chinese</text>
 <text x="190" y="522.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<g><title>Qwen2.5-0.5B, chinese (n=21): mean KL 0.0341 (95% CI 0.0249 to 0.0470)</title>
-<line x1="511.5" x2="547.4" y1="518.5" y2="518.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
-<circle cx="529.2" cy="518.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
-<circle cx="529.2" cy="518.5" r="12" fill="transparent"/></g>
+<g><title>Qwen2.5-0.5B, chinese (n=21): mean KL 0.0067 (95% CI 0.0044 to 0.0103)</title>
+<line x1="413.6" x2="461.7" y1="518.5" y2="518.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="437.5" cy="518.5" r="4" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="437.5" cy="518.5" r="12" fill="transparent"/></g>
 <text x="190" y="537.5" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
 <g><title>SmolLM2-360M, chinese (n=21): mean KL 0.0041 (95% CI 0.0033 to 0.0050)</title>
 <line x1="397.4" x2="421.4" y1="533.5" y2="533.5" stroke="#2a78d6" class="k-s1" stroke-width="2" stroke-linecap="round"/>

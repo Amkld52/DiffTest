@@ -5,6 +5,10 @@
 > model they are compared with. Those numbers measure the weight difference
 > plus the engine, not the engine alone. Files made from the HF weights, and
 > what changes with them: `docs/gguf_provenance.md`.
+> The two figures on this page are rebuilt from the saved runs and now show
+> Qwen's Q8_0 file converted here from the HF weights; the text and the
+> numbers typed on this page still describe the official file. Current
+> results: `docs/results.md`.
 
 On two models, llama.cpp Q8's error differed about 9-fold
 (`docs/second_model.md`). This adds a third family to see whether that gap

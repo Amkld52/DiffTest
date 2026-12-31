@@ -42,3 +42,17 @@ def test_check_mode_reports_stale_docs(fake_table, tmp_path, monkeypatch):
 def test_fmt():
     assert fill_docs.fmt(0.029783) == "0.0298"
     assert fill_docs.fmt(None) == "–"
+
+
+def test_recommender_cell_shows_a_tie_instead_of_one_pick():
+    tied = {"pick": "llama.cpp q8 cpu", "tied": ["llama.cpp q6_k cpu"]}
+    assert fill_docs.pick_cell("Pythia-410M", tied) == "tie: llama.cpp Q8_0 / llama.cpp Q6_K"
+    assert fill_docs.pick_cell("Pythia-410M", {"pick": "hf fp32 cpu", "tied": []}) == "HF fp32"
+    assert fill_docs.pick_cell("Pythia-410M", {"pick": None, "tied": []}) == "none"
+
+
+def test_analysis_name_labels_the_file_used():
+    assert fill_docs.analysis_name("Qwen2.5-0.5B", "llama.cpp q8 selfconv cpu") == \
+        "Qwen2.5-0.5B (self-converted)"
+    assert "different weights" in fill_docs.analysis_name("Qwen2.5-0.5B", "llama.cpp q8 cpu")
+    assert fill_docs.analysis_name("Pythia-410M", "llama.cpp q8 cpu") == "Pythia-410M"

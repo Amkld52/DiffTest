@@ -110,7 +110,7 @@ Five models on CPU, compared with HF fp32, extended prompt set:
 <!-- table: main_results -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 0.00407 [0.00339, 0.00487] | 0.97 [0.94, 0.99] | 0.77 |
 | Qwen2.5-0.5B | HF bf16 | 0.00177 [0.00142, 0.0022] | 0.98 [0.95, 1] | 0.82 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 2.35e-11 [1.62e-11, 3.39e-11] | 1 [1, 1] | 1 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.00319 [0.00261, 0.00388] | 0.94 [0.89, 0.98] | 0.74 |

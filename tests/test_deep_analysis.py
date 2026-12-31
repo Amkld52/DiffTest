@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from deep_analysis import auc, first_divergence, paired_diff, softmax, spearman
+from deep_analysis import auc, auc_ci, first_divergence, paired_diff, softmax, spearman
 
 
 def test_first_divergence_finds_the_first_different_token():
@@ -55,3 +55,11 @@ def test_softmax_sums_to_one_and_keeps_order():
     p = softmax(np.array([1.0, 3.0, 2.0], dtype=np.float32))
     assert p.sum() == pytest.approx(1.0)
     assert np.argmax(p) == 1
+
+
+def test_auc_interval_needs_two_changed_prompts_and_holds_the_estimate():
+    score = [0.9, 0.8, 0.3, 0.2, 0.1, 0.4]
+    changed = [True, True, False, False, False, False]
+    lo, hi = auc_ci(score, changed)
+    assert lo <= auc([0.9, 0.8], [0.3, 0.2, 0.1, 0.4]) <= hi == 1.0
+    assert auc_ci(score, [True] + [False] * 5) is None  # one changed prompt: no interval

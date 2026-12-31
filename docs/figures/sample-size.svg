@@ -1,44 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="Relative width of the 95% confidence interval of llama.cpp Q8 mean KL against the number of prompts, five models">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 436" width="760" height="436" role="img" aria-label="Relative width of the 95% confidence interval of llama.cpp Q8 mean KL against the number of prompts, five models">
 <style>text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}.f-s4{fill:#c98500}.k-s4{stroke:#c98500}.f-s5{fill:#d55181}.k-s5{stroke:#d55181}}</style>
-<rect width="760" height="420" fill="#fcfcfb" class="f-surface"/>
+<rect width="760" height="436" fill="#fcfcfb" class="f-surface"/>
 <text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">How precise is the mean? 95% CI width / mean, llama.cpp Q8 KL</text>
-<line x1="70" x2="610" y1="360.0" y2="360.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="364.0" text-anchor="end" fill="#52514e" class="f-ink2">0.00</text>
-<line x1="70" x2="610" y1="300.0" y2="300.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="304.0" text-anchor="end" fill="#52514e" class="f-ink2">0.25</text>
-<line x1="70" x2="610" y1="240.0" y2="240.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="244.0" text-anchor="end" fill="#52514e" class="f-ink2">0.50</text>
-<line x1="70" x2="610" y1="180.0" y2="180.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="184.0" text-anchor="end" fill="#52514e" class="f-ink2">0.75</text>
-<line x1="70" x2="610" y1="120.0" y2="120.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="124.0" text-anchor="end" fill="#52514e" class="f-ink2">1.00</text>
-<line x1="70" x2="610" y1="60.0" y2="60.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
-<text x="62" y="64.0" text-anchor="end" fill="#52514e" class="f-ink2">1.25</text>
-<text x="70.0" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">10</text>
-<text x="117.5" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">15</text>
-<text x="151.3" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">20</text>
-<text x="198.8" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">30</text>
-<text x="232.6" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">40</text>
-<text x="280.1" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">60</text>
-<text x="313.8" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">80</text>
-<text x="340.0" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">100</text>
-<text x="369.9" y="376" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">129</text>
-<text x="340.0" y="404" text-anchor="middle" fill="#52514e" class="f-ink2">number of prompts (log scale); median over 300 random subsets</text>
+<text x="744" y="62" text-anchor="end" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B: Q8_0 converted here from the HF weights</text>
+<line x1="70" x2="610" y1="376.0" y2="376.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="380.0" text-anchor="end" fill="#52514e" class="f-ink2">0.00</text>
+<line x1="70" x2="610" y1="316.0" y2="316.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="320.0" text-anchor="end" fill="#52514e" class="f-ink2">0.25</text>
+<line x1="70" x2="610" y1="256.0" y2="256.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="260.0" text-anchor="end" fill="#52514e" class="f-ink2">0.50</text>
+<line x1="70" x2="610" y1="196.0" y2="196.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="200.0" text-anchor="end" fill="#52514e" class="f-ink2">0.75</text>
+<line x1="70" x2="610" y1="136.0" y2="136.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="140.0" text-anchor="end" fill="#52514e" class="f-ink2">1.00</text>
+<line x1="70" x2="610" y1="76.0" y2="76.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="62" y="80.0" text-anchor="end" fill="#52514e" class="f-ink2">1.25</text>
+<text x="70.0" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">10</text>
+<text x="117.5" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">15</text>
+<text x="151.3" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">20</text>
+<text x="198.8" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">30</text>
+<text x="232.6" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">40</text>
+<text x="280.1" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">60</text>
+<text x="313.8" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">80</text>
+<text x="340.0" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">100</text>
+<text x="369.9" y="392" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">129</text>
+<text x="340.0" y="420" text-anchor="middle" fill="#52514e" class="f-ink2">number of prompts (log scale); median over 300 random subsets</text>
 <text x="16" y="44" fill="#52514e" class="f-ink2">lower = more precise; 0.5 means the 95% interval spans half the mean (the precision criterion used here)</text>
-<text x="18" y="210.0" text-anchor="middle" transform="rotate(-90 18 210.0)" fill="#52514e" class="f-ink2">CI width / mean</text>
-<g><title>Qwen2.5-0.5B: n=10: 0.99, n=15: 0.95, n=20: 0.86, n=30: 0.73, n=40: 0.66, n=60: 0.55, n=80: 0.48, n=100: 0.43, n=129: 0.37</title><path d="M70.0,122.1 L117.5,132.9 L151.3,154.3 L198.8,183.7 L232.6,202.5 L280.1,227.6 L313.8,244.7 L340.0,256.6 L369.9,270.6" fill="none" stroke="#2a78d6" class="k-s1" stroke-width="2"/></g>
-<g><title>SmolLM2-360M: n=10: 1.05, n=15: 0.89, n=20: 0.80, n=30: 0.70, n=40: 0.62, n=60: 0.54, n=80: 0.51, n=100: 0.45, n=129: 0.41</title><path d="M70.0,108.6 L117.5,146.4 L151.3,167.9 L198.8,192.4 L232.6,211.2 L280.1,229.3 L313.8,237.1 L340.0,251.2 L369.9,262.5" fill="none" stroke="#eb6834" class="k-s2" stroke-width="2"/></g>
-<g><title>Granite-4.0-350M: n=10: 1.12, n=15: 0.94, n=20: 0.86, n=30: 0.75, n=40: 0.74, n=60: 0.74, n=80: 0.92, n=100: 0.80, n=129: 0.66</title><path d="M70.0,91.5 L117.5,135.0 L151.3,153.6 L198.8,179.4 L232.6,181.7 L280.1,182.5 L313.8,140.0 L340.0,167.2 L369.9,201.7" fill="none" stroke="#1baf7a" class="k-s3" stroke-width="2"/></g>
-<g><title>Pythia-410M: n=10: 0.77, n=15: 0.67, n=20: 0.62, n=30: 0.53, n=40: 0.47, n=60: 0.40, n=80: 0.35, n=100: 0.31, n=129: 0.27</title><path d="M70.0,175.8 L117.5,199.1 L151.3,211.6 L198.8,231.8 L232.6,247.3 L280.1,264.9 L313.8,277.2 L340.0,286.4 L369.9,295.3" fill="none" stroke="#eda100" class="k-s4" stroke-width="2"/></g>
-<g><title>GPT-2-Medium: n=10: 0.79, n=15: 0.69, n=20: 0.60, n=30: 0.50, n=40: 0.44, n=60: 0.36, n=80: 0.32, n=100: 0.28, n=129: 0.25</title><path d="M70.0,169.8 L117.5,193.6 L151.3,216.3 L198.8,239.6 L232.6,254.7 L280.1,273.0 L313.8,284.1 L340.0,291.8 L369.9,300.5" fill="none" stroke="#e87ba4" class="k-s5" stroke-width="2"/></g>
-<circle cx="379.9" cy="201.7" r="4" fill="#1baf7a" class="f-s3"/>
-<text x="387.9" y="205.7" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
-<circle cx="379.9" cy="262.5" r="4" fill="#eb6834" class="f-s2"/>
-<text x="387.9" y="266.5" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
-<circle cx="379.9" cy="275.5" r="4" fill="#2a78d6" class="f-s1"/>
-<text x="387.9" y="279.5" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
-<circle cx="379.9" cy="295.3" r="4" fill="#eda100" class="f-s4"/>
-<text x="387.9" y="299.3" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
-<circle cx="379.9" cy="308.3" r="4" fill="#e87ba4" class="f-s5"/>
-<text x="387.9" y="312.3" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
+<text x="18" y="226.0" text-anchor="middle" transform="rotate(-90 18 226.0)" fill="#52514e" class="f-ink2">CI width / mean</text>
+<g><title>Qwen2.5-0.5B: n=10: 0.86, n=15: 0.75, n=20: 0.68, n=30: 0.58, n=40: 0.52, n=60: 0.45, n=80: 0.48, n=100: 0.43, n=129: 0.36</title><path d="M70.0,169.6 L117.5,196.5 L151.3,212.7 L198.8,237.0 L232.6,252.2 L280.1,268.0 L313.8,260.0 L340.0,273.5 L369.9,290.2" fill="none" stroke="#2a78d6" class="k-s1" stroke-width="2"/></g>
+<g><title>SmolLM2-360M: n=10: 1.05, n=15: 0.89, n=20: 0.80, n=30: 0.70, n=40: 0.62, n=60: 0.54, n=80: 0.51, n=100: 0.45, n=129: 0.41</title><path d="M70.0,124.6 L117.5,162.4 L151.3,183.9 L198.8,208.4 L232.6,227.2 L280.1,245.3 L313.8,253.1 L340.0,267.2 L369.9,278.5" fill="none" stroke="#eb6834" class="k-s2" stroke-width="2"/></g>
+<g><title>Granite-4.0-350M: n=10: 1.12, n=15: 0.94, n=20: 0.86, n=30: 0.75, n=40: 0.74, n=60: 0.74, n=80: 0.92, n=100: 0.80, n=129: 0.66</title><path d="M70.0,107.5 L117.5,151.0 L151.3,169.6 L198.8,195.4 L232.6,197.7 L280.1,198.5 L313.8,156.0 L340.0,183.2 L369.9,217.7" fill="none" stroke="#1baf7a" class="k-s3" stroke-width="2"/></g>
+<g><title>Pythia-410M: n=10: 0.77, n=15: 0.67, n=20: 0.62, n=30: 0.53, n=40: 0.47, n=60: 0.40, n=80: 0.35, n=100: 0.31, n=129: 0.27</title><path d="M70.0,191.8 L117.5,215.1 L151.3,227.6 L198.8,247.8 L232.6,263.3 L280.1,280.9 L313.8,293.2 L340.0,302.4 L369.9,311.3" fill="none" stroke="#eda100" class="k-s4" stroke-width="2"/></g>
+<g><title>GPT-2-Medium: n=10: 0.79, n=15: 0.69, n=20: 0.60, n=30: 0.50, n=40: 0.44, n=60: 0.36, n=80: 0.32, n=100: 0.28, n=129: 0.25</title><path d="M70.0,185.8 L117.5,209.6 L151.3,232.3 L198.8,255.6 L232.6,270.7 L280.1,289.0 L313.8,300.1 L340.0,307.8 L369.9,316.5" fill="none" stroke="#e87ba4" class="k-s5" stroke-width="2"/></g>
+<circle cx="379.9" cy="217.7" r="4" fill="#1baf7a" class="f-s3"/>
+<text x="387.9" y="221.7" font-size="11" fill="#52514e" class="f-ink2">Granite-4.0-350M</text>
+<circle cx="379.9" cy="278.5" r="4" fill="#eb6834" class="f-s2"/>
+<text x="387.9" y="282.5" font-size="11" fill="#52514e" class="f-ink2">SmolLM2-360M</text>
+<circle cx="379.9" cy="291.5" r="4" fill="#2a78d6" class="f-s1"/>
+<text x="387.9" y="295.5" font-size="11" fill="#52514e" class="f-ink2">Qwen2.5-0.5B</text>
+<circle cx="379.9" cy="311.3" r="4" fill="#eda100" class="f-s4"/>
+<text x="387.9" y="315.3" font-size="11" fill="#52514e" class="f-ink2">Pythia-410M</text>
+<circle cx="379.9" cy="324.3" r="4" fill="#e87ba4" class="f-s5"/>
+<text x="387.9" y="328.3" font-size="11" fill="#52514e" class="f-ink2">GPT-2-Medium</text>
 </svg>

@@ -162,17 +162,17 @@ GGUF compared with HF.
 
 | result | where | compares | what was done |
 |---|---|---|---|
-| Qwen llama.cpp F16, Q8_0, Q6_K, Q5_K_M, Q4_K_M vs HF fp32 (extended set) | `docs/results.md` (main results, every file type), README | different weights | labelled in every table; self-converted rows added next to them |
-| Qwen llama.cpp Q8_0 vs HF on the varied set and per category | `docs/results.md` (categories) | different weights | labelled; self-converted Q8_0 on the varied set in the table above |
-| Model comparisons, divergence, margin AUC, top prompts, Q8_0 vs noise floor | `docs/results.md` (deeper analysis), `analysis.json` | different weights for every Qwen entry | labelled; not recomputed (the analysis reads the official Q8_0 runs) |
-| Layer-gap figure, Qwen line | `docs/results.md`, `layer-gap.svg` | different weights | noted in the text; self-converted layer drift in the table above |
+| Qwen llama.cpp F16, Q8_0, Q6_K, Q5_K_M, Q4_K_M vs HF fp32 (extended set) | `docs/results.md` (main results, every file type), README | different weights | main results table now uses the self-converted Q8_0; the every-file-type table shows official (labelled) and self-converted rows |
+| Qwen llama.cpp Q8_0 vs HF on the varied set and per category | `docs/results.md` (categories) | different weights | re-run with the self-converted Q8_0 (`results_figures.py`); the official file's numbers kept in `results_summary.json` (`varied_official`, official setup) |
+| Model comparisons, divergence, margin AUC, top prompts, Q8_0 vs noise floor | `docs/results.md` (deeper analysis), `analysis.json` | different weights for every Qwen entry | re-run with the self-converted Q8_0 (`deep_analysis.py`); the official file's results kept under `qwen_official` and compared in `docs/results.md`, "What changed for Qwen" |
+| Layer-gap figure, Qwen line | `docs/results.md`, `layer-gap.svg` | different weights | redrawn with the self-converted Q8_0; the official line kept in `results_summary.json` |
 | Qwen2.5-1.5B layer drift | `docs/layers_1.5b.md` | different weights | re-run with a 1.5B Q8_0 made from the HF weights (table above) |
-| Q8_0 error analysis, Qwen KL columns | `docs/q8_error_analysis.md` | different weights | labelled |
-| Prompt count and interval width, Qwen row | `docs/sample_size.md`, `docs/prompt_count.md` | different weights | labelled |
+| Q8_0 error analysis, Qwen KL columns | `docs/q8_error_analysis.md` | different weights | re-run with the self-converted Q8_0 and F16 (`q8_error_analysis.py`); official KLs kept as `*_official`; changed conclusions listed on the page |
+| Prompt count and interval width, Qwen row | `docs/sample_size.md`, `docs/prompt_count.md` | different weights | re-run with the self-converted Q8_0 (`sample_size.py`); the official file's results kept under `qwen_official`; changed conclusions listed in `docs/prompt_count.md` |
 | Neighbouring file types (e.g. Q8_0 minus F16), Qwen | `docs/sample_size.md` | publisher's weights | labelled; the same pairs for the self-converted files added |
 | GPU set, llama.cpp Q8_0 row (21 prompts) | `docs/results.md`, README | different weights | labelled |
 | Pareto chart and recommender, Qwen | `docs/figures/pareto-qwen2.5-0.5b-*`, `recommender_eval*.json`, `docs/recommender_eval.md` | different weights | rebuilt from the clean speed benchmark with the self-converted setups (`pareto-<model>-clean.*`, `recommender_eval_clean.json`); official setups labelled in the charts; older charts kept as records |
-| Older write-ups quoting Qwen llama.cpp numbers | `docs/three_models.md`, `docs/second_model.md`, `docs/more_models.md`, `docs/recommender_eval.md`, `docs/prompt_count.md`, `docs/sample_size.md`, `docs/q8_error_analysis.md` | different weights | notice at the top of each page |
+| Older write-ups quoting Qwen llama.cpp numbers | `docs/three_models.md`, `docs/second_model.md`, `docs/more_models.md`, `docs/recommender_eval.md`, `docs/sample_size.md` | different weights | notice at the top of each page, kept as records; `three_models.md`'s two figures are rebuilt and now show the self-converted Q8_0 (said in its notice) |
 | Speed of the official files | `docs/benchmarking.md` | not affected (speed depends on the tensor types in the file, not on the weight values) | none; note that the official "Q6_K" file is mostly Q8_0 inside (`gguf_tensor_types.json`) |
 | Thread and batch noise; rerun determinism; position-embedding recheck | `docs/thread_noise.md`, `docs/noise_floor.md`, `docs/llamacpp_position_embeddings.md` | not affected (llama.cpp compared with itself on the same file) | none |
 | Token checks | `docs/token_compatibility.md` | not affected (tokenizer only; it matches HF) | none |

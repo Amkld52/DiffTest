@@ -1,10 +1,11 @@
 # Why does llama.cpp's Q8 error differ between models? (exploratory)
 
-> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
-> from the official Qwen GGUF files, which hold different weights from the HF
-> model they are compared with. Those numbers measure the weight difference
-> plus the engine, not the engine alone. Files made from the HF weights, and
-> what changes with them: `docs/gguf_provenance.md`.
+> **Qwen note (updated).** Qwen's llama.cpp KLs on this page now come from
+> Q8_0 and F16 files converted here from the HF weights ("self-converted"),
+> because the official Qwen GGUF files hold different weights
+> (`docs/gguf_provenance.md`). An earlier version used the official files;
+> "What changed with the self-converted Qwen files" below says which
+> conclusions changed.
 
 llama.cpp Q8_0 moves some models' outputs much further from HF fp32 than
 others' (`docs/results.md`). This page puts the measured error next to
@@ -45,7 +46,7 @@ writes. No number on this page is typed by hand.
 <!-- table: q8_analysis -->
 | model | weight rel. error (Q8_0 sim.) | block max/mean | block max/mean p99 | weight kurtosis (median / max) | activation max/mean (median / p99) | activation kurtosis (median) | llama.cpp 16-bit KL | llama.cpp Q8_0 KL |
 |---|---|---|---|---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 0.00562 | 3.12 | 5.62 | 2.07 / 39.8 | 23.8 / 59.1 | 53.2 | 0.0264 | 0.0298 |
+| Qwen2.5-0.5B (self-converted) | 0.00562 | 3.12 | 5.62 | 2.07 / 39.8 | 23.8 / 59.1 | 53.2 | 5.65e-06 | 0.00407 |
 | SmolLM2-360M | 0.00568 | 3.1 | 5.06 | 1.22 / 122 | 40 / 88.6 | 179 | – | 0.00319 |
 | Granite-4.0-350M | 0.00552 | 3.07 | 5.07 | 1.38 / 194 | 37.2 / 68.1 | 149 | 8.16e-05 | 0.00554 |
 | Pythia-410M | 0.00536 | 2.99 | 4.59 | 0.514 / 76.2 | 24.3 / 59.9 | 73.9 | 0.000116 | 0.00162 |
@@ -57,7 +58,7 @@ How much of the Q8_0 error is already there in llama.cpp's own 16-bit file:
 <!-- table: q8_excess -->
 | model | llama.cpp 16-bit KL | llama.cpp Q8_0 KL | Q8_0 minus 16-bit | share of Q8_0 KL already in 16-bit |
 |---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 0.0264 | 0.0298 | 0.00335 | 0.89 |
+| Qwen2.5-0.5B (self-converted) | 5.65e-06 | 0.00407 | 0.00406 | 0.0014 |
 | SmolLM2-360M | – | 0.00319 | – | – |
 | Granite-4.0-350M | 8.16e-05 | 0.00554 | 0.00546 | 0.015 |
 | Pythia-410M | 0.000116 | 0.00162 | 0.00151 | 0.072 |
@@ -69,8 +70,8 @@ The models in order, for each statistic:
 <!-- table: q8_ranks -->
 | statistic | models, highest first |
 |---|---|
-| llama.cpp Q8_0 KL | Qwen2.5-0.5B (official GGUF, different weights) > GPT-2-Medium > Granite-4.0-350M > SmolLM2-360M > Pythia-410M |
-| llama.cpp 16-bit KL | Qwen2.5-0.5B (official GGUF, different weights) > Pythia-410M > Granite-4.0-350M > GPT-2-Medium |
+| llama.cpp Q8_0 KL | GPT-2-Medium > Granite-4.0-350M > Qwen2.5-0.5B (self-converted) > SmolLM2-360M > Pythia-410M |
+| llama.cpp 16-bit KL | Pythia-410M > Granite-4.0-350M > GPT-2-Medium > Qwen2.5-0.5B (self-converted) |
 | weight rel. error | SmolLM2-360M > Qwen2.5-0.5B > GPT-2-Medium > Granite-4.0-350M > Pythia-410M |
 | block max/mean | Qwen2.5-0.5B > SmolLM2-360M > GPT-2-Medium > Granite-4.0-350M > Pythia-410M |
 | weight kurtosis | GPT-2-Medium > Qwen2.5-0.5B > Granite-4.0-350M > SmolLM2-360M > Pythia-410M |
@@ -89,26 +90,40 @@ max/mean ratio is also nearly the same for all of them. Q8_0's rounding is
 equally precise on every model's weights. Whatever separates the models
 happens after the rounding, in how sensitive each network is to it.
 
-**"Qwen's Q8 error comes from 8-bit quantisation."** *Not supported.* Most of
-Qwen's Q8_0 KL is already present in llama.cpp's 16-bit file (second table),
-so 8-bit rounding adds only a small part. For Granite, Pythia and GPT-2 the
-16-bit file is close to HF fp32, so their Q8_0 KL is almost all due to
-quantisation. Qwen's 16-bit gap has its own cause: the official Qwen GGUF
-holds different weights from the HF release (`docs/qwen_16bit_gap.md`).
-Qwen's llama.cpp KL is therefore mostly a weight difference, not an engine
-or quantisation effect.
+**"The Q8_0 error comes from 8-bit quantisation."** *Supported for every
+model with a 16-bit file, Qwen included.* llama.cpp's own 16-bit file is
+close to HF fp32, so almost all of the Q8_0 KL is added by the 8-bit
+rounding (second table, last column).
 
 **"Heavy-tailed weights make a model more sensitive."** *Consistent with the
-data, not shown.* Median weight kurtosis puts GPT-2 and Qwen, the two
-high-KL models, at the top, and the other three in the same order as their
-KL. For GPT-2 and Granite, whose Q8_0 error is mostly quantisation, this
-fits. For Qwen it does not apply, because most of its llama.cpp KL comes
-from different weights, not from quantisation. Without Qwen there are four
-models. With so few, this agreement could be chance.
+data, not shown.* Median weight kurtosis puts GPT-2, the model with the
+largest Q8_0 KL, at the top and Pythia, the smallest, at the bottom (third
+table). The two orders differ in the middle: Qwen and Granite swap places.
+Their Q8_0 KLs cannot be told apart anyway: the paired interval of their
+difference includes 0 (`docs/results.md`, "Paired comparisons between
+models"). With five models, this agreement could be chance.
 
 **"Activation outliers explain the difference."** *Weakened.* Qwen has the
-least spiky activations of the five by both measures, yet the largest KL.
-SmolLM2 has the spikiest activations and one of the smallest Q8_0 errors.
+least spiky activations of the five by both measures, but not the smallest
+KL. SmolLM2 has the spikiest activations and one of the smallest Q8_0
+errors.
+
+## What changed with the self-converted Qwen files
+
+The earlier version of this page used Qwen's official GGUF files. These
+conclusions changed:
+- **Qwen's Q8_0 error was "mostly a weight difference, not quantisation".**
+  That held only for the official files: their 16-bit file was already
+  almost as far from HF fp32 as their Q8_0 file. With files made from the HF
+  weights, Qwen's 16-bit file is very close to HF fp32, and its Q8_0 error
+  is quantisation, as on the other models.
+- **Qwen had the largest Q8_0 KL of the five.** It is now in the middle of
+  the five (third table, first row).
+- **The kurtosis argument left Qwen out.** It no longer needs to: with the
+  HF weights Qwen fits the pattern about as well as the others (see above).
+
+The weight and activation statistics did not change: they are computed
+from the HF model, not from any GGUF.
 
 ## Limits
 

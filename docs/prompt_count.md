@@ -1,10 +1,10 @@
 # How many prompts are enough?
 
-> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
-> from the official Qwen GGUF files, which hold different weights from the HF
-> model they are compared with. Those numbers measure the weight difference
-> plus the engine, not the engine alone. Files made from the HF weights, and
-> what changes with them: `docs/gguf_provenance.md`.
+> **Qwen note (updated).** Qwen's numbers on this page now come from a Q8_0
+> file converted here from the HF weights ("self-converted"), because the
+> official Qwen GGUF files hold different weights (`docs/gguf_provenance.md`).
+> The earlier version used the official file; "What changed" below says
+> which conclusions changed.
 
 Source: `docs/figures/sample_size.json` and `docs/figures/sample-size.svg`,
 from `scripts/sample_size.py`. Data and statistics only.
@@ -34,54 +34,82 @@ models.
 
 Relative CI width of Q8 mean KL (CI width / mean, median over subsets):
 
-| model | mean KL (129) | n=10 | 15 | 20 | 30 | 40 | 60 | 80 | 100 | 129 | precise from n | Q8 vs bf16 order stable from n |
+<!-- table: prompt_count_widths -->
+| model | mean KL (129) | n=10 | n=15 | n=20 | n=30 | n=40 | n=60 | n=80 | n=100 | n=129 | precise from n | Q8_0 vs bf16 order stable from n |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | 0.0298 | 0.99 | 0.95 | 0.86 | 0.73 | 0.66 | 0.55 | 0.48 | 0.43 | 0.37 | **80** | 10 |
-| SmolLM2-360M | 0.0032 | 1.05 | 0.89 | 0.80 | 0.70 | 0.62 | 0.54 | 0.51 | 0.45 | 0.41 | **100** | 10 |
-| Granite-4.0-350M | 0.0055 | 1.12 | 0.94 | 0.86 | 0.75 | 0.74 | 0.74 | 0.92 | 0.80 | 0.66 | **not reached** | 10 |
-| Pythia-410M | 0.0016 | 0.77 | 0.67 | 0.62 | 0.53 | 0.47 | 0.40 | 0.35 | 0.31 | 0.27 | **40** | 10 |
-| GPT-2-Medium | 0.0253 | 0.79 | 0.69 | 0.60 | 0.50 | 0.44 | 0.36 | 0.32 | 0.28 | 0.25 | **40** | no bf16 data |
+| Qwen2.5-0.5B (self-converted) | 0.0041 | 0.86 | 0.75 | 0.68 | 0.58 | 0.52 | 0.45 | 0.48 | 0.43 | 0.36 | 60 | 10 |
+| SmolLM2-360M | 0.0032 | 1.05 | 0.89 | 0.80 | 0.70 | 0.62 | 0.54 | 0.51 | 0.45 | 0.41 | 100 | 10 |
+| Granite-4.0-350M | 0.0055 | 1.12 | 0.94 | 0.86 | 0.75 | 0.74 | 0.74 | 0.92 | 0.80 | 0.66 | not reached | 10 |
+| Pythia-410M | 0.0016 | 0.77 | 0.67 | 0.62 | 0.53 | 0.47 | 0.40 | 0.35 | 0.31 | 0.27 | 40 | 10 |
+| GPT-2-Medium | 0.025 | 0.79 | 0.69 | 0.60 | 0.50 | 0.44 | 0.36 | 0.32 | 0.28 | 0.25 | 40 | no bf16 data |
+<!-- /table -->
 
 ![CI width / mean against the number of prompts](figures/sample-size.svg)
 
 ## Model pairs (share of subsets keeping the full-sample order of Q8 mean KL)
 
-| pair | n=10 | 15 | 20 | 30 | 40 | 60 | 80 | 100 | 129 | stable from n |
+<!-- table: prompt_count_pairs -->
+| pair | n=10 | n=15 | n=20 | n=30 | n=40 | n=60 | n=80 | n=100 | n=129 | stable from n |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Qwen vs SmolLM2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Qwen vs Granite | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Qwen vs Pythia | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Qwen vs GPT-2 | 0.62 | 0.68 | 0.71 | 0.74 | 0.78 | 0.89 | 0.97 | 0.99 | 1.00 | 80 (see below) |
-| SmolLM2 vs Granite | 0.82 | 0.87 | 0.92 | 0.96 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 30 |
-| SmolLM2 vs Pythia | 0.96 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| SmolLM2 vs GPT-2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Granite vs Pythia | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Granite vs GPT-2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
-| Pythia vs GPT-2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| Qwen2.5-0.5B (self-converted) vs SmolLM2-360M | 0.69 | 0.72 | 0.82 | 0.82 | 0.88 | 0.96 | 0.99 | 1.00 | 1.00 | 60 |
+| Qwen2.5-0.5B (self-converted) vs Granite-4.0-350M | 0.64 | 0.70 | 0.72 | 0.77 | 0.82 | 0.94 | 0.96 | 1.00 | 1.00 | 80 |
+| Qwen2.5-0.5B (self-converted) vs Pythia-410M | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| Qwen2.5-0.5B (self-converted) vs GPT-2-Medium | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| SmolLM2-360M vs Granite-4.0-350M | 0.82 | 0.87 | 0.92 | 0.96 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 30 |
+| SmolLM2-360M vs Pythia-410M | 0.96 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| SmolLM2-360M vs GPT-2-Medium | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| Granite-4.0-350M vs Pythia-410M | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| Granite-4.0-350M vs GPT-2-Medium | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+| Pythia-410M vs GPT-2-Medium | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 10 |
+<!-- /table -->
 
 ## What it says
 
-- **Ranking models: 10-30 prompts.** Pairs whose Q8 errors differ several-fold
-  keep their order in every subset of 10. SmolLM2 vs Granite (0.0032 vs
-  0.0055) needs 30.
+- **Ranking models: 10 prompts for clearly different models, more than 129
+  for the closest.** Pairs whose Q8 errors differ several-fold keep their order in
+  every subset of 10. Close pairs need more: SmolLM2 vs Granite, Qwen vs
+  SmolLM2 and Qwen vs Granite only become stable at tens of prompts (last
+  column), and for the two Qwen pairs even 129 prompts cannot show which is
+  larger (see the last point).
 - **Q8 worse or better than bf16 on a model: 10 prompts** on each of the four
   models with bf16 data. That includes Pythia, where Q8 is the better of the
   two.
-- **The size of the error: 40-100 prompts**, depending on the model. Pythia
-  and GPT-2 have the most even per-prompt KLs and get there at 40. Qwen needs
-  80 and SmolLM2 100.
+- **The size of the error: tens of prompts to 100**, depending on the model
+  (column "precise from n"). Pythia and GPT-2 have the most even per-prompt
+  KLs and get there first.
 - **Granite never gets there, and more prompts can even look worse.** One
-  prompt has a KL of 0.119, about 21 times Granite's mean
+  prompt's KL is many times Granite's mean
   (`analysis.json`, `prompts.Granite-4.0-350M.top10`). A subset that
   includes it has a much wider interval. At n=80 most subsets include it,
   which is why the median width rises there. With a heavy-tailed error like
   this, a mean over prompts is a fragile summary. Reporting the median or
   a high percentile next to the mean would help.
 - **Agreeing with the full sample is not the same as a real order.** Qwen
-  vs GPT-2 is "stable from 80", but their paired difference on all 129
-  prompts is +0.0045 [-0.0014, +0.0109] (`analysis.json`), which includes 0.
-  Subsets only reproduce the full sample's order. They cannot show that it
-  is the true order.
+  vs SmolLM2 and Qwen vs Granite become "stable" within 129 prompts, but
+  their paired differences on all 129 prompts include 0 (`docs/results.md`,
+  "Paired comparisons between models"). Subsets only reproduce the full
+  sample's order. They cannot show that it is the true order.
+
+## What changed
+
+With Qwen's official Q8_0 file (the earlier version of this page), Qwen's
+error was several times SmolLM2's and Granite's, so those pairs were
+stable from the smallest subsets, and Qwen vs GPT-2 was the close pair that
+needed many more prompts. With the self-converted file it is the other way
+round (numbers in the table):
+
+<!-- table: qwen_pairs -->
+| Qwen2.5-0.5B minus | official Q8_0: difference in mean KL [95% CI] | self-converted Q8_0: difference [95% CI] | official: order stable from n prompts | self-converted: stable from n |
+|---|---|---|---|---|
+| SmolLM2-360M | 0.0266 [0.0213, 0.0324], excludes 0 | 0.000879 [-7.74e-05, 0.00183], includes 0 | 10 | 60 |
+| Granite-4.0-350M | 0.0242 [0.0185, 0.0303], excludes 0 | -0.00148 [-0.00379, 0.000271], includes 0 | 10 | 80 |
+| Pythia-410M | 0.0282 [0.0228, 0.0341], excludes 0 | 0.00244 [0.00173, 0.00327], excludes 0 | 10 | 10 |
+| GPT-2-Medium | 0.00452 [-0.00143, 0.0109], includes 0 | -0.0212 [-0.0244, -0.0182], excludes 0 | 80 | 10 |
+<!-- /table -->
+
+How many prompts Qwen's own mean needs also changed (table "What changed
+for Qwen" in `docs/results.md`). The other four models' numbers are
+unchanged.
 
 ## How this could be used
 

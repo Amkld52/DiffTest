@@ -263,5 +263,6 @@ models or machines. Results for 129 prompts: [sample_size.md](sample_size.md).
 - One machine (laptop GPU, WSL2), small Qwen models, 21 prompts (129 for the
   CPU setups of Qwen2.5-0.5B).
 - llama.cpp runs CPU-only here (the installed build has no CUDA).
-- Speed varies run to run; compare ranges, not single numbers.
+- Speed varies run to run; compare ranges, not single numbers, and only
+  within one session (`docs/results.md`, "Speed").
 - fp32 on CPU for models above about 1B needs more RAM than this machine has.

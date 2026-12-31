@@ -5,6 +5,9 @@
 > model they are compared with. Those numbers measure the weight difference
 > plus the engine, not the engine alone. Files made from the HF weights, and
 > what changes with them: `docs/gguf_provenance.md`.
+> Exception: the generated tables on this page label their Qwen rows. The
+> table of prompts needed ("How many prompts until the mean is precise")
+> uses Qwen's self-converted Q8_0 file.
 
 The first correctness results used 21 prompts (3-4 per category). This
 repeats them on 129 prompts: the same 21 plus 108 new ones, 18 per category
@@ -192,7 +195,7 @@ resampled), between each file and the next higher precision:
 <!-- table: prompt_count -->
 | model | Q8_0 mean KL (129) | CI width / mean at 129 | prompts until CI width / mean <= 0.5 | prompts until Q8_0-vs-bf16 order is stable |
 |---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 0.0298 | 0.37 | 80 | 10 |
+| Qwen2.5-0.5B (self-converted) | 0.00407 | 0.36 | 60 | 10 |
 | SmolLM2-360M | 0.00319 | 0.41 | 100 | 10 |
 | Granite-4.0-350M | 0.00554 | 0.66 | not reached | 10 |
 | Pythia-410M | 0.00162 | 0.27 | 40 | 10 |

@@ -94,7 +94,7 @@ cross-checked against `results/<model>/correctness-extended.json`).
 <!-- table: main_results -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 0.00407 [0.00339, 0.00487] | 0.97 [0.94, 0.99] | 0.77 |
 | Qwen2.5-0.5B | HF bf16 | 0.00177 [0.00142, 0.0022] | 0.98 [0.95, 1] | 0.82 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 2.35e-11 [1.62e-11, 3.39e-11] | 1 [1, 1] | 1 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.00319 [0.00261, 0.00388] | 0.94 [0.89, 0.98] | 0.74 |
@@ -120,10 +120,10 @@ time limit (`docs/more_models.md`).
   fp32 is several orders of magnitude closer to HF fp32 than any lower
   precision, with every top token the same, on all five models.
 - **llama.cpp Q8_0 changes outputs, by an amount that depends on the
-  model.** GPT-2 is the furthest off. Qwen's official Q8_0 file is as far
-  off as GPT-2, but that file holds different weights; a Q8_0 made from the
-  HF weights puts Qwen among SmolLM2, Granite and Pythia (table "Every
-  llama.cpp file type"; `docs/gguf_provenance.md`).
+  model.** GPT-2 is the furthest off. Qwen's row uses a Q8_0 file converted
+  here from the HF weights, because Qwen's official GGUF files hold
+  different weights (`docs/gguf_provenance.md`); with it Qwen sits among
+  SmolLM2, Granite and Pythia. The official file's row is in the next table.
 - **bf16 is usually closer to fp32 than Q8_0, but not always.** On Qwen,
   SmolLM2 and Granite, Q8_0 is further off than bf16; on Pythia, bf16 is
   further off. So "16-bit is safer than 8-bit" does not hold for every
@@ -217,14 +217,14 @@ Source: `docs/figures/results_summary.json`: `per_category` and
 Extended set:
 
 <!-- table: categories_129 -->
-| category | Qwen2.5-0.5B (official GGUF, different weights) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
+| category | Qwen2.5-0.5B (self-converted) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
 |---|---|---|---|---|---|
-| english | 0.0338 [0.0187, 0.054] | 0.00272 [0.00191, 0.00358] | 0.00991 [0.00343, 0.0212] | 0.00229 [0.00173, 0.00307] | 0.03 [0.0241, 0.0358] |
-| code | 0.0153 [0.00822, 0.0239] | 0.00401 [0.0016, 0.00725] | 0.00493 [0.00281, 0.00746] | 0.00163 [0.00106, 0.00233] | 0.0174 [0.00923, 0.0286] |
-| numbers | 0.0421 [0.0255, 0.0623] | 0.00181 [0.00119, 0.00256] | 0.00246 [0.00154, 0.00357] | 0.00173 [0.00135, 0.00214] | 0.0212 [0.0178, 0.0243] |
-| hindi | 0.0231 [0.0127, 0.0364] | 0.00298 [0.00201, 0.00423] | 0.00563 [0.00257, 0.0102] | 0.00113 [0.000702, 0.00173] | 0.01 [0.00485, 0.0162] |
-| arabic | 0.0303 [0.0232, 0.0376] | 0.00352 [0.00229, 0.00496] | 0.00465 [0.00304, 0.00649] | 0.0015 [0.00102, 0.00205] | 0.0295 [0.0233, 0.037] |
-| chinese | 0.0341 [0.0249, 0.047] | 0.00412 [0.0033, 0.00505] | 0.00563 [0.00428, 0.00721] | 0.00143 [0.00124, 0.00163] | 0.0438 [0.0406, 0.0474] |
+| english | 0.00398 [0.0029, 0.00514] | 0.00272 [0.00191, 0.00358] | 0.00991 [0.00343, 0.0212] | 0.00229 [0.00173, 0.00307] | 0.03 [0.0241, 0.0358] |
+| code | 0.00232 [0.00142, 0.00334] | 0.00401 [0.0016, 0.00725] | 0.00493 [0.00281, 0.00746] | 0.00163 [0.00106, 0.00233] | 0.0174 [0.00923, 0.0286] |
+| numbers | 0.00366 [0.00243, 0.00514] | 0.00181 [0.00119, 0.00256] | 0.00246 [0.00154, 0.00357] | 0.00173 [0.00135, 0.00214] | 0.0212 [0.0178, 0.0243] |
+| hindi | 0.00412 [0.00242, 0.00615] | 0.00298 [0.00201, 0.00423] | 0.00563 [0.00257, 0.0102] | 0.00113 [0.000702, 0.00173] | 0.01 [0.00485, 0.0162] |
+| arabic | 0.00371 [0.00308, 0.00435] | 0.00352 [0.00229, 0.00496] | 0.00465 [0.00304, 0.00649] | 0.0015 [0.00102, 0.00205] | 0.0295 [0.0233, 0.037] |
+| chinese | 0.00671 [0.0044, 0.0103] | 0.00412 [0.0033, 0.00505] | 0.00563 [0.00428, 0.00721] | 0.00143 [0.00124, 0.00163] | 0.0438 [0.0406, 0.0474] |
 <!-- /table -->
 
 ![llama.cpp Q8 mean KL per category, extended set](figures/q8-kl-by-category.svg)
@@ -232,34 +232,50 @@ Extended set:
 Varied set:
 
 <!-- table: categories_varied -->
-| category | Qwen2.5-0.5B (official GGUF, different weights) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
+| category | Qwen2.5-0.5B (self-converted) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
 |---|---|---|---|---|---|
-| long | 0.0129 [0.00986, 0.0163] | 0.00269 [0.00218, 0.00322] | 0.0032 [0.00229, 0.0042] | 0.0016 [0.00113, 0.00219] | 0.0288 [0.0183, 0.0426] |
-| instruction | 0.029 [0.0188, 0.042] | 0.00592 [0.00422, 0.00781] | 0.00699 [0.00483, 0.00945] | 0.0028 [0.00152, 0.00496] | 0.0242 [0.0195, 0.0291] |
-| json | 0.025 [0.00543, 0.0505] | 0.00195 [0.000494, 0.00423] | 0.00256 [0.00102, 0.00452] | 0.00136 [0.000837, 0.00199] | 0.00947 [0.00413, 0.0158] |
-| reasoning | 0.0399 [0.0265, 0.0576] | 0.00381 [0.00265, 0.00515] | 0.0224 [0.0113, 0.0397] | 0.00212 [0.0016, 0.00272] | 0.0306 [0.0262, 0.0347] |
-| translation | 0.0605 [0.0344, 0.0925] | 0.0119 [0.00507, 0.021] | 0.012 [0.00664, 0.0201] | 0.00156 [0.00114, 0.00199] | 0.0174 [0.0146, 0.0204] |
-| all | 0.0335 [0.0252, 0.0429] | 0.00524 [0.00364, 0.00731] | 0.00943 [0.00639, 0.0136] | 0.00189 [0.00152, 0.00239] | 0.0221 [0.0189, 0.0257] |
-| top-1 (all) | 0.88 [0.81, 0.93] | 0.95 [0.9, 0.99] | 0.93 [0.89, 0.97] | 1 [1, 1] | 0.89 [0.82, 0.94] |
+| long | 0.00337 [0.00212, 0.00507] | 0.00269 [0.00218, 0.00322] | 0.0032 [0.00229, 0.0042] | 0.0016 [0.00113, 0.00219] | 0.0288 [0.0183, 0.0426] |
+| instruction | 0.0036 [0.00238, 0.005] | 0.00592 [0.00422, 0.00781] | 0.00699 [0.00483, 0.00945] | 0.0028 [0.00152, 0.00496] | 0.0242 [0.0195, 0.0291] |
+| json | 0.00156 [0.000592, 0.00276] | 0.00195 [0.000494, 0.00423] | 0.00256 [0.00102, 0.00452] | 0.00136 [0.000837, 0.00199] | 0.00947 [0.00413, 0.0158] |
+| reasoning | 0.0074 [0.0047, 0.0105] | 0.00381 [0.00265, 0.00515] | 0.0224 [0.0113, 0.0397] | 0.00212 [0.0016, 0.00272] | 0.0306 [0.0262, 0.0347] |
+| translation | 0.00481 [0.00345, 0.0063] | 0.0119 [0.00507, 0.021] | 0.012 [0.00664, 0.0201] | 0.00156 [0.00114, 0.00199] | 0.0174 [0.0146, 0.0204] |
+| all | 0.00415 [0.0033, 0.00508] | 0.00524 [0.00364, 0.00731] | 0.00943 [0.00639, 0.0136] | 0.00189 [0.00152, 0.00239] | 0.0221 [0.0189, 0.0257] |
+| top-1 (all) | 0.97 [0.93, 1] | 0.95 [0.9, 0.99] | 0.93 [0.89, 0.97] | 1 [1, 1] | 0.89 [0.82, 0.94] |
 | prompts left out | none | p041 | none | none | none |
 <!-- /table -->
 
 ![llama.cpp Q8 mean KL per category, varied set](figures/q8-kl-varied-by-category.svg)
 
-- **The model matters more than the category.** The ranking of models is
-  the same on both prompt sets.
+Models in order of Q8_0 mean KL on each set:
+
+<!-- table: model_order -->
+| prompt set | models, largest Q8_0 mean KL first |
+|---|---|
+| extended (129) | GPT-2-Medium > Granite-4.0-350M > Qwen2.5-0.5B (self-converted) > SmolLM2-360M > Pythia-410M |
+| varied (105) | GPT-2-Medium > Granite-4.0-350M > SmolLM2-360M > Qwen2.5-0.5B (self-converted) > Pythia-410M |
+| same order on both sets | no |
+<!-- /table -->
+
+- **The model matters more than the category**, but the middle of the
+  ranking is not fixed. GPT-2 is highest and Pythia lowest on both sets;
+  Qwen, SmolLM2 and Granite are close, and Qwen and SmolLM2 swap places
+  between the two sets (table above). With Qwen's official file the order
+  was the same on both sets, with Qwen at the top.
 - **Long prompts are not harder.** The long category is the lowest or
   near-lowest on four of the five models (GPT-2 is the exception).
 - **Translation and reasoning prompts tend to be higher**; on Pythia every
   category is about the same.
-- **Small groups mislead.** On the first 21 prompts, English looked like
-  Qwen's worst category because of one prompt ("Roses are red, violets
-  are"). With the extended set it is mid-range (`docs/sample_size.md`).
+- **Small groups mislead.** With Qwen's official file, English looked like
+  Qwen's worst category on the first 21 prompts because of one prompt
+  ("Roses are red, violets are"); on the extended set it was mid-range
+  (`docs/sample_size.md`).
 
 ## Deeper analysis
 
 Source: `docs/figures/analysis.json` (`scripts/deep_analysis.py`, llama.cpp
-Q8_0 vs HF fp32, extended set).
+Q8_0 vs HF fp32, extended set). Qwen's rows use the Q8_0 file converted here
+from the HF weights; the same analysis with Qwen's official file is in
+"What changed for Qwen" below.
 
 **(a) Paired comparisons between models.** Each prompt's KL difference
 between two models, with a paired bootstrap CI:
@@ -267,10 +283,10 @@ between two models, with a paired bootstrap CI:
 <!-- table: pairwise_models -->
 | models (first minus second) | difference in mean KL | 95% CI | excludes 0 |
 |---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) - SmolLM2-360M | 0.0266 | [0.0213, 0.0324] | yes |
-| Qwen2.5-0.5B (official GGUF, different weights) - Granite-4.0-350M | 0.0242 | [0.0185, 0.0303] | yes |
-| Qwen2.5-0.5B (official GGUF, different weights) - Pythia-410M | 0.0282 | [0.0228, 0.0341] | yes |
-| Qwen2.5-0.5B (official GGUF, different weights) - GPT-2-Medium | 0.00452 | [-0.00143, 0.0109] | no |
+| Qwen2.5-0.5B (self-converted) - SmolLM2-360M | 0.000879 | [-7.74e-05, 0.00183] | no |
+| Qwen2.5-0.5B (self-converted) - Granite-4.0-350M | -0.00148 | [-0.00379, 0.000271] | no |
+| Qwen2.5-0.5B (self-converted) - Pythia-410M | 0.00244 | [0.00173, 0.00327] | yes |
+| Qwen2.5-0.5B (self-converted) - GPT-2-Medium | -0.0212 | [-0.0244, -0.0182] | yes |
 | SmolLM2-360M - Granite-4.0-350M | -0.00235 | [-0.00457, -0.000713] | yes |
 | SmolLM2-360M - Pythia-410M | 0.00156 | [0.000949, 0.00228] | yes |
 | SmolLM2-360M - GPT-2-Medium | -0.0221 | [-0.0253, -0.019] | yes |
@@ -279,16 +295,17 @@ between two models, with a paired bootstrap CI:
 | Pythia-410M - GPT-2-Medium | -0.0236 | [-0.0268, -0.0206] | yes |
 <!-- /table -->
 
-Qwen vs GPT-2 is the only pair whose interval contains 0. Every Qwen entry
-here uses the official Q8_0 file (different weights), so the pairs with Qwen
-do not compare quantisation between models.
+Two intervals contain 0: Qwen vs SmolLM2 and Qwen vs Granite. These three
+models cannot be put in order with 129 prompts. With Qwen's official file
+it was the other way round: Qwen differed from SmolLM2 and Granite, and only
+Qwen vs GPT-2 contained 0.
 
 **(b) Where generated text first differs (Q8_0):**
 
 <!-- table: divergence -->
 | model | share: all 16 tokens identical | share: differs at token 0 | median first differing token | share of later tokens still matching |
 |---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 0.23 | 0.1 | 4 | 0.095 |
+| Qwen2.5-0.5B (self-converted) | 0.57 | 0.031 | 7 | 0.087 |
 | SmolLM2-360M | 0.55 | 0.062 | 6 | 0.088 |
 | Granite-4.0-350M | 0.61 | 0.039 | 4 | 0.12 |
 | Pythia-410M | 0.67 | 0.0078 | 6 | 0.21 |
@@ -298,29 +315,96 @@ do not compare quantisation between models.
 Once the text diverges, it rarely comes back.
 
 **(c) What predicts a change of the top token?** AUC is the chance that a
-prompt whose top token changed scores lower (smaller margin, or smaller
-layer gap) than one whose top token did not; 0.5 is no signal.
+prompt whose top token changed has a smaller reference margin, or a larger
+layer gap, than one whose top token did not. 0.5 is no signal; below 0.5
+means the opposite direction. The 95% intervals resample the prompts
+(2,000 times); with few changed prompts they are wide.
 
 <!-- table: margin_auc -->
-| model | prompts whose top token changed | AUC: small reference margin | AUC: mean layer gap | AUC: last layer gap | median margin (changed) | median margin (unchanged) |
+| model | prompts whose top token changed | AUC: small reference margin [95% CI] | AUC: mean layer gap [95% CI] | AUC: last layer gap [95% CI] | median margin (changed) | median margin (unchanged) |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 13 | 0.85 | 0.57 | 0.54 | 0.0205 | 0.287 |
-| SmolLM2-360M | 8 | 0.9 | 0.44 | 0.46 | 0.0198 | 0.352 |
-| Granite-4.0-350M | 5 | 0.94 | 0.54 | 0.78 | 0.0193 | 0.283 |
-| Pythia-410M | 1 | 0.95 | 0.63 | 0.73 | 0.00364 | 0.0685 |
-| GPT-2-Medium | 27 | 0.86 | 0.41 | 0.34 | 0.0131 | 0.09 |
+| Qwen2.5-0.5B (self-converted) | 4 | 0.98 [0.95, 1] | 0.34 [0.11, 0.5] | 0.54 [0.24, 0.84] | 0.00389 | 0.272 |
+| SmolLM2-360M | 8 | 0.9 [0.79, 0.97] | 0.44 [0.25, 0.66] | 0.46 [0.2, 0.72] | 0.0198 | 0.352 |
+| Granite-4.0-350M | 5 | 0.94 [0.89, 0.98] | 0.54 [0.25, 0.79] | 0.78 [0.67, 0.89] | 0.0193 | 0.283 |
+| Pythia-410M | 1 | 0.95 (no interval: 1 prompt) | 0.63 (no interval: 1 prompt) | 0.73 (no interval: 1 prompt) | 0.00364 | 0.0685 |
+| GPT-2-Medium | 27 | 0.86 [0.8, 0.92] | 0.41 [0.29, 0.53] | 0.34 [0.24, 0.45] | 0.0131 | 0.09 |
 <!-- /table -->
 
-The **reference's own margin** (top-1 minus top-2 probability) separates
-the two groups well on every model. The **layer gap** is about chance.
-Pythia has only one changed prompt, so its AUC means little.
+- **The reference's own margin** (top-1 minus top-2 probability) predicts a
+  changed top token on every model: every interval is above 0.5. Pythia
+  has only one changed prompt, so it has no interval. For Qwen this still
+  holds with the self-converted file, but it now rests on very few changed
+  prompts (second column).
+- **The mean layer gap does not predict it.** Every interval includes 0.5;
+  Qwen's only just, at its upper end, so if anything Qwen's changed prompts
+  had slightly smaller gaps.
+- **The last-layer gap gives no consistent signal.** On Granite its
+  interval is above 0.5, on GPT-2 below 0.5 (opposite directions), and on
+  the others it includes 0.5. The earlier version of this page, without
+  intervals, called the layer gap "about chance" on every model; that is
+  too strong for these two.
 
 ![Reference margin of each prompt; orange where Q8 changed the top token](figures/margin-vs-change.svg)
 
-**(d) Which prompts diverge most.** A few prompts are among the ten
-largest for three of the five models, for example "这本书很" and "Roses are
-red, violets are" (`analysis.json`, `top_prompts`). Low reference
-confidence relates to KL; prompt length barely does.
+**(d) Which prompts diverge most.** Prompts among the ten largest Q8_0 KLs
+of two or more models (`analysis.json`, `prompts`):
+
+<!-- table: shared_prompts -->
+| prompt | text | category | models with it in their top ten |
+|---|---|---|---|
+| p123 | '这本书很' | chinese | 3 |
+| p096 | 'أنا أحب أن' | arabic | 2 |
+| p085 | 'ताजमहल किस शहर में है?' | hindi | 2 |
+| p057 | 'git commit -m' | code | 2 |
+| p049 | '#include <stdio.h>\nint main() {\n    printf(' | code | 2 |
+| p006 | 'import numpy as np\nx = np.array([1, 2, 3])\nprint(x.' | code | 2 |
+| p004 | 'Roses are red, violets are' | english | 2 |
+| (expected per pair of models if the lists were random) |  |  | 0.78 |
+<!-- /table -->
+
+Low reference confidence relates to KL; prompt length barely does
+(`analysis.json`, `spearman_kl_vs_ref_margin` and `spearman_kl_vs_length`).
+
+### What changed for Qwen
+
+Every Qwen finding above, with Qwen's official Q8_0 file (different
+weights, used in the earlier version of this page) and with the Q8_0
+converted here from the HF weights:
+
+<!-- table: qwen_findings -->
+| finding | official Q8_0 (different weights) | self-converted Q8_0 (HF weights) | source (docs/figures/*.json) |
+|---|---|---|---|
+| mean KL, extended set [95% CI] | 0.0298 [0.0244, 0.0357] | 0.00407 [0.00339, 0.00487] | results_summary |
+| mean KL, varied set [95% CI] | 0.0335 [0.0252, 0.0429] | 0.00415 [0.0033, 0.00508] | results_summary |
+| Q8_0 minus HF bf16, mean KL [95% CI] | 0.028 [0.0229, 0.0337], excludes 0 | 0.00229 [0.00172, 0.00292], excludes 0 | analysis |
+| prompts whose top token changed (of 129) | 13 | 4 | analysis |
+| AUC: small reference margin predicts a change | 0.85 [0.75, 0.94] | 0.98 [0.95, 1] | analysis |
+| AUC: mean layer gap predicts a change | 0.57 [0.4, 0.73] | 0.34 [0.11, 0.5] | analysis |
+| AUC: last layer gap predicts a change | 0.54 [0.38, 0.69] | 0.54 [0.24, 0.84] | analysis |
+| share of prompts: all 16 tokens identical | 0.23 | 0.57 | analysis |
+| share of prompts: Q8_0 KL above HF bf16's 99th percentile | 0.67 | 0.023 | analysis |
+| median layer gap over hidden layers (HF bf16: 0.0166) | 0.0833 | 0.0256 | results_summary |
+| prompts until CI width / mean <= 0.5 | 80 | 60 | sample_size |
+<!-- /table -->
+
+Qwen against each other model (paired difference, and the number of
+prompts until subsets keep the full-sample order; `docs/prompt_count.md`):
+
+<!-- table: qwen_pairs -->
+| Qwen2.5-0.5B minus | official Q8_0: difference in mean KL [95% CI] | self-converted Q8_0: difference [95% CI] | official: order stable from n prompts | self-converted: stable from n |
+|---|---|---|---|---|
+| SmolLM2-360M | 0.0266 [0.0213, 0.0324], excludes 0 | 0.000879 [-7.74e-05, 0.00183], includes 0 | 10 | 60 |
+| Granite-4.0-350M | 0.0242 [0.0185, 0.0303], excludes 0 | -0.00148 [-0.00379, 0.000271], includes 0 | 10 | 80 |
+| Pythia-410M | 0.0282 [0.0228, 0.0341], excludes 0 | 0.00244 [0.00173, 0.00327], excludes 0 | 10 | 10 |
+| GPT-2-Medium | 0.00452 [-0.00143, 0.0109], includes 0 | -0.0212 [-0.0244, -0.0182], excludes 0 | 80 | 10 |
+<!-- /table -->
+
+In plain words: with the HF weights, Qwen's Q8_0 is about as close to HF
+fp32 as SmolLM2's and Granite's, not as far as GPT-2's; it changes the top
+token on far fewer prompts; and its KL is rarely beyond the range of HF
+bf16's own differences. The two conclusions about prediction do not change:
+the reference's margin still predicts a changed top token, and the layer
+gap still does not.
 
 ## Inside the model: differences by layer
 
@@ -329,13 +413,37 @@ extended set, last prompt token).
 
 ![Mean relative L2 from HF fp32 at every layer, three setups, five models](figures/layer-gap.svg)
 
-The setups sit at separate levels on every model, with ONNX fp32 far below
-the others (GPT-2 has no bf16 line). Qwen's Q8_0 line in this figure comes
-from the official GGUF (different weights); with a Q8_0 made from the HF
-weights Qwen's layer gap is much smaller (generated table in
-`docs/gguf_provenance.md`, "Layer drift"). Q8_0's gap appears in the first layer
-or the first few layers, and then stays roughly level. (Qwen2.5-1.5B with a
-bf16 reference looks like Qwen2.5-0.5B: `docs/layers_1.5b.md`.)
+<!-- table: layer_gap -->
+| model | setup | layer 1 | median over hidden layers | after the final norm | largest hidden layer / layer 1 | hidden layers where Q8_0 is above bf16 |
+|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 0.014 | 0.0256 | 0.0336 | 2 | 21 of 23 |
+| Qwen2.5-0.5B | HF bf16 | 0.0143 | 0.0166 | 0.0222 | 1.3 | – |
+| Qwen2.5-0.5B | ONNX Runtime fp32 | 3.18e-06 | 2.76e-06 | 2.17e-06 | 1.1 | – |
+| SmolLM2-360M | llama.cpp Q8_0 | 0.01 | 0.0238 | 0.0304 | 2.5 | 31 of 31 |
+| SmolLM2-360M | HF bf16 | 0.00411 | 0.0105 | 0.014 | 2.8 | – |
+| SmolLM2-360M | ONNX Runtime fp32 | 3.75e-07 | 8.32e-07 | 1.02e-06 | 2.5 | – |
+| Granite-4.0-350M | llama.cpp Q8_0 | 0.0106 | 0.0331 | 0.0471 | 3.4 | 27 of 27 |
+| Granite-4.0-350M | HF bf16 | 0.00463 | 0.0122 | 0.0169 | 3 | – |
+| Granite-4.0-350M | ONNX Runtime fp32 | 3.35e-07 | 1.08e-06 | 1.42e-06 | 3.5 | – |
+| Pythia-410M | llama.cpp Q8_0 | 0.00799 | 0.022 | 0.0292 | 3 | 17 of 23 |
+| Pythia-410M | HF bf16 | 0.00426 | 0.0104 | 0.0778 | 15 | – |
+| Pythia-410M | ONNX Runtime fp32 | 3.35e-07 | 1.08e-06 | 3.32e-05 | 80 | – |
+| GPT-2-Medium | llama.cpp Q8_0 | 0.00522 | 0.0112 | 0.00778 | 2.6 | – |
+| GPT-2-Medium | ONNX Runtime fp32 | 1.71e-07 | 3.96e-07 | 3.96e-07 | 3 | – |
+<!-- /table -->
+
+- **ONNX fp32 is far below the other setups on every model** (GPT-2 has no
+  bf16 line).
+- **Q8_0 is above bf16 on most hidden layers** of Qwen, SmolLM2 and
+  Granite, and on fewer of Pythia's (last column).
+- **Q8_0's gap is already there at layer 1 and grows** over the hidden
+  layers, by the factor in the "largest hidden layer / layer 1" column. The
+  earlier version of this page said it "then stays roughly level"; the
+  table does not support that.
+- **Qwen's line now comes from the self-converted Q8_0.** With the official
+  file, Qwen's Q8_0 line was well above the other models' (table "What
+  changed for Qwen": median layer gap). Qwen2.5-1.5B, with a bf16
+  reference, looks the same way: `docs/layers_1.5b.md`.
 
 ## Noise floor
 
@@ -394,7 +502,7 @@ Sources: `docs/figures/sample_size.json` (300 random subsets per size) and
 <!-- table: prompt_count -->
 | model | Q8_0 mean KL (129) | CI width / mean at 129 | prompts until CI width / mean <= 0.5 | prompts until Q8_0-vs-bf16 order is stable |
 |---|---|---|---|---|
-| Qwen2.5-0.5B (official GGUF, different weights) | 0.0298 | 0.37 | 80 | 10 |
+| Qwen2.5-0.5B (self-converted) | 0.00407 | 0.36 | 60 | 10 |
 | SmolLM2-360M | 0.00319 | 0.41 | 100 | 10 |
 | Granite-4.0-350M | 0.00554 | 0.66 | not reached | 10 |
 | Pythia-410M | 0.00162 | 0.27 | 40 | 10 |
@@ -403,9 +511,12 @@ Sources: `docs/figures/sample_size.json` (300 random subsets per size) and
 
 ![95% CI width relative to the mean, against the number of prompts](figures/sample-size.svg)
 
-Agreement between subsets is not the same as a true order: a stable order
-of Qwen vs GPT-2 across subsets only means subsets agree with the full
-sample, whose difference is not distinguishable from 0.
+Agreement between subsets is not the same as a true order. Qwen vs SmolLM2
+and Qwen vs Granite keep their full-sample order from some subset size on
+(`docs/prompt_count.md`), but their paired differences on all 129 prompts
+include 0 ("Paired comparisons between models"). Subsets only reproduce the
+full sample's order. With Qwen's official file this was true of Qwen vs
+GPT-2 instead.
 
 ## Speed
 
@@ -459,9 +570,38 @@ sessions); "–" where the setup was not measured then.
 | GPT-2-Medium | llama.cpp Q4_K_M | 5 | 66.9 ± 13 | 72.8 | 67.1-74.2 | 43.8-76.4 | -0.7 (was 73.5) | – |
 <!-- /table -->
 
-llama.cpp's speed varies a lot from run to run, even with nothing else
-running, and between sessions; HF and ONNX Runtime vary much less. Compare
-llama.cpp speeds by their ranges, not by single medians.
+**Speed numbers are only comparable within one session.** The same setup on
+the same laptop, measured in another session, often lands outside this
+session's whole slowest-to-fastest range:
+
+<!-- table: speed_sessions -->
+| earlier session | setups measured in both | earlier median outside this session's slowest-fastest range | change in median / earlier median: median | largest |
+|---|---|---|---|---|
+| earlier 5-run session | 31 | 17 of 31 | 0.28 | 0.83 |
+| first 3-run session | 15 | 8 of 15 | 0.25 | 0.53 |
+<!-- /table -->
+
+So the two "change" columns above say how much the machine's state moved
+between sessions, not that a setup became faster or slower. Compare setups
+only with speeds from the same session, and do not combine speeds from
+different sessions in one ranking. The cause of the moves between
+sessions is not known (candidate explanations: `docs/benchmarking.md`).
+
+**Spread within this session.** How far the five runs of one setup are
+apart, summarised per engine ("range" is fastest minus slowest):
+
+<!-- table: speed_spread -->
+| engine | setups (all models) | range / median: median over setups | range / median: largest | SD / mean: median | SD / mean: largest |
+|---|---|---|---|---|---|
+| llama.cpp | 26 | 0.45 | 0.83 | 0.19 | 0.37 |
+| HF | 5 | 0.045 | 0.28 | 0.018 | 0.11 |
+| ONNX Runtime | 5 | 0.23 | 0.25 | 0.11 | 0.13 |
+<!-- /table -->
+
+llama.cpp's runs are spread widely on every model, even with nothing else
+running. HF and ONNX Runtime are usually much narrower, but a few of their
+setups have one slow run (the "largest" columns; the slowest run in the
+table above). Compare speeds by their ranges, not by single medians.
 
 ### Speed against correctness
 
@@ -481,8 +621,11 @@ labelled "different weights" in the charts.
 `scripts/recommend.py` (or `difftest recommend`) takes correctness limits
 from the user, for example "mean KL at most X and top-1 at least Y". It
 drops every setup outside them, with the reason, and recommends the fastest
-one left. Speeds whose ranges overlap over several runs are reported as a
-tie. A setup with NaN results or no correctness result never passes.
+one left. If the speed range of another setup inside the limits overlaps
+the fastest one's, the speeds do not show which is faster, so there is no
+confident pick: the recommender says so and lists all of them, fastest
+median first ("tie:" below). Its speeds come from one session only (see
+"Speed"). A setup with NaN results or no correctness result never passes.
 DiffTest does not choose the limits; that is the separate threshold work.
 Pick per model for a range of example limits, from the clean speeds
 (`recommend_eval.py --bench-file benchmark-clean.json`,
@@ -491,15 +634,18 @@ Pick per model for a range of example limits, from the clean speeds
 <!-- table: recommender_clean -->
 | model | KL <= 0, top-1 >= 1 | KL <= 0.001, top-1 >= 0.95 | KL <= 0.005, top-1 >= 0.9 | KL <= 0.01, top-1 >= 0.9 | KL <= 0.03, top-1 >= 0.85 | KL <= inf, top-1 >= 0 |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | HF fp32 | llama.cpp F16 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q5_K_M (self-converted) |
+| Qwen2.5-0.5B | HF fp32 | llama.cpp F16 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | tie: llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) / llama.cpp Q8_0 (official GGUF, different weights) | tie: llama.cpp Q5_K_M (self-converted) / llama.cpp Q4_K_M (official GGUF, different weights) / llama.cpp Q5_K_M (official GGUF, different weights) / llama.cpp Q6_K (official GGUF, different weights) / llama.cpp Q4_K_M (self-converted) / llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) / llama.cpp Q8_0 (official GGUF, different weights) |
 | SmolLM2-360M | HF fp32 | HF fp32 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 |
-| Granite-4.0-350M | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp Q8_0 | llama.cpp Q6_K | llama.cpp Q4_K_M |
-| Pythia-410M | HF fp32 | llama.cpp F16/BF16 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q5_K_M | llama.cpp Q4_K_M |
-| GPT-2-Medium | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp Q4_K_M |
+| Granite-4.0-350M | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 / HF fp32 | tie: llama.cpp Q6_K / llama.cpp Q8_0 | tie: llama.cpp Q4_K_M / llama.cpp Q6_K / llama.cpp Q5_K_M / llama.cpp Q8_0 |
+| Pythia-410M | HF fp32 | llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 | tie: llama.cpp Q5_K_M / llama.cpp Q8_0 / llama.cpp Q6_K | tie: llama.cpp Q4_K_M / llama.cpp Q5_K_M |
+| GPT-2-Medium | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | tie: llama.cpp Q4_K_M / llama.cpp Q5_K_M / llama.cpp Q6_K / llama.cpp Q8_0 |
 | agrees with raw-data pick | True | True | True | True | True | True |
 <!-- /table -->
 
-The same limits give different answers on different models.
+The same limits give different answers on different models. Many cells are
+ties: llama.cpp's wide run-to-run spread often leaves several file types
+whose speeds cannot be told apart, and then the choice between them should
+be made on correctness, not speed.
 
 ## Limitations
 

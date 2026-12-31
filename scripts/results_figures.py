@@ -15,6 +15,11 @@ and writes
   docs/figures/q8-kl-varied-by-category.svg  the same for the varied prompts
   docs/figures/layer-gap.svg          per-layer relative L2 for each setup
 
+The llama.cpp Q8 setup of each model is benchmark.analysis_config(model):
+for Qwen2.5-0.5B the Q8_0 file made here from the HF weights (its official
+GGUF holds different weights). The summary records it as "q8_setup"; Qwen's
+official Q8_0 is kept in the summary too, but not drawn.
+
 Usage: python scripts/results_figures.py
 """
 import csv
@@ -38,6 +43,7 @@ MODELS = [("Qwen/Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B"),
           ("openai-community/gpt2-medium", "GPT-2-Medium")]
 # setup label -> (short name, colour slot). Slots 1-3 of the reference
 # palette, which stay distinguishable for colour-blind readers in any pairing.
+# "llama.cpp q8 cpu" stands for each model's Q8 setup (see q8_label).
 SETUPS = {"llama.cpp q8 cpu": ("llama.cpp Q8", "s1"),
           "hf bf16 cpu": ("HF bf16", "s2"),
           "onnxruntime fp32 cpu": ("ONNX Runtime fp32", "s3")}
@@ -52,14 +58,44 @@ TOKEN_MISMATCHES = {"HuggingFaceTB/SmolLM2-360M-Instruct": {"varied": ["p041"]}}
 
 # ---------------------------------------------------------------- data
 
+OFFICIAL_Q8 = "llama.cpp q8 cpu"
+
+
+def q8_label(data, label):
+    """The setup a figure draws for SETUPS entry `label`: the model's own Q8
+    setup for "llama.cpp q8 cpu", else `label` itself."""
+    return data["q8_setup"] if label == OFFICIAL_Q8 else label
+
+
+def varied_compare(model_id, setup):
+    """`setup` vs HF fp32 on the varied prompt set, or None if not collected."""
+    if not all((run_dir(label, "varied") / "run.json").exists() for label in [REFERENCE, setup]):
+        return None
+    ref_v = load_run(run_dir(REFERENCE, "varied"))
+    q8_v = load_run(run_dir(setup, "varied"))
+    # Leave out prompts the two engines tokenize differently (their inputs
+    # were not the same, so the comparison would not be fair).
+    skip = TOKEN_MISMATCHES.get(model_id, {}).get("varied", [])
+    keep = {i for i, r in enumerate(ref_v.records) if r.prompt_id not in skip}
+    varied = compare(Run(ref_v.info, [r for i, r in enumerate(ref_v.records) if i in keep]),
+                     Run(q8_v.info, [r for i, r in enumerate(q8_v.records) if i in keep]))
+    varied["source"] = str(run_dir(setup, "varied"))
+    varied["excluded_prompts"] = skip
+    return varied
+
+
 def model_data(model_id):
     """Everything the write-up needs for one model, with source files."""
     b.use_model(model_id, "")
     folder = b.results_dir()
     ref = load_run(run_dir(REFERENCE, "extended"))
     data = {"model": model_id, "model_version": ref.info["model_version"],
-            "prompts": len(ref.records), "setups": {}, "layers": {}}
-    for label in SETUPS:
+            "prompts": len(ref.records), "setups": {}, "layers": {},
+            "q8_setup": b.analysis_config(model_id)}
+    labels = [q8_label(data, label) for label in SETUPS]
+    if data["q8_setup"] != OFFICIAL_Q8:
+        labels.append(OFFICIAL_Q8)  # Qwen's official file, kept for comparison
+    for label in labels:
         if not (run_dir(label, "extended") / "run.json").exists():
             continue  # e.g. no bf16 run for GPT-2 (too slow on this CPU)
         run = load_run(run_dir(label, "extended"))
@@ -83,19 +119,11 @@ def model_data(model_id):
     with open(folder / "noise_stats.csv", encoding="utf-8") as f:
         data["noise"] = [row for row in csv.DictReader(f) if row["layer"] == "logits"]
     # The varied prompt set (105 prompts, five new categories), when collected.
-    if all((run_dir(label, "varied") / "run.json").exists()
-           for label in [REFERENCE, "llama.cpp q8 cpu"]):
-        ref_v = load_run(run_dir(REFERENCE, "varied"))
-        q8_v = load_run(run_dir("llama.cpp q8 cpu", "varied"))
-        # Leave out prompts the two engines tokenize differently (their inputs
-        # were not the same, so the comparison would not be fair).
-        skip = TOKEN_MISMATCHES.get(model_id, {}).get("varied", [])
-        keep = {i for i, r in enumerate(ref_v.records) if r.prompt_id not in skip}
-        varied = compare(Run(ref_v.info, [r for i, r in enumerate(ref_v.records) if i in keep]),
-                         Run(q8_v.info, [r for i, r in enumerate(q8_v.records) if i in keep]))
-        varied["source"] = str(run_dir("llama.cpp q8 cpu", "varied"))
-        varied["excluded_prompts"] = skip
+    varied = varied_compare(model_id, data["q8_setup"])
+    if varied is not None:
         data["varied"] = varied
+    if data["q8_setup"] != OFFICIAL_Q8:
+        data["varied_official"] = varied_compare(model_id, OFFICIAL_Q8)
     return data
 
 
@@ -174,6 +202,12 @@ def legend(out, items, x, y):
         x += 30 + 7 * len(name)
 
 
+def q8_note(out, width, y):
+    """Right-aligned note: which Qwen Q8_0 file the figure shows."""
+    out.append(f'<text x="{width - 16}" y="{y}" text-anchor="end" font-size="11" '
+               f'{paint("f", "ink2")}>Qwen2.5-0.5B: Q8_0 converted here from the HF weights</text>')
+
+
 def fig_kl_by_setup(models):
     """One row per model; each setup's mean KL with its 95% CI, log x."""
     width, left, right, top, row = 760, 150, 40, 70, 56
@@ -183,6 +217,7 @@ def fig_kl_by_setup(models):
                    "Mean KL divergence from HF fp32 for llama.cpp Q8, HF bf16 and "
                    "ONNX Runtime fp32, five models, with 95% confidence intervals")
     legend(out, [(n, s) for n, s in SETUPS.values()], 16, 50)
+    q8_note(out, width, 50)
     bottom = top + row * len(models) - 10
     x_grid(out, axis, top - 6, bottom)
     out.append(f'<text x="{(left + width - right) / 2}" y="{height - 8}" text-anchor="middle" '
@@ -193,9 +228,9 @@ def fig_kl_by_setup(models):
         out.append(f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" '
                    f'font-weight="600" {paint("f", "ink")}>{escape(short)}</text>')
         for label, (name, slot) in SETUPS.items():
-            if label not in data["setups"]:
+            if q8_label(data, label) not in data["setups"]:
                 continue
-            s = data["setups"][label]
+            s = data["setups"][q8_label(data, label)]
             lo, hi = s["mean_kl_ci"]
             dot_with_ci(out, axis(s["mean_kl"]), axis(lo), axis(hi), y, slot,
                         f"{short}, {name}: mean KL {s['mean_kl']:.2e} "
@@ -216,7 +251,7 @@ def fig_q8_by_category(models, key="setups", title_set="129 prompts"):
     one row per model (named in text), one colour, log x. key="varied" draws
     the varied prompt set instead."""
     rows_data = [(data, short) for data, short in models if key == "setups" or data.get("varied")]
-    per_cat = (lambda d: d["setups"]["llama.cpp q8 cpu"]["per_category"]) if key == "setups" \
+    per_cat = (lambda d: d["setups"][d["q8_setup"]]["per_category"]) if key == "setups" \
         else (lambda d: d["varied"]["per_category"])
     cats = list(per_cat(rows_data[0][0]))
     width, left, right, top, line, gap = 760, 200, 40, 64, 15, 14
@@ -227,6 +262,7 @@ def fig_q8_by_category(models, key="setups", title_set="129 prompts"):
                    f"{len(rows_data)} models, {title_set}, with 95% confidence intervals")
     out.append(f'<text x="16" y="46" {paint("f", "ink2")}>dot = mean KL vs HF fp32, '
                "line = 95% confidence interval</text>")
+    q8_note(out, width, 46)
     bottom = height - 40
     x_grid(out, axis, top - 6, bottom - 6)
     out.append(f'<text x="{(left + width - right) / 2}" y="{height - 6}" text-anchor="middle" '
@@ -258,10 +294,11 @@ def fig_layer_gap(models):
                    "Mean relative L2 difference from HF fp32 at every layer, for "
                    "llama.cpp Q8, HF bf16 and ONNX Runtime fp32, five models")
     legend(out, [(n, s) for n, s in SETUPS.values()], 16, 50)
+    q8_note(out, width, 50)
     for i, (data, short) in enumerate(models):
         y0 = top + i * (panel + gap)
         yaxis = LogAxis(-7, 0, y0 + panel, y0)  # pixels grow downward
-        layers = sorted(data["layers"]["llama.cpp q8 cpu"])
+        layers = sorted(data["layers"][data["q8_setup"]])
         n = layers[-1]
 
         def xpos(layer, n=n):
@@ -281,9 +318,9 @@ def fig_layer_gap(models):
                        f'font-size="11" {paint("f", "ink2")}>{tick}</text>')
         end_labels = []  # (y, name), placed after the lines so they never overlap
         for label, (name, slot) in SETUPS.items():
-            if label not in data["layers"]:
+            if q8_label(data, label) not in data["layers"]:
                 continue
-            pts = data["layers"][label]
+            pts = data["layers"][q8_label(data, label)]
             # Layer 0 can be exactly 0 (same embedding lookup): start at 1.
             keys = [k for k in sorted(pts) if pts[k] > 0]
             path = " ".join(f"{'M' if j == 0 else 'L'}{xpos(k):.1f},{yaxis(pts[k]):.1f}"

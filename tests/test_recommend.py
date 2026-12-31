@@ -258,3 +258,22 @@ def test_benchmark_merge_replaces_only_measured_setups():
     assert len(merged["raw"]) == 2
     with pytest.raises(SystemExit, match="runs differs"):
         merge(old, {**new, "runs": 3})
+
+
+def test_overlapping_speed_ranges_mean_no_confident_pick():
+    # a's slowest run (80) is below b's fastest (85): the speeds cannot say
+    # which is faster, so the recommender must not name a single winner.
+    quality = corr({"a": (0, 1, 1), "b": (0, 1, 1)})
+    ranges = {"ref": (1, 1), "a": (80, 120), "b": (60, 85)}
+    result = recommend(bench({"ref": 1, "a": 100, "b": 70}, runs=5, ranges=ranges),
+                       quality, max_mean_kl=1, min_top1=0)
+    assert result["confident"] is False
+    assert result["passed"][0][0] == "a" and result["tied"] == ["b"]
+
+
+def test_separate_speed_ranges_give_a_confident_pick():
+    quality = corr({"a": (0, 1, 1), "b": (0, 1, 1)})
+    ranges = {"ref": (1, 1), "a": (90, 110), "b": (60, 85)}
+    result = recommend(bench({"ref": 1, "a": 100, "b": 70}, runs=5, ranges=ranges),
+                       quality, max_mean_kl=1, min_top1=0)
+    assert result["confident"] is True and result["tied"] == []
