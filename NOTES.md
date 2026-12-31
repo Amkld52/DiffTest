@@ -834,8 +834,8 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 ## GGUF variants: GPT-2 Medium, and what the files really contain
 
 - mradermacher GGUFs, 129 prompts, vs HF fp32
-  (`results/openai-community--gpt2-medium/correctness-extended.json`): F16 about
-  2e-6, Q8_0 0.0253 [0.0222, 0.0285], Q6_K 0.259 [0.228, 0.292], Q5_K_M 0.261
+  (`results/openai-community--gpt2-medium/correctness-extended.json`): F16
+  1.15e-5 [1.03e-5, 1.26e-5], Q8_0 0.0253 [0.0222, 0.0285], Q6_K 0.259 [0.228, 0.292], Q5_K_M 0.261
   [0.230, 0.294], Q4_K_M 0.263 [0.230, 0.298] mean KL. Q6_K, Q5_K_M and Q4_K_M
   are about equal and 10x Q8_0: the error does not fall with more bits.
 - `scripts/gguf_tensor_types.py` -> `docs/figures/gguf_tensor_types.json` (needs
