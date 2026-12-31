@@ -878,3 +878,14 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   docs/figures/, so they regenerate from a fresh clone.
 - Memory: the simulation runs in float32 and samples 2M values for kurtosis on
   the largest tensors (Qwen's embedding has 136M values); peak 2.7 GB.
+
+## Python 3.13 and fresh-clone checks
+
+- Python 3.13.18 (from uv), fresh venv outside the repo: pinned
+  `requirements.txt` installed in 2 min 56 s (llama-cpp-python compiled), then
+  `pip install git+file://<repo>@work/pending --no-deps`. The tiny example ran
+  ("scores match") and all 162 tests passed, including the tiny-model runner
+  tests.
+- Fresh clone of work/pending with `results/` linked to the saved runs:
+  `scripts/reproduce.py` reported "everything matches" and
+  `scripts/fill_docs.py --check` "up to date".
