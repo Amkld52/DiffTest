@@ -1,0 +1,439 @@
+{
+ "Qwen/Qwen2.5-0.5B-Instruct": {
+  "source": "results/Qwen--Qwen2.5-0.5B-Instruct/benchmark-runs5.json",
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "prompts": 5,
+  "new_tokens": 32,
+  "setups": {
+   "hf fp32 cpu": {
+    "runs": 5,
+    "median": 10.4,
+    "min": 10.1,
+    "max": 10.6,
+    "iqr": [
+     10.4,
+     10.6
+    ],
+    "peak_ram_mb": 3618,
+    "latency_ms": 124.3
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "median": 6.7,
+    "min": 6.7,
+    "max": 7.0,
+    "iqr": [
+     6.7,
+     6.7
+    ],
+    "peak_ram_mb": 3081,
+    "latency_ms": 82.9
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "median": 22.1,
+    "min": 20.8,
+    "max": 22.3,
+    "iqr": [
+     22.1,
+     22.2
+    ],
+    "peak_ram_mb": 1870,
+    "latency_ms": 54.6
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "median": 31.6,
+    "min": 17.8,
+    "max": 31.8,
+    "iqr": [
+     31.0,
+     31.8
+    ],
+    "peak_ram_mb": 1307,
+    "latency_ms": 58.9
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "median": 33.2,
+    "min": 31.2,
+    "max": 33.6,
+    "iqr": [
+     32.6,
+     33.4
+    ],
+    "peak_ram_mb": 1290,
+    "latency_ms": 52.7
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "median": 34.9,
+    "min": 34.2,
+    "max": 35.9,
+    "iqr": [
+     34.5,
+     35.6
+    ],
+    "peak_ram_mb": 1166,
+    "latency_ms": 60.0
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "median": 37.6,
+    "min": 36.3,
+    "max": 46.4,
+    "iqr": [
+     37.0,
+     37.9
+    ],
+    "peak_ram_mb": 1166,
+    "latency_ms": 54.4
+   }
+  }
+ },
+ "HuggingFaceTB/SmolLM2-360M-Instruct": {
+  "source": "results/HuggingFaceTB--SmolLM2-360M-Instruct/benchmark-runs5.json",
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "prompts": 5,
+  "new_tokens": 32,
+  "setups": {
+   "hf fp32 cpu": {
+    "runs": 5,
+    "median": 14.9,
+    "min": 14.4,
+    "max": 15.4,
+    "iqr": [
+     14.4,
+     15.1
+    ],
+    "peak_ram_mb": 2810,
+    "latency_ms": 89.7
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "median": 9.5,
+    "min": 9.5,
+    "max": 9.6,
+    "iqr": [
+     9.5,
+     9.5
+    ],
+    "peak_ram_mb": 2319,
+    "latency_ms": 69.1
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "median": 54.2,
+    "min": 40.7,
+    "max": 57.8,
+    "iqr": [
+     53.2,
+     57.7
+    ],
+    "peak_ram_mb": 1027,
+    "latency_ms": 47.7
+   }
+  }
+ },
+ "ibm-granite/granite-4.0-350m": {
+  "source": "results/ibm-granite--granite-4.0-350m/benchmark-runs5.json",
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "prompts": 5,
+  "new_tokens": 32,
+  "setups": {
+   "hf fp32 cpu": {
+    "runs": 5,
+    "median": 13.2,
+    "min": 12.6,
+    "max": 13.4,
+    "iqr": [
+     12.7,
+     13.3
+    ],
+    "peak_ram_mb": 2755,
+    "latency_ms": 112.6
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "median": 8.0,
+    "min": 7.9,
+    "max": 8.0,
+    "iqr": [
+     8.0,
+     8.0
+    ],
+    "peak_ram_mb": 2358,
+    "latency_ms": 72.1
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "median": 23.5,
+    "min": 20.0,
+    "max": 23.6,
+    "iqr": [
+     22.9,
+     23.5
+    ],
+    "peak_ram_mb": 1340,
+    "latency_ms": 49.0
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "median": 34.3,
+    "min": 32.2,
+    "max": 34.6,
+    "iqr": [
+     32.2,
+     34.4
+    ],
+    "peak_ram_mb": 1025,
+    "latency_ms": 46.1
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "median": 35.5,
+    "min": 35.1,
+    "max": 36.6,
+    "iqr": [
+     35.4,
+     36.4
+    ],
+    "peak_ram_mb": 952,
+    "latency_ms": 57.8
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "median": 37.3,
+    "min": 36.8,
+    "max": 38.0,
+    "iqr": [
+     36.9,
+     37.4
+    ],
+    "peak_ram_mb": 923,
+    "latency_ms": 60.9
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "median": 44.3,
+    "min": 43.4,
+    "max": 45.0,
+    "iqr": [
+     43.8,
+     44.4
+    ],
+    "peak_ram_mb": 1012,
+    "latency_ms": 43.1
+   }
+  }
+ },
+ "EleutherAI/pythia-410m": {
+  "source": "results/EleutherAI--pythia-410m/benchmark-runs5.json",
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "prompts": 5,
+  "new_tokens": 32,
+  "setups": {
+   "hf fp32 cpu": {
+    "runs": 5,
+    "median": 13.1,
+    "min": 12.9,
+    "max": 13.6,
+    "iqr": [
+     12.9,
+     13.5
+    ],
+    "peak_ram_mb": 3056,
+    "latency_ms": 127.4
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "median": 8.2,
+    "min": 8.2,
+    "max": 8.3,
+    "iqr": [
+     8.2,
+     8.3
+    ],
+    "peak_ram_mb": 2171,
+    "latency_ms": 75.3
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "median": 26.1,
+    "min": 23.5,
+    "max": 28.6,
+    "iqr": [
+     25.9,
+     26.4
+    ],
+    "peak_ram_mb": 1544,
+    "latency_ms": 61.2
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "median": 36.0,
+    "min": 35.6,
+    "max": 36.3,
+    "iqr": [
+     35.7,
+     36.1
+    ],
+    "peak_ram_mb": 1182,
+    "latency_ms": 55.1
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "median": 37.9,
+    "min": 32.4,
+    "max": 38.0,
+    "iqr": [
+     36.5,
+     37.9
+    ],
+    "peak_ram_mb": 1098,
+    "latency_ms": 62.1
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "median": 37.1,
+    "min": 30.1,
+    "max": 40.3,
+    "iqr": [
+     34.8,
+     39.3
+    ],
+    "peak_ram_mb": 1069,
+    "latency_ms": 68.5
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "median": 42.5,
+    "min": 36.7,
+    "max": 43.1,
+    "iqr": [
+     37.7,
+     42.5
+    ],
+    "peak_ram_mb": 1127,
+    "latency_ms": 65.2
+   }
+  }
+ },
+ "openai-community/gpt2-medium": {
+  "source": "results/openai-community--gpt2-medium/benchmark-runs5.json",
+  "machine": {
+   "python": "3.14.4",
+   "torch": "2.11.0+cu128",
+   "cpu": "x86_64",
+   "gpu": null
+  },
+  "prompts": 5,
+  "new_tokens": 32,
+  "setups": {
+   "hf fp32 cpu": {
+    "runs": 5,
+    "median": 11.5,
+    "min": 11.2,
+    "max": 11.7,
+    "iqr": [
+     11.2,
+     11.6
+    ],
+    "peak_ram_mb": 2132,
+    "latency_ms": 161.1
+   },
+   "onnxruntime fp32 cpu": {
+    "runs": 5,
+    "median": 8.5,
+    "min": 7.9,
+    "max": 10.4,
+    "iqr": [
+     7.9,
+     10.3
+    ],
+    "peak_ram_mb": 2170,
+    "latency_ms": 80.2
+   },
+   "llama.cpp f16 cpu": {
+    "runs": 5,
+    "median": 36.7,
+    "min": 32.2,
+    "max": 37.1,
+    "iqr": [
+     36.3,
+     36.7
+    ],
+    "peak_ram_mb": 1554,
+    "latency_ms": 51.0
+   },
+   "llama.cpp q8 cpu": {
+    "runs": 5,
+    "median": 56.3,
+    "min": 49.1,
+    "max": 59.1,
+    "iqr": [
+     55.8,
+     57.3
+    ],
+    "peak_ram_mb": 1192,
+    "latency_ms": 68.3
+   },
+   "llama.cpp q6_k cpu": {
+    "runs": 5,
+    "median": 64.5,
+    "min": 57.5,
+    "max": 67.2,
+    "iqr": [
+     64.2,
+     64.5
+    ],
+    "peak_ram_mb": 1107,
+    "latency_ms": 46.2
+   },
+   "llama.cpp q5_k_m cpu": {
+    "runs": 5,
+    "median": 64.1,
+    "min": 56.3,
+    "max": 67.5,
+    "iqr": [
+     63.1,
+     66.9
+    ],
+    "peak_ram_mb": 1078,
+    "latency_ms": 44.6
+   },
+   "llama.cpp q4_k_m cpu": {
+    "runs": 5,
+    "median": 73.5,
+    "min": 69.8,
+    "max": 79.0,
+    "iqr": [
+     72.4,
+     76.5
+    ],
+    "peak_ram_mb": 1136,
+    "latency_ms": 38.1
+   }
+  }
+ }
+}

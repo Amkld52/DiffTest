@@ -43,6 +43,24 @@ def table(header, rows):
 
 # ---------------------------------------------------------------- tables
 
+def prompt_sets():
+    """How many prompts each prompt set has, per category, counted from the
+    prompt lists themselves (scripts/*_prompts.py, committed)."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    from category_prompts import PROMPTS
+    from extended_prompts import EXTENDED
+    from varied_prompts import VARIED
+    rows = []
+    for name, prompts in [("extended (original 21 + 108)", PROMPTS + EXTENDED),
+                          ("varied", VARIED)]:
+        counts = {}
+        for category, _ in prompts:
+            counts[category] = counts.get(category, 0) + 1
+        per_cat = ", ".join(f"{c} {n}" for c, n in counts.items())
+        rows.append([name, len(prompts), per_cat])
+    return table(["prompt set", "prompts", "per category"], rows)
+
+
 def q8_analysis():
     """Weight and activation statistics next to llama.cpp's measured KL."""
     d = read("q8_error_analysis.json")["models"]
@@ -177,7 +195,214 @@ def model_files():
     return table(["repo", "file", "commit", "bytes", "SHA-256 (start)"], rows)
 
 
-TABLES = {"model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
+SHORT = {"Qwen/Qwen2.5-0.5B-Instruct": "Qwen2.5-0.5B", "HuggingFaceTB/SmolLM2-360M-Instruct":
+         "SmolLM2-360M", "ibm-granite/granite-4.0-350m": "Granite-4.0-350M",
+         "EleutherAI/pythia-410m": "Pythia-410M", "openai-community/gpt2-medium": "GPT-2-Medium"}
+SETUP_NAMES = {"hf fp32 cpu": "HF fp32", "llama.cpp q8 cpu": "llama.cpp Q8_0", "hf bf16 cpu": "HF bf16",
+               "onnxruntime fp32 cpu": "ONNX Runtime fp32", "llama.cpp f16 cpu": "llama.cpp F16/BF16",
+               "llama.cpp q6_k cpu": "llama.cpp Q6_K", "llama.cpp q5_k_m cpu": "llama.cpp Q5_K_M",
+               "llama.cpp q4_k_m cpu": "llama.cpp Q4_K_M", "hf fp32 cuda": "HF fp32 (GPU)",
+               "hf fp16 cuda": "HF fp16 (GPU)", "hf int8 cuda": "HF int8 (GPU)",
+               "hf int4 cuda": "HF int4 (GPU)"}
+
+
+def with_ci(d, key, digits=3):
+    """'mean [low, high]' from a result row with key and key_ci."""
+    lo, hi = d[f"{key}_ci"]
+    return f"{fmt(d[key], digits)} [{fmt(lo, digits)}, {fmt(hi, digits)}]"
+
+
+def main_results():
+    """Q8_0, bf16 and ONNX vs HF fp32 on the 129 prompts, every model."""
+    rows = []
+    for m in read("results_summary.json"):
+        for setup in ["llama.cpp q8 cpu", "hf bf16 cpu", "onnxruntime fp32 cpu"]:
+            if setup in m["setups"]:
+                d = m["setups"][setup]
+                rows.append([m["name"], SETUP_NAMES[setup], with_ci(d, "mean_kl"),
+                             with_ci(d, "top1", 2), fmt(d["token_match"], 2)])
+    return table(["model", "setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
+
+
+def all_setups():
+    """Every CPU setup of every model on the 129 prompts (snapshot)."""
+    snap = read("results_snapshot.json")["correctness"]
+    order = ["llama.cpp f16 cpu", "llama.cpp q8 cpu", "llama.cpp q6_k cpu",
+             "llama.cpp q5_k_m cpu", "llama.cpp q4_k_m cpu", "onnxruntime fp32 cpu"]
+    rows = []
+    for model, data in snap.items():
+        by = {r["config"]: r for r in data["results"]}
+        for setup in order:
+            if setup in by:
+                r = by[setup]
+                rows.append([SHORT[model], SETUP_NAMES[setup], with_ci(r, "mean_kl"),
+                             with_ci(r, "top1", 2), fmt(r["token_match"], 2)])
+    return table(["model", "setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
+
+
+def gpu_21():
+    """Qwen2.5-0.5B on the first 21 prompts, including the GPU setups."""
+    d = read("results_snapshot.json")["gpu_21"]
+    rows = [[SETUP_NAMES.get(r["config"], r["config"]), with_ci(r, "mean_kl"),
+             with_ci(r, "top1", 2), fmt(r["token_match"], 2)] for r in d["results"]]
+    return table(["setup", "mean KL [95% CI]", "top-1 [95% CI]", "token match"], rows)
+
+
+def categories_129():
+    """llama.cpp Q8_0 mean KL per category, 129 prompts."""
+    summary = read("results_summary.json")
+    cats = list(summary[0]["setups"]["llama.cpp q8 cpu"]["per_category"])
+    rows = [[c] + [with_ci(m["setups"]["llama.cpp q8 cpu"]["per_category"][c], "mean_kl")
+                   for m in summary] for c in cats]
+    return table(["category"] + [m["name"] for m in summary], rows)
+
+
+def categories_varied():
+    """llama.cpp Q8_0 mean KL per category, 105 varied prompts."""
+    summary = read("results_summary.json")
+    cats = list(summary[0]["varied"]["per_category"])
+    rows = [[c] + [with_ci(m["varied"]["per_category"][c], "mean_kl") for m in summary]
+            for c in cats]
+    rows.append(["all"] + [with_ci(m["varied"], "mean_kl") for m in summary])
+    rows.append(["top-1 (all)"] + [with_ci(m["varied"], "top1", 2) for m in summary])
+    rows.append(["prompts left out"] + [", ".join(m["varied"].get("excluded_prompts", [])) or "none"
+                                        for m in summary])
+    return table(["category"] + [m["name"] for m in summary], rows)
+
+
+def pairwise_models():
+    """Paired differences in Q8_0 mean KL between models (analysis.json)."""
+    d = read("analysis.json")["pairwise_models"]
+    rows = [[pair, fmt(v["mean_diff"]), f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}]",
+             "yes" if v["ci"][0] > 0 or v["ci"][1] < 0 else "no"] for pair, v in d.items()]
+    return table(["models (first minus second)", "difference in mean KL", "95% CI",
+                  "excludes 0"], rows)
+
+
+def divergence():
+    """Where llama.cpp Q8_0's generated text first differs (analysis.json)."""
+    d = read("analysis.json")["divergence"]
+    rows = []
+    for m, setups in d.items():
+        v = setups["llama.cpp q8 cpu"]
+        rows.append([m, fmt(v["share_identical_16"], 2), fmt(v["share_diverge_at_0"], 2),
+                     fmt(v["median_first_div"]), fmt(v["share_match_after_div"], 2)])
+    return table(["model", "share: all 16 tokens identical", "share: differs at token 0",
+                  "median first differing token", "share of later tokens still matching"], rows)
+
+
+def margin_auc():
+    """What predicts a top-token change under Q8_0 (analysis.json)."""
+    d = read("analysis.json")["layers"]
+    rows = [[m, v["n_changed"], fmt(v["auc_small_ref_margin"], 2), fmt(v["auc_mean_layer_rel_l2"], 2),
+             fmt(v["auc_last_layer_rel_l2"], 2), fmt(v["median_margin_changed"]),
+             fmt(v["median_margin_same"])] for m, v in d.items()]
+    return table(["model", "prompts whose top token changed", "AUC: small reference margin",
+                  "AUC: mean layer gap", "AUC: last layer gap", "median margin (changed)",
+                  "median margin (unchanged)"], rows)
+
+
+def noise_floor():
+    """Noise-floor summary per model (noise_stats.csv)."""
+    import csv
+    with open(FIGURES / "noise_stats.csv", encoding="utf-8") as f:
+        rows_in = list(csv.DictReader(f))
+    out = []
+    for model in dict.fromkeys(r["model"] for r in rows_in):
+        cells = [SHORT.get(model, model)]
+        for comp in ["rerun", "onnx", "bf16"]:
+            layers = [float(r["mean"]) for r in rows_in if r["model"] == model
+                      and r["comparison"] == comp and r["metric"] == "rel_l2"
+                      and r["layer"] not in ("0", "logits")]
+            klr = [r for r in rows_in if r["model"] == model and r["comparison"] == comp
+                   and r["layer"] == "logits" and r["metric"] == "kl"]
+            if not layers:
+                cells.append("not measured")
+                continue
+            k = klr[0]
+            cells.append(f"layers {fmt(sum(layers) / len(layers))}; KL mean {fmt(float(k['mean']))}, "
+                         f"p99 {fmt(float(k['p99']))}")
+        out.append(cells)
+    return table(["model", "rerun (new process)", "ONNX Runtime fp32", "HF bf16"], out)
+
+
+def prompt_count():
+    """Precision of the mean and stability of model order (sample_size.json)."""
+    d = read("sample_size.json")
+    rows = [[m, fmt(v["full_mean_kl"]), fmt(v["rel_ci_width"][-1], 2),
+             v["n_precise_mean"] or "not reached", v["n_stable_q8_vs_bf16"] or "no bf16 data"]
+            for m, v in d["models"].items()]
+    return table(["model", "Q8_0 mean KL (129)", "CI width / mean at 129",
+                  f"prompts until CI width / mean <= {d['stable_rel_width']}",
+                  "prompts until Q8_0-vs-bf16 order is stable"], rows)
+
+
+def detectable():
+    """Interval half-widths and paired differences at 129 prompts (detectable.json)."""
+    d = read("detectable.json")
+    rows = []
+    for model, v in d.items():
+        for pair, p in v["pairs"].items():
+            rows.append([SHORT[model], pair.replace("llama.cpp ", "").replace(" cpu", ""),
+                         fmt(p["mean"]), f"[{fmt(p['ci'][0])}, {fmt(p['ci'][1])}]",
+                         fmt(p["half_width"]), "yes" if p["excludes_zero"] else "no"])
+    return table(["model", "difference", "mean KL difference", "95% CI", "half-width",
+                  "detectable (CI excludes 0)"], rows)
+
+
+def detectable_setups():
+    """Half-width of each setup's mean KL and top-1 interval at 129 prompts."""
+    d = read("detectable.json")
+    rows = [[SHORT[model], SETUP_NAMES.get(s, s), fmt(v["mean_kl"]["half_width"]),
+             fmt(v["top1"]["half_width"], 2)]
+            for model, m in d.items() for s, v in m["setups"].items()]
+    return table(["model", "setup", "mean KL: CI half-width", "top-1: CI half-width"], rows)
+
+
+def speed():
+    """Tokens per second over 5 fresh runs per setup (speed_runs5.json)."""
+    d = read("speed_runs5.json")
+    rows = []
+    for model, v in d.items():
+        for s, r in v["setups"].items():
+            rows.append([SHORT[model], SETUP_NAMES.get(s, s), r["runs"], fmt(r["median"]),
+                         f"{fmt(r['iqr'][0])}-{fmt(r['iqr'][1])}", f"{fmt(r['min'])}-{fmt(r['max'])}",
+                         r["peak_ram_mb"]])
+    return table(["model", "setup", "runs", "median tokens/s", "middle half (IQR)",
+                  "slowest-fastest", "peak RAM MB"], rows)
+
+
+def recommender():
+    """Recommender picks for example limits (recommender_eval.json)."""
+    d = read("recommender_eval.json")
+    limits = [f"KL <= {fmt(a)}, top-1 >= {fmt(t)}" for a, t in d["limits"]]
+    rows = [[m] + [r["pick"] for r in picks] for m, picks in d["picks"].items()]
+    rows.append(["agrees with raw-data pick"] + [str(d["agree"])] * len(limits))
+    return table(["model"] + limits, rows)
+
+
+def thread_noise():
+    """Thread and batch changes vs 1 thread, batch 1 (snapshot)."""
+    d = read("results_snapshot.json")["thread_noise"]
+    rows = []
+    for model, v in d.items():
+        for engine, settings in v["engines"].items():
+            for name, r in settings.items():
+                if name == "baseline":
+                    continue
+                rows.append([SHORT[model], engine, name, str(r["bit_identical"]),
+                             fmt(r["max_abs_diff"]), fmt(r["mean_kl"]), r["top1_changed"]])
+    return table(["model", "engine", "setting", "bit-identical", "max logit diff", "mean KL",
+                  "top token changed"], rows)
+
+
+TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups": all_setups, "gpu_21": gpu_21,
+          "categories_129": categories_129, "categories_varied": categories_varied,
+          "pairwise_models": pairwise_models, "divergence": divergence, "margin_auc": margin_auc,
+          "noise_floor": noise_floor, "prompt_count": prompt_count, "detectable": detectable,
+          "detectable_setups": detectable_setups, "speed": speed, "recommender": recommender,
+          "thread_noise": thread_noise,
+          "model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
           "qwen_gap_tests": qwen_gap_tests, "gguf_weight_check": gguf_weight_check}
 

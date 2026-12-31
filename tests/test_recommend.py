@@ -245,3 +245,16 @@ def test_missing_data():
     only_ref = recommend(bench({"ref": 10, "x": 20}), corr({}), max_mean_kl=1, min_top1=0)
     assert [c for c, _, _ in only_ref["passed"]] == ["ref"]
     assert ("x", "no correctness result") in only_ref["failed"]
+
+
+def test_benchmark_merge_replaces_only_measured_setups():
+    from benchmark import merge
+    base = {"model": "m", "prompts": ["p"], "new_tokens": 32, "repeats": 3, "runs": 5}
+    old = {**base, "results": [{"config": "a", "tokens_per_s": 1}, {"config": "b", "tokens_per_s": 2}],
+           "raw": [{"config": "a", "run": 1}, {"config": "b", "run": 1}]}
+    new = {**base, "results": [{"config": "b", "tokens_per_s": 9}], "raw": [{"config": "b", "run": 1}]}
+    merged = merge(old, new)
+    assert {r["config"]: r["tokens_per_s"] for r in merged["results"]} == {"a": 1, "b": 9}
+    assert len(merged["raw"]) == 2
+    with pytest.raises(SystemExit, match="runs differs"):
+        merge(old, {**new, "runs": 3})

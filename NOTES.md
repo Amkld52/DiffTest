@@ -968,3 +968,30 @@ so the gap is not from the 8-bit weights; its cause is open.
   entry. Choice (conservative): an unlisted GGUF is used with a warning, since
   it cannot be checked. Doc: `docs/file_integrity.md`; tests for truncated,
   corrupt and missing files and a downloader that returns half a file.
+
+## Statistical rigour: five speed runs, intervals, what the prompts can detect
+
+- Speed re-run with `benchmark.py --runs 5` for every CPU setup of all five
+  models (seven setups each; SmolLM2 three, since its other GGUFs are not
+  run), one setup per command so each stays under 15 minutes. New option
+  `--merge` collects them in `results/<model>/benchmark-runs5.json` (refuses
+  a file with other prompts, token counts or run counts). Every setup got the
+  full five runs; none was reduced. Summary: `scripts/summarise_speed.py` ->
+  `docs/figures/speed_runs5.json` (median, IQR, slowest-fastest, peak RAM);
+  generated table in `docs/benchmarking.md`.
+- The llama.cpp speeds of this session are lower than the earlier three-run
+  tables (same machine, different session). Choice (conservative): the older
+  docs keep their numbers as a record of their session; the five-run table is
+  the current one, and docs say to compare speeds within one table only.
+- `scripts/detectable.py` -> `docs/figures/detectable.json`: for every setup
+  the 95% bootstrap interval half-width of mean KL and top-1, and paired
+  intervals between neighbouring llama.cpp file types. Written up with
+  generated tables in `docs/sample_size.md` ("What 129 prompts can and cannot
+  detect"). Two neighbouring pairs on GPT-2 and one on Qwen cannot be
+  separated with these prompts.
+- `scripts/snapshot_results.py` -> `docs/figures/results_snapshot.json`: the
+  correctness numbers with intervals for every setup (from
+  `correctness-extended.json`), the 21-prompt GPU numbers and the thread
+  noise, so the doc tables can be regenerated from a fresh clone.
+- README "Selected findings" now shows generated tables with intervals
+  instead of hand-typed numbers.
