@@ -65,9 +65,14 @@ Speed (`benchmark.py --runs 3`, CPU, tokens/s, median and range):
   each other (0.0039 vs 0.0040), so those two are close.
 - **Qwen is the outlier, not SmolLM2.** With two models it was unclear which
   one was unusual. The third model sits near SmolLM2.
-- **Qwen is more sensitive to Q8 than to bf16.** On SmolLM2 and Granite, Q8's
-  KL is 6.4 times bf16's. On Qwen it is 17 times. So Qwen's larger Q8 error
-  is not only "Qwen is sensitive to any rounding".
+- **Qwen's larger llama.cpp error is not about 8-bit rounding.** (Corrected:
+  this bullet used to read "Qwen is more sensitive to Q8 than to bf16".) The
+  Q8-to-bf16 ratios above compare two different engines: llama.cpp Q8 and HF
+  bf16. Later runs of llama.cpp's own 16-bit GGUF show that on Qwen it is
+  almost as far from fp32 as Q8 (generated table in
+  `docs/q8_error_analysis.md`). Most of Qwen's gap is therefore present
+  without 8-bit weights, and its cause is still open
+  (`docs/qwen_16bit_gap.md`).
 - **These hold on all three models:**
   - ONNX Runtime fp32 matches HF fp32 to about 1e-11 KL, with every top
     token and every generated token the same.

@@ -320,6 +320,9 @@ Qwen2.5-0.5B, 21 prompts, layers 1-24, relative L2 difference:
   bf16 is about 10x fp16, as expected from its fewer mantissa bits.
 - llama.cpp Q8's layer gap is several times bf16's and about 10^4 times the
   engine noise, so it comes from 8-bit weights, not from llama.cpp's maths.
+  **[Corrected 2026-12-31: not supported. On Qwen, llama.cpp's 16-bit GGUF is
+  almost as far from fp32 as Q8 (`docs/q8_error_analysis.md`), so the gap is
+  not from the 8-bit weights; its cause is open, `docs/qwen_16bit_gap.md`.]**
 - Layer 0 is exactly 0 for bf16: the checkpoint is stored in bf16, so the
   embedding lookup loses nothing.
 - Which of these levels counts as "acceptable" is Person B's call; this is
@@ -549,6 +552,9 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 
 - Q8's error is model-dependent: Qwen is the outlier (5-9x the others), and
   it is more sensitive to Q8 relative to bf16 than the other two.
+  **[Corrected 2026-12-31: the second half does not follow. Most of Qwen's
+  llama.cpp Q8 error is already in llama.cpp's 16-bit file
+  (`docs/q8_error_analysis.md`), so it is not sensitivity to 8-bit rounding.]**
 - Same on all three: ONNX fp32 = HF fp32 (~1e-11 KL); Q8 changes the top
   token on 4-10% of prompts; Q8 is the fastest CPU setup (3.6-4.9x HF fp32).
 - No category is worst on every model.
@@ -889,3 +895,19 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Fresh clone of work/pending with `results/` linked to the saved runs:
   `scripts/reproduce.py` reported "everything matches" and
   `scripts/fill_docs.py --check` "up to date".
+
+## Correction: Qwen's llama.cpp gap is not from 8-bit weights
+
+Searched README, NOTES, docs/, CLAUDE.md and PROGRESS_LOCAL.md for claims that
+llama.cpp Q8's error on Qwen comes from the 8-bit weights. Changed (5 places):
+1. README.md, "Selected findings": the llama.cpp layer-gap bullet.
+2. NOTES.md, "Activation noise floor": marked [Corrected], wording kept.
+3. NOTES.md, "A third model family": the "more sensitive to Q8" line, marked
+   [Corrected].
+4. docs/three_models.md, "What it supports": the bullet "Qwen is more
+   sensitive to Q8 than to bf16" rewritten.
+5. docs/results.md, "What this shows": the bf16-vs-Q8 bullet now says it
+   compares two engines and that Qwen's gap is not about bit width.
+CLAUDE.md and PROGRESS_LOCAL.md had no such claim. What the data supports:
+on Qwen, llama.cpp's 16-bit GGUF is almost as far from HF fp32 as its Q8_0,
+so the gap is not from the 8-bit weights; its cause is open.
