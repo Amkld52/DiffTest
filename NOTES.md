@@ -807,3 +807,16 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   `docs/figures/pareto-qwen2.5-0.5b-variants.md/.svg`.
 - Bug fixed: `pareto.py --bench-file` also renamed the correctness file it
   read; now only the outputs get the extra tag (test added).
+
+## GGUF variants: Granite-4.0-350M
+
+- Official IBM GGUFs (BF16, not F16; Q6_K, Q5_K_M, Q4_K_M), 129 prompts, vs HF
+  fp32 (`results/ibm-granite--granite-4.0-350m/correctness-extended.json`):
+  BF16 8.2e-5 [6.6e-5, 1.0e-4], Q8_0 0.0055 [0.0040, 0.0078], Q6_K 0.0293
+  [0.0243, 0.0350], Q5_K_M 0.0654 [0.0521, 0.0811], Q4_K_M 0.186
+  [0.150, 0.229] mean KL.
+- Unlike Qwen, llama.cpp's 16-bit file is very close to fp32 here, so
+  Granite's Q8 gap is quantisation. Q6_K is about 5x Q8_0.
+- Speed (`benchmark-variants.json`, 2 runs): Q4_K_M only 17.5 tok/s with
+  1.2 s latency (both runs), far slower than Q5_K_M (69.5). Not explained;
+  reported as measured.
