@@ -1,0 +1,191 @@
+[
+ {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "size": 675710816,
+  "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-fp16.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "size": 1266425696,
+  "sha256": "8e0ae26000627ed62de0e78e41860af70094558b9d2913385c842a6aa06cf3fc"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q6_k.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "size": 650379104,
+  "sha256": "2f82233630c349ccf6b8daccf48f9a7865713d9f08a2eadfa456cebe9b97c7f5"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q5_k_m.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "size": 522186592,
+  "sha256": "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "size": 491400032,
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+  "size": 1894532128,
+  "sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8"
+ },
+ {
+  "repo": "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF",
+  "file": "smollm2-360m-instruct-q8_0.gguf",
+  "revision": "593b5a2e04c8f3e4ee880263f93e0bd2901ad47f",
+  "size": 386404992,
+  "sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201"
+ },
+ {
+  "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+  "file": "SmolLM2-360M-Instruct-f16.gguf",
+  "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+  "size": 725553792,
+  "sha256": "7d23be4097d67c5c43c3df62ebc19609a25f483c7d0b77d3989e1d94e36ccab6"
+ },
+ {
+  "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+  "file": "SmolLM2-360M-Instruct-Q6_K.gguf",
+  "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+  "size": 367358880,
+  "sha256": "4191cf8af5fa2c6db9324468b5d995db499dde6b162a56e29586fe6ba5e8715c"
+ },
+ {
+  "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+  "file": "SmolLM2-360M-Instruct-Q5_K_M.gguf",
+  "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+  "size": 289944480,
+  "sha256": "5fa72b081370dbfc015f0be3fe71aa2ae78b620fd5c1d1f484fb976bab7dae73"
+ },
+ {
+  "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+  "file": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+  "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+  "size": 270590880,
+  "sha256": "2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2"
+ },
+ {
+  "repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "file": "granite-4.0-350m-Q8_0.gguf",
+  "revision": "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+  "size": 378138016,
+  "sha256": "9595dafb4ed15aa02512c8ea26188744192a6f09530eae0a2747bd3ada96cd36"
+ },
+ {
+  "repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "file": "granite-4.0-350m-bf16.gguf",
+  "revision": "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+  "size": 708439456,
+  "sha256": "431e956cac90a7e4d36a9b37bb086c413491c598bb51f90ada8e0c75d0219645"
+ },
+ {
+  "repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "file": "granite-4.0-350m-Q6_K.gguf",
+  "revision": "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+  "size": 292810144,
+  "sha256": "c6ece437ba9f0cfbd7a3311b3ff667f96d2931e7668eb874896672af9b893781"
+ },
+ {
+  "repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "file": "granite-4.0-350m-Q5_K_M.gguf",
+  "revision": "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+  "size": 264052128,
+  "sha256": "4beb551386f90e782c38f5d20e5bb6096e393eb83d6654503868b5b5f967aa2d"
+ },
+ {
+  "repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "file": "granite-4.0-350m-Q4_K_M.gguf",
+  "revision": "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+  "size": 236985760,
+  "sha256": "771c588a49607f274a2bba3185733607ebe6f74b996ab90e2d6bee0d98bcec52"
+ },
+ {
+  "repo": "mradermacher/pythia-410m-GGUF",
+  "file": "pythia-410m.Q8_0.gguf",
+  "revision": "29569dd6a296a653472b3086dbc8ded8479e9707",
+  "size": 433397664,
+  "sha256": "648402e5d816f487f0ee55f831f35bb9bd043db066f36cf9b31acfd68b09e91e"
+ },
+ {
+  "repo": "mradermacher/pythia-410m-GGUF",
+  "file": "pythia-410m.f16.gguf",
+  "revision": "29569dd6a296a653472b3086dbc8ded8479e9707",
+  "size": 813096864,
+  "sha256": "77d1b39f63da355f08a17cff4af33696e0035fb2dbbd05dd161c7bd5f5976171"
+ },
+ {
+  "repo": "mradermacher/pythia-410m-GGUF",
+  "file": "pythia-410m.Q6_K.gguf",
+  "revision": "29569dd6a296a653472b3086dbc8ded8479e9707",
+  "size": 335308704,
+  "sha256": "1d1c7a51fd931e1f36816144db414aa710dfb52fb58bc12bbc74124a72e59939"
+ },
+ {
+  "repo": "mradermacher/pythia-410m-GGUF",
+  "file": "pythia-410m.Q5_K_M.gguf",
+  "revision": "29569dd6a296a653472b3086dbc8ded8479e9707",
+  "size": 305071008,
+  "sha256": "bc1247ca4dd4dc32a5fc36be131d691833c9cd561f3f2301433ce5e2db3e642b"
+ },
+ {
+  "repo": "mradermacher/pythia-410m-GGUF",
+  "file": "pythia-410m.Q4_K_M.gguf",
+  "revision": "29569dd6a296a653472b3086dbc8ded8479e9707",
+  "size": 266584992,
+  "sha256": "37e4d5a652c16ab10ef6571d5c562bb5677461493a0e27d18a38c5697d03f2c9"
+ },
+ {
+  "repo": "mradermacher/gpt2-medium-GGUF",
+  "file": "gpt2-medium.Q8_0.gguf",
+  "revision": "3b9897d67a84e967fbcc8d7de3db4c797e386740",
+  "size": 437487744,
+  "sha256": "67a3af2b5e93e9002f1cceedb5e70c816deee3a77e23850b8d11f0a718b632f8"
+ },
+ {
+  "repo": "mradermacher/gpt2-medium-GGUF",
+  "file": "gpt2-medium.f16.gguf",
+  "revision": "3b9897d67a84e967fbcc8d7de3db4c797e386740",
+  "size": 817096704,
+  "sha256": "cb45fff72fa19d2872fd20b6b4394c39eaf96dfae0cb50374aad1c5af08f7593"
+ },
+ {
+  "repo": "mradermacher/gpt2-medium-GGUF",
+  "file": "gpt2-medium.Q6_K.gguf",
+  "revision": "3b9897d67a84e967fbcc8d7de3db4c797e386740",
+  "size": 339422144,
+  "sha256": "a6ca5f4f76847d87a76e828e42d425b11ffc520eeb6857802ab0da99c0c572df"
+ },
+ {
+  "repo": "mradermacher/gpt2-medium-GGUF",
+  "file": "gpt2-medium.Q5_K_M.gguf",
+  "revision": "3b9897d67a84e967fbcc8d7de3db4c797e386740",
+  "size": 309190816,
+  "sha256": "7412c3b31db65058eb3b418adb1ea8627b25a3a586bd27e2b0c6902070c00f41"
+ },
+ {
+  "repo": "mradermacher/gpt2-medium-GGUF",
+  "file": "gpt2-medium.Q4_K_M.gguf",
+  "revision": "3b9897d67a84e967fbcc8d7de3db4c797e386740",
+  "size": 270710816,
+  "sha256": "e17361859dbb9dec30c7fadc9f0a3c90b66a6bba0b777a446c37fd8e777b9a5c"
+ },
+ {
+  "repo": "h2oai/h2o-danube3-500m-chat-GGUF",
+  "file": "h2o-danube3-500m-chat-Q8_0.gguf",
+  "revision": "73d306884d4f4ed09fa6d146fe3260e3b739dc74",
+  "size": 546566304,
+  "sha256": "585cb770ecfb48c77dacfdd250e6dab9adc62ef10f094630ed39d383fe4372d9"
+ }
+]

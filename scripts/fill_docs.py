@@ -170,7 +170,14 @@ def token_check_details():
                   "ids from there (HF vs other)"], rows)
 
 
-TABLES = {"token_check_summary": token_check_summary, "token_check_details": token_check_details,
+def model_files():
+    """The published size and SHA-256 of every GGUF in the manifest."""
+    rows = [[e["repo"], e["file"], e["revision"][:7], e["size"], e["sha256"][:16] + "…"]
+            for e in read("model_files.json")]
+    return table(["repo", "file", "commit", "bytes", "SHA-256 (start)"], rows)
+
+
+TABLES = {"model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
           "qwen_gap_tests": qwen_gap_tests, "gguf_weight_check": gguf_weight_check}
 

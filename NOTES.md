@@ -954,3 +954,17 @@ so the gap is not from the 8-bit weights; its cause is open.
   prompts. Mismatches: Danube3 on every prompt (from the first token);
   SmolLM2's five GGUFs on the one varied prompt with "\n\n". Everything else
   matches. Write-up with generated tables: `docs/token_compatibility.md`.
+
+## Model file integrity
+
+- `difftest/integrity.py`: `verify()` (size then SHA-256; truncated, corrupt
+  and missing files raise `IntegrityError`), `expected_file()` (commit, size,
+  SHA-256 from the Hub's LFS metadata), `download()` (resumes via
+  huggingface_hub, then verifies; fails loudly).
+- `scripts/verify_models.py [--fetch]` and the manifest
+  `docs/figures/model_files.json` (27 GGUFs): all GGUFs and the HF safetensors
+  of seven models verified on this machine.
+- `collect_runs.py` refuses a GGUF whose hash does not match its manifest
+  entry. Choice (conservative): an unlisted GGUF is used with a warning, since
+  it cannot be checked. Doc: `docs/file_integrity.md`; tests for truncated,
+  corrupt and missing files and a downloader that returns half a file.
