@@ -7,6 +7,7 @@ checks them against the committed copies.
 python scripts/reproduce.py           # full check (or: difftest reproduce)
 python scripts/reproduce.py --fast    # tiny test models only, ~1 minute
 python scripts/reproduce.py --write   # rebuild and overwrite docs/figures/
+                                      # (lists what changed; exits 1 if anything did)
 ```
 
 ## Full mode

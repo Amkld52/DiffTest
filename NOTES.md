@@ -769,3 +769,23 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   for several models, run the steps per model.
 - README links CHANGELOG.md, CONTRIBUTING.md, the licence note and the release
   checklist.
+
+## Token check for every GGUF; one SmolLM2 prompt left out
+
+- `scripts/check_gguf_tokens.py` compares each GGUF's token ids with the HF
+  tokenizer on all 234 prompts (129 + 105 varied); exit 1 on any difference.
+  Qwen, Granite, Pythia and GPT-2: every file (Q8 and the new variants) matches
+  on all 234. SmolLM2: every GGUF (the official Q8 and bartowski's variants)
+  differs on one varied prompt, p041 ("Give two reasons why people keep plants
+  at home.\n\n1."): the GGUF uses one "\n\n" token (1116) where HF uses two
+  "\n" (198, 198). The 129-prompt set matches.
+- The varied-set comparison had not been token-checked before (only the 129
+  were). `results_figures.py` now leaves p041 out for SmolLM2
+  (`TOKEN_MISMATCHES`, recorded as `excluded_prompts` in results_summary.json).
+  Published numbers changed (reproduce.py listed them): SmolLM2 varied mean KL
+  0.0054 [0.0038, 0.0076] -> 0.0052 [0.0036, 0.0073], top-1 0.943 -> 0.952,
+  instruction category 0.0069 [0.0046, 0.0096] -> 0.0059 [0.0042, 0.0078]
+  (n 21 -> 20), and the varied-set figure. No conclusion changes.
+- A download job earlier reported success while `timeout` had killed it
+  half way (the exit code came from the last command in the pipeline). The
+  missing files were downloaded again with the Python exit code checked.

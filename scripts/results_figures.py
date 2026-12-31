@@ -29,7 +29,7 @@ from collect_runs import run_dir
 from correctness import compare
 from pareto import DARK, LIGHT
 
-from difftest.collect import load_run
+from difftest.collect import Run, load_run
 
 MODELS = [("Qwen/Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B"),
           ("HuggingFaceTB/SmolLM2-360M-Instruct", "SmolLM2-360M"),
@@ -43,6 +43,11 @@ SETUPS = {"llama.cpp q8 cpu": ("llama.cpp Q8", "s1"),
           "onnxruntime fp32 cpu": ("ONNX Runtime fp32", "s3")}
 REFERENCE = "hf fp32 cpu"
 OUT = Path("docs/figures")
+# Prompts whose token ids differ between the HF tokenizer and the model's
+# GGUF, found by scripts/check_gguf_tokens.py. They are left out of the
+# HF-vs-llama.cpp comparison. SmolLM2's GGUF merges "\n\n" into one token
+# where HF uses two, in this one varied prompt ("Give two reasons why ...").
+TOKEN_MISMATCHES = {"HuggingFaceTB/SmolLM2-360M-Instruct": {"varied": ["p041"]}}
 
 
 # ---------------------------------------------------------------- data
@@ -80,9 +85,16 @@ def model_data(model_id):
     # The varied prompt set (105 prompts, five new categories), when collected.
     if all((run_dir(label, "varied") / "run.json").exists()
            for label in [REFERENCE, "llama.cpp q8 cpu"]):
-        varied = compare(load_run(run_dir(REFERENCE, "varied")),
-                         load_run(run_dir("llama.cpp q8 cpu", "varied")))
+        ref_v = load_run(run_dir(REFERENCE, "varied"))
+        q8_v = load_run(run_dir("llama.cpp q8 cpu", "varied"))
+        # Leave out prompts the two engines tokenize differently (their inputs
+        # were not the same, so the comparison would not be fair).
+        skip = TOKEN_MISMATCHES.get(model_id, {}).get("varied", [])
+        keep = {i for i, r in enumerate(ref_v.records) if r.prompt_id not in skip}
+        varied = compare(Run(ref_v.info, [r for i, r in enumerate(ref_v.records) if i in keep]),
+                         Run(q8_v.info, [r for i, r in enumerate(q8_v.records) if i in keep]))
         varied["source"] = str(run_dir("llama.cpp q8 cpu", "varied"))
+        varied["excluded_prompts"] = skip
         data["varied"] = varied
     return data
 

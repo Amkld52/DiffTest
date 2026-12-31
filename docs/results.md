@@ -161,12 +161,19 @@ Five varied categories, mean KL [95% CI]:
 | category | Qwen2.5-0.5B | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
 |---|---|---|---|---|---|
 | long | 0.0129 [0.0099, 0.0163] | 0.0027 [0.0022, 0.0032] | 0.0032 [0.0023, 0.0042] | 0.0016 [0.0011, 0.0022] | 0.0288 [0.0183, 0.0426] |
-| instruction | 0.0290 [0.0188, 0.0420] | 0.0069 [0.0046, 0.0096] | 0.0070 [0.0048, 0.0095] | 0.0028 [0.0015, 0.0050] | 0.0242 [0.0195, 0.0291] |
+| instruction | 0.0290 [0.0188, 0.0420] | 0.0059 [0.0042, 0.0078]* | 0.0070 [0.0048, 0.0095] | 0.0028 [0.0015, 0.0050] | 0.0242 [0.0195, 0.0291] |
 | json | 0.0250 [0.0054, 0.0505] | 0.0019 [0.0005, 0.0042] | 0.0026 [0.0010, 0.0045] | 0.0014 [0.0008, 0.0020] | 0.0095 [0.0041, 0.0158] |
 | reasoning | 0.0399 [0.0265, 0.0576] | 0.0038 [0.0026, 0.0052] | 0.0224 [0.0113, 0.0397] | 0.0021 [0.0016, 0.0027] | 0.0306 [0.0262, 0.0347] |
 | translation | 0.0605 [0.0344, 0.0925] | 0.0119 [0.0051, 0.0210] | 0.0120 [0.0066, 0.0201] | 0.0016 [0.0011, 0.0020] | 0.0174 [0.0146, 0.0204] |
-| **all 105** | 0.0335 [0.0252, 0.0429] | 0.0054 [0.0038, 0.0076] | 0.0094 [0.0064, 0.0136] | 0.0019 [0.0015, 0.0024] | 0.0221 [0.0189, 0.0257] |
-| top-1 (all 105) | 0.88 | 0.94 | 0.93 | 1.00 | 0.89 |
+| **all 105** | 0.0335 [0.0252, 0.0429] | 0.0052 [0.0036, 0.0073]* | 0.0094 [0.0064, 0.0136] | 0.0019 [0.0015, 0.0024] | 0.0221 [0.0189, 0.0257] |
+| top-1 (all 105) | 0.88 | 0.95* | 0.93 | 1.00 | 0.89 |
+
+\* SmolLM2: 104 prompts. One instruction prompt (p041, "Give two reasons
+why people keep plants at home.\n\n1.") is left out because SmolLM2's GGUF
+tokenizes its "\n\n" as one token where HF uses two, so the engines did not
+see the same input (`scripts/check_gguf_tokens.py`). With it, the numbers were
+0.0054 overall, 0.0069 for instructions and top-1 0.94. Every other model's
+GGUF gives HF's token ids on all 234 prompts.
 
 ![llama.cpp Q8 mean KL per category, 105 varied prompts](figures/q8-kl-varied-by-category.svg)
 
