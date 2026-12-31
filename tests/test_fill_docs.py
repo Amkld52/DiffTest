@@ -56,3 +56,31 @@ def test_analysis_name_labels_the_file_used():
         "Qwen2.5-0.5B (self-converted)"
     assert "different weights" in fill_docs.analysis_name("Qwen2.5-0.5B", "llama.cpp q8 cpu")
     assert fill_docs.analysis_name("Pythia-410M", "llama.cpp q8 cpu") == "Pythia-410M"
+
+
+def test_auc_cell_warns_when_few_prompts_changed():
+    few = {"n_changed": 4, "a": 0.9, "a_ci": [0.8, 1.0]}
+    many = {"n_changed": 27, "a": 0.9, "a_ci": [0.8, 1.0]}
+    assert "4 changed prompts: interval likely too narrow" in fill_docs.auc_cell(few, "a")
+    assert fill_docs.auc_cell(many, "a") == "0.9 [0.8, 1]"
+
+
+def test_changed_prompt_counts_typed_in_results_md_match_analysis_json():
+    # docs/results.md states the number of changed prompts in words next to
+    # its AUC claims; they must agree with the result file.
+    import json
+    root = Path(__file__).resolve().parent.parent
+    a = json.loads((root / "docs/figures/analysis.json").read_text(encoding="utf-8"))
+    text = (root / "docs/results.md").read_text(encoding="utf-8")
+    n = {m: v["n_changed"] for m, v in a["layers"].items()}
+    official = a["qwen_official"]["Qwen2.5-0.5B"]["layers"]["n_changed"]
+    assert (f"{n['Qwen2.5-0.5B']} for Qwen, {n['Granite-4.0-350M']} for\nGranite, "
+            f"{n['SmolLM2-360M']} for SmolLM2, {n['Pythia-410M']} for Pythia, "
+            f"{n['GPT-2-Medium']} for GPT-2") in text
+    assert f"rests on only {n['Qwen2.5-0.5B']} changed\n  prompts" in text
+    assert f"For Qwen ({n['Qwen2.5-0.5B']} changed prompts" in text
+    assert f"(from only {n['Granite-4.0-350M']} changed prompts" in text
+    assert f"GPT-2 ({n['GPT-2-Medium']} changed prompts)" in text
+    assert (f"only {n['Qwen2.5-0.5B']} changed prompts ({official}\nwith the official file)"
+            in text)
+    assert fill_docs.FEW_EVENTS == 10 and "With\nfewer than 10" in text

@@ -40,15 +40,10 @@ DARK = {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#89
         "s1": "#3987e5", "s2": "#d95926", "s3": "#199e70", "s4": "#c98500", "s5": "#d55181"}
 
 
-# Models whose official GGUF files hold different weights from the HF model
-# (docs/gguf_provenance.md); their official llama.cpp setups are labelled.
-WEIGHTS_DIFFER = {"Qwen/Qwen2.5-0.5B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"}
-
-
 def shown_name(config):
-    """The configuration name as shown, labelled if it compares different weights."""
-    if (b.MODEL in WEIGHTS_DIFFER and config.startswith("llama.cpp")
-            and "selfconv" not in config):
+    """The configuration name as shown, labelled if it compares different weights
+    (benchmark.different_weights: an official Qwen GGUF)."""
+    if b.different_weights(b.MODEL, config):
         return f"{config} (official GGUF, different weights)"
     return config
 

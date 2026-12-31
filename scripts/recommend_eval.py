@@ -45,8 +45,10 @@ def load(model_id, bench_file="benchmark.json"):
 
 
 def expected_pick(bench, corr, max_kl, min_top1):
-    """The right answer, worked out directly from the raw numbers."""
-    speed = {r["config"]: r["tokens_per_s"] for r in bench["results"]}
+    """The right answer, worked out directly from the raw numbers. Official
+    GGUF setups holding different weights do not count (as in recommend.py)."""
+    speed = {r["config"]: r["tokens_per_s"] for r in bench["results"]
+             if not b.different_weights(bench["model"], r["config"])}
     quality = {r["config"]: (r["mean_kl"], r["top1"]) for r in corr["results"]}
     quality[corr["reference"]] = (0.0, 1.0)
     inside = [c for c, (kl, t1) in quality.items()

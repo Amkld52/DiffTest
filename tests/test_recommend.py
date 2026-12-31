@@ -277,3 +277,23 @@ def test_separate_speed_ranges_give_a_confident_pick():
     result = recommend(bench({"ref": 1, "a": 100, "b": 70}, runs=5, ranges=ranges),
                        quality, max_mean_kl=1, min_top1=0)
     assert result["confident"] is True and result["tied"] == []
+
+
+def test_official_qwen_files_are_left_out_unless_asked_for():
+    qwen = "Qwen/Qwen2.5-0.5B-Instruct"
+    speeds = {"hf fp32 cpu": 10, "llama.cpp q8 cpu": 50, "llama.cpp q8 selfconv cpu": 40}
+    b = bench(speeds) | {"model": qwen}
+    c = corr({"llama.cpp q8 cpu": (0, 1, 1), "llama.cpp q8 selfconv cpu": (0, 1, 1)},
+             reference="hf fp32 cpu") | {"model": qwen}
+    result = recommend(b, c, max_mean_kl=1, min_top1=0)
+    assert result["passed"][0][0] == "llama.cpp q8 selfconv cpu"
+    assert any(cfg == "llama.cpp q8 cpu" and "different weights" in why
+               for cfg, why in result["failed"])
+    result = recommend(b, c, max_mean_kl=1, min_top1=0, include_different_weights=True)
+    assert result["passed"][0][0] == "llama.cpp q8 cpu"
+
+
+def test_other_models_official_files_are_kept():
+    b = bench({"ref": 1, "llama.cpp q8 cpu": 50}) | {"model": "EleutherAI/pythia-410m"}
+    c = corr({"llama.cpp q8 cpu": (0, 1, 1)}) | {"model": "EleutherAI/pythia-410m"}
+    assert recommend(b, c, max_mean_kl=1, min_top1=0)["passed"][0][0] == "llama.cpp q8 cpu"

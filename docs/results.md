@@ -256,8 +256,11 @@ Models in order of Q8_0 mean KL on each set:
 | same order on both sets | no |
 <!-- /table -->
 
-- **The model matters more than the category**, but the middle of the
-  ranking is not fixed. GPT-2 is highest and Pythia lowest on both sets;
+- **The model ranking is not stable across the two prompt sets.** Qwen
+  and SmolLM2 swap places between them (table above), so a ranking from
+  one prompt set should not be quoted as the models' order.
+- **The model matters more than the category**, but only at the ends of
+  the ranking. GPT-2 is highest and Pythia lowest on both sets;
   Qwen, SmolLM2 and Granite are close, and Qwen and SmolLM2 swap places
   between the two sets (table above). With Qwen's official file the order
   was the same on both sets, with Qwen at the top.
@@ -323,26 +326,35 @@ means the opposite direction. The 95% intervals resample the prompts
 <!-- table: margin_auc -->
 | model | prompts whose top token changed | AUC: small reference margin [95% CI] | AUC: mean layer gap [95% CI] | AUC: last layer gap [95% CI] | median margin (changed) | median margin (unchanged) |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B (self-converted) | 4 | 0.98 [0.95, 1] | 0.34 [0.11, 0.5] | 0.54 [0.24, 0.84] | 0.00389 | 0.272 |
-| SmolLM2-360M | 8 | 0.9 [0.79, 0.97] | 0.44 [0.25, 0.66] | 0.46 [0.2, 0.72] | 0.0198 | 0.352 |
-| Granite-4.0-350M | 5 | 0.94 [0.89, 0.98] | 0.54 [0.25, 0.79] | 0.78 [0.67, 0.89] | 0.0193 | 0.283 |
-| Pythia-410M | 1 | 0.95 (no interval: 1 prompt) | 0.63 (no interval: 1 prompt) | 0.73 (no interval: 1 prompt) | 0.00364 | 0.0685 |
+| Qwen2.5-0.5B (self-converted) | 4 | 0.98 [0.95, 1] (4 changed prompts: interval likely too narrow) | 0.34 [0.11, 0.5] (4 changed prompts: interval likely too narrow) | 0.54 [0.24, 0.84] (4 changed prompts: interval likely too narrow) | 0.00389 | 0.272 |
+| SmolLM2-360M | 8 | 0.9 [0.79, 0.97] (8 changed prompts: interval likely too narrow) | 0.44 [0.25, 0.66] (8 changed prompts: interval likely too narrow) | 0.46 [0.2, 0.72] (8 changed prompts: interval likely too narrow) | 0.0198 | 0.352 |
+| Granite-4.0-350M | 5 | 0.94 [0.89, 0.98] (5 changed prompts: interval likely too narrow) | 0.54 [0.25, 0.79] (5 changed prompts: interval likely too narrow) | 0.78 [0.67, 0.89] (5 changed prompts: interval likely too narrow) | 0.0193 | 0.283 |
+| Pythia-410M | 1 | 0.95 (no interval: 1 changed prompt) | 0.63 (no interval: 1 changed prompt) | 0.73 (no interval: 1 changed prompt) | 0.00364 | 0.0685 |
 | GPT-2-Medium | 27 | 0.86 [0.8, 0.92] | 0.41 [0.29, 0.53] | 0.34 [0.24, 0.45] | 0.0131 | 0.09 |
 <!-- /table -->
+
+**Few events.** An AUC compares the prompts whose top token changed with
+the rest, so its precision depends on how many changed: 4 for Qwen, 5 for
+Granite, 8 for SmolLM2, 1 for Pythia, 27 for GPT-2 (second column). With
+fewer than 10, the intervals are likely too narrow: resampling a handful of
+prompts cannot show how different a new set of prompts could be. The table
+marks those cells. Read the statements below for those models as weak.
 
 - **The reference's own margin** (top-1 minus top-2 probability) predicts a
   changed top token on every model: every interval is above 0.5. Pythia
   has only one changed prompt, so it has no interval. For Qwen this still
-  holds with the self-converted file, but it now rests on very few changed
-  prompts (second column).
-- **The mean layer gap does not predict it.** Every interval includes 0.5;
-  Qwen's only just, at its upper end, so if anything Qwen's changed prompts
-  had slightly smaller gaps.
+  holds with the self-converted file, but it rests on only 4 changed
+  prompts, and its interval is likely too narrow at that number.
+- **The mean layer gap does not predict it.** Every interval includes 0.5.
+  For Qwen (4 changed prompts, interval likely too narrow) it reaches 0.5
+  only at its upper end, so if anything Qwen's changed prompts had slightly
+  smaller gaps; with 4 prompts that is no more than a hint.
 - **The last-layer gap gives no consistent signal.** On Granite its
-  interval is above 0.5, on GPT-2 below 0.5 (opposite directions), and on
-  the others it includes 0.5. The earlier version of this page, without
-  intervals, called the layer gap "about chance" on every model; that is
-  too strong for these two.
+  interval is above 0.5 (from only 5 changed prompts, so likely too
+  narrow), on GPT-2 (27 changed prompts) below 0.5, and on the others it
+  includes 0.5. The earlier version of this page, without intervals,
+  called the layer gap "about chance" on every model; for GPT-2 that is
+  too strong, and for Granite it may be too strong.
 
 ![Reference margin of each prompt; orange where Q8 changed the top token](figures/margin-vs-change.svg)
 
@@ -378,9 +390,9 @@ converted here from the HF weights:
 | mean KL, varied set [95% CI] | 0.0335 [0.0252, 0.0429] | 0.00415 [0.0033, 0.00508] | results_summary |
 | Q8_0 minus HF bf16, mean KL [95% CI] | 0.028 [0.0229, 0.0337], excludes 0 | 0.00229 [0.00172, 0.00292], excludes 0 | analysis |
 | prompts whose top token changed (of 129) | 13 | 4 | analysis |
-| AUC: small reference margin predicts a change | 0.85 [0.75, 0.94] | 0.98 [0.95, 1] | analysis |
-| AUC: mean layer gap predicts a change | 0.57 [0.4, 0.73] | 0.34 [0.11, 0.5] | analysis |
-| AUC: last layer gap predicts a change | 0.54 [0.38, 0.69] | 0.54 [0.24, 0.84] | analysis |
+| AUC: small reference margin predicts a change | 0.85 [0.75, 0.94] | 0.98 [0.95, 1] (4 changed prompts: interval likely too narrow) | analysis |
+| AUC: mean layer gap predicts a change | 0.57 [0.4, 0.73] | 0.34 [0.11, 0.5] (4 changed prompts: interval likely too narrow) | analysis |
+| AUC: last layer gap predicts a change | 0.54 [0.38, 0.69] | 0.54 [0.24, 0.84] (4 changed prompts: interval likely too narrow) | analysis |
 | share of prompts: all 16 tokens identical | 0.23 | 0.57 | analysis |
 | share of prompts: Q8_0 KL above HF bf16's 99th percentile | 0.67 | 0.023 | analysis |
 | median layer gap over hidden layers (HF bf16: 0.0166) | 0.0833 | 0.0256 | results_summary |
@@ -404,7 +416,9 @@ fp32 as SmolLM2's and Granite's, not as far as GPT-2's; it changes the top
 token on far fewer prompts; and its KL is rarely beyond the range of HF
 bf16's own differences. The two conclusions about prediction do not change:
 the reference's margin still predicts a changed top token, and the layer
-gap still does not.
+gap still does not. For Qwen both now rest on only 4 changed prompts (13
+with the official file), so their intervals are likely too narrow and
+both conclusions are weak for Qwen on their own.
 
 ## Inside the model: differences by layer
 
@@ -626,6 +640,11 @@ the fastest one's, the speeds do not show which is faster, so there is no
 confident pick: the recommender says so and lists all of them, fastest
 median first ("tie:" below). Its speeds come from one session only (see
 "Speed"). A setup with NaN results or no correctness result never passes.
+Official Qwen GGUF files are left out by default, because they hold
+different weights from the HF model and so do not compare engines; their
+numbers are in the labelled tables of `docs/gguf_provenance.md` and in
+"Every llama.cpp file type" above (`--include-different-weights` puts them
+back).
 DiffTest does not choose the limits; that is the separate threshold work.
 Pick per model for a range of example limits, from the clean speeds
 (`recommend_eval.py --bench-file benchmark-clean.json`,
@@ -634,7 +653,7 @@ Pick per model for a range of example limits, from the clean speeds
 <!-- table: recommender_clean -->
 | model | KL <= 0, top-1 >= 1 | KL <= 0.001, top-1 >= 0.95 | KL <= 0.005, top-1 >= 0.9 | KL <= 0.01, top-1 >= 0.9 | KL <= 0.03, top-1 >= 0.85 | KL <= inf, top-1 >= 0 |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | HF fp32 | llama.cpp F16 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | tie: llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) / llama.cpp Q8_0 (official GGUF, different weights) | tie: llama.cpp Q5_K_M (self-converted) / llama.cpp Q4_K_M (official GGUF, different weights) / llama.cpp Q5_K_M (official GGUF, different weights) / llama.cpp Q6_K (official GGUF, different weights) / llama.cpp Q4_K_M (self-converted) / llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) / llama.cpp Q8_0 (official GGUF, different weights) |
+| Qwen2.5-0.5B | HF fp32 | llama.cpp F16 (self-converted) | llama.cpp Q8_0 (self-converted) | llama.cpp Q8_0 (self-converted) | tie: llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) | tie: llama.cpp Q5_K_M (self-converted) / llama.cpp Q4_K_M (self-converted) / llama.cpp Q8_0 (self-converted) / llama.cpp Q6_K (self-converted) |
 | SmolLM2-360M | HF fp32 | HF fp32 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 | llama.cpp Q8_0 |
 | Granite-4.0-350M | HF fp32 | llama.cpp F16/BF16 | llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 / HF fp32 | tie: llama.cpp Q6_K / llama.cpp Q8_0 | tie: llama.cpp Q4_K_M / llama.cpp Q6_K / llama.cpp Q5_K_M / llama.cpp Q8_0 |
 | Pythia-410M | HF fp32 | llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 | tie: llama.cpp Q8_0 / llama.cpp F16/BF16 | tie: llama.cpp Q5_K_M / llama.cpp Q8_0 / llama.cpp Q6_K | tie: llama.cpp Q4_K_M / llama.cpp Q5_K_M |
