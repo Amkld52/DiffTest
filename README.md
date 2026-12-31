@@ -116,8 +116,10 @@ Qwen2.5-0.5B-Instruct, compared with HF fp32 on CPU, 21 prompts:
 - llama.cpp Q8's layer outputs differ by 4-14%, about 10,000 times the
   engine noise. On Qwen this gap is *not* explained by the 8-bit weights:
   llama.cpp's own 16-bit file of the same model is almost as far from fp32 as
-  its Q8 file (generated table in `docs/q8_error_analysis.md`). The cause of
-  that 16-bit gap is still open (`docs/qwen_16bit_gap.md`).
+  its Q8 file (generated table in `docs/q8_error_analysis.md`). The cause,
+  shown by swapping weights: the official Qwen GGUF files hold *different
+  weights* from the HF release (`docs/qwen_16bit_gap.md`). The other four
+  models' GGUFs hold the HF weights.
 - int4 changes the first generated token on roughly 3 prompts in 10.
 - Speed changes a lot between runs on a laptop, so compare speeds only over
   repeated runs (`benchmark.py --runs 3`).

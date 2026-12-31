@@ -1,0 +1,182 @@
+{
+ "Qwen/Qwen2.5-0.5B-Instruct": {
+  "models/qwen2.5-0.5b-instruct-q8_0.gguf": {
+   "norm_tensors": 49,
+   "differ": 48,
+   "unmatched": [],
+   "first_differing": [
+    "blk.0.attn_norm.weight",
+    "blk.0.ffn_norm.weight",
+    "blk.1.attn_norm.weight"
+   ]
+  },
+  "models/qwen2.5-0.5b-instruct-fp16.gguf": {
+   "norm_tensors": 49,
+   "differ": 48,
+   "unmatched": [],
+   "first_differing": [
+    "blk.0.attn_norm.weight",
+    "blk.0.ffn_norm.weight",
+    "blk.1.attn_norm.weight"
+   ]
+  },
+  "models/qwen2.5-0.5b-instruct-q6_k.gguf": {
+   "norm_tensors": 49,
+   "differ": 48,
+   "unmatched": [],
+   "first_differing": [
+    "blk.0.attn_norm.weight",
+    "blk.0.ffn_norm.weight",
+    "blk.1.attn_norm.weight"
+   ]
+  },
+  "models/qwen2.5-0.5b-instruct-q5_k_m.gguf": {
+   "norm_tensors": 49,
+   "differ": 48,
+   "unmatched": [],
+   "first_differing": [
+    "blk.0.attn_norm.weight",
+    "blk.0.ffn_norm.weight",
+    "blk.1.attn_norm.weight"
+   ]
+  },
+  "models/qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+   "norm_tensors": 49,
+   "differ": 48,
+   "unmatched": [],
+   "first_differing": [
+    "blk.0.attn_norm.weight",
+    "blk.0.ffn_norm.weight",
+    "blk.1.attn_norm.weight"
+   ]
+  }
+ },
+ "HuggingFaceTB/SmolLM2-360M-Instruct": {
+  "models/smollm2-360m-instruct-q8_0.gguf": {
+   "norm_tensors": 65,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/SmolLM2-360M-Instruct-f16.gguf": {
+   "norm_tensors": 65,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/SmolLM2-360M-Instruct-Q6_K.gguf": {
+   "norm_tensors": 65,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/SmolLM2-360M-Instruct-Q5_K_M.gguf": {
+   "norm_tensors": 65,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/SmolLM2-360M-Instruct-Q4_K_M.gguf": {
+   "norm_tensors": 65,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  }
+ },
+ "ibm-granite/granite-4.0-350m": {
+  "models/granite-4.0-350m-Q8_0.gguf": {
+   "norm_tensors": 57,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/granite-4.0-350m-bf16.gguf": {
+   "norm_tensors": 57,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/granite-4.0-350m-Q6_K.gguf": {
+   "norm_tensors": 57,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/granite-4.0-350m-Q5_K_M.gguf": {
+   "norm_tensors": 57,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/granite-4.0-350m-Q4_K_M.gguf": {
+   "norm_tensors": 57,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  }
+ },
+ "EleutherAI/pythia-410m": {
+  "models/pythia-410m.Q8_0.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/pythia-410m.f16.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/pythia-410m.Q6_K.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/pythia-410m.Q5_K_M.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/pythia-410m.Q4_K_M.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  }
+ },
+ "openai-community/gpt2-medium": {
+  "models/gpt2-medium.Q8_0.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/gpt2-medium.f16.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/gpt2-medium.Q6_K.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/gpt2-medium.Q5_K_M.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  },
+  "models/gpt2-medium.Q4_K_M.gguf": {
+   "norm_tensors": 49,
+   "differ": 0,
+   "unmatched": [],
+   "first_differing": []
+  }
+ }
+}
