@@ -723,3 +723,27 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - Fixed in `recommend()`: KeyError with mixed single-run/multi-run speed rows;
   duplicate rows silently overwritten (now refused); NaN limits (now refused).
   `docs/recommender_eval.md`.
+
+## KL is clamped at 0 (fixes the intermittent docker CI failure)
+
+- Cause: on some CI runners the tiny model's ONNX-vs-HF KLs came out at about
+  -1e-16 (float64 rounding when two distributions agree to ~16 digits), the
+  mean KL was below 0, and ONNX passed the example's "KL <= 0" step and was
+  recommended over the reference. KL cannot be negative, so a negative value
+  could make a setup look more correct than the reference.
+- Fix (`scripts/correctness.py`): `check_kl` returns 0 for values in
+  (-1e-9, 0) and raises a clear error at -1e-9 or below (not rounding).
+  Tests reproduce the bug first: a fixed pair of float32 logits one step
+  apart gave -1.25e-16 before the fix.
+- Published numbers: none changed. All 3,102 per-prompt KLs in the saved
+  real-model runs were already >= 0 (checked with the unclamped formula), and
+  `reproduce.py` matched every committed number. Changed only for the tiny
+  test model: `examples/tiny/expected/` (ONNX mean KL 4.15e-17 -> 2.52e-16,
+  per-category values and CI ends at the 1e-16 level; top-1 and token match
+  unchanged) and `tests/data/reproduce_fast.json` (ONNX mean KL 4.878e-16 ->
+  4.951e-16).
+- `examples/tiny/run_example.py`: the strict step now also accepts ONNX when
+  its clamped mean KL is exactly 0 (then it really is inside "KL <= 0", and
+  it is faster). Before, it assumed only the reference could pass.
+- An earlier note above ("Tiny-model KLs can be about -1e-17 ... left as
+  computed") is superseded by this.

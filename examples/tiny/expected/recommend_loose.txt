@@ -3,11 +3,11 @@ $ python recommend.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --g
 trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 | reference: hf fp32 cpu | limits: mean KL <= 0.001, top-1 >= 0.9
 
 Recommended: onnxruntime fp32 cpu
-  419.4 tokens/s, mean KL 0.0000, top-1 1.00, token match 1.00
+  850.3 tokens/s, mean KL 0.0000, top-1 1.00, token match 1.00
   Reason: fastest of the configurations inside every limit.
 
 Passed (fastest first):
-  onnxruntime fp32 cpu     419.4 tok/s (419.4-419.4)  mean KL 0.0000  top-1 1.00
-  hf fp32 cpu              246.0 tok/s (246.0-246.0)  mean KL 0.0000  top-1 1.00
+  onnxruntime fp32 cpu     850.3 tok/s (850.3-850.3)  mean KL 0.0000  top-1 1.00
+  hf fp32 cpu              465.7 tok/s (465.7-465.7)  mean KL 0.0000  top-1 1.00
 
 Speed measured on: CPU only; speeds from another machine can rank differently.

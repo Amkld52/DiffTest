@@ -31,9 +31,11 @@ the 21 category prompts, then scores ONNX against the reference. Expected
 output: [expected/compare.txt](expected/compare.txt). How to read it:
 
 - **mean KL** is how different the next-token probabilities are (0 =
-  identical). Here it is about 1e-17, which prints as 0.0000 or -0.0000: the
-  two engines agree to about 16 digits, and at that level float rounding can
-  even make the computed value slightly negative.
+  identical). Here it is about 1e-16, which prints as 0.0000: the two
+  engines agree to about 16 digits. At that level float rounding can make the
+  formula come out slightly below 0; KL cannot be negative, so DiffTest
+  counts such values as 0 (and stops with an error if a value is below -1e-9,
+  which rounding cannot explain).
 - **top-1** is the share of prompts whose most likely next token is the same.
   Here it is 1.00.
 - **tok match** is the share of the 16 generated tokens that are the same.
@@ -66,9 +68,11 @@ difftest recommend --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 \
     --max-mean-kl 0.001 --min-top1 0.9    # loose
 ```
 
-- **Strict limits:** only the reference itself has a KL of exactly 0, so it
-  is recommended. ONNX fails with its tiny KL shown
-  ([expected/recommend_strict.txt](expected/recommend_strict.txt)).
+- **Strict limits:** the reference always passes (KL 0 by definition).
+  Usually ONNX fails with its tiny KL shown
+  ([expected/recommend_strict.txt](expected/recommend_strict.txt)). On some
+  CPUs every ONNX value rounds to exactly 0; then ONNX passes too and, being
+  faster, is recommended, which is also a correct answer.
 - **Loose limits:** both setups pass and the faster one is recommended
   ([expected/recommend_loose.txt](expected/recommend_loose.txt), from one
   machine; the speeds on yours will differ).

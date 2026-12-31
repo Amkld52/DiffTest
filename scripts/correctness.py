@@ -39,7 +39,21 @@ def kl(ref_logits, logits):
         x = x - x.max()
         return x - np.log(np.exp(x).sum())
     lp, lq = log_softmax(ref_logits), log_softmax(logits)
-    return float(np.sum(np.exp(lp) * (lp - lq)))
+    return check_kl(float(np.sum(np.exp(lp) * (lp - lq))))
+
+
+# KL is never negative. When two distributions agree to ~16 digits, float64
+# rounding can still give a tiny negative number (about -1e-16). Below this
+# value it is not rounding any more, so something is wrong with the inputs.
+KL_ROUNDING = 1e-9
+
+
+def check_kl(value):
+    """0 for rounding-level negatives; an error for anything more negative."""
+    if value <= -KL_ROUNDING:
+        raise ValueError(f"negative KL {value:.3e}: too far below 0 to be rounding, "
+                         "check the logits")
+    return max(value, 0.0)
 
 
 def token_match(a, b):

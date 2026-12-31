@@ -69,9 +69,15 @@ def main():
     loose = difftest("recommend", *model, "--max-mean-kl", "0.001", "--min-top1", "0.9",
                      work=work)
     problems = check(work)
-    # Strict limits: only the reference itself (KL exactly 0) can pass.
-    if "Recommended: hf fp32 cpu" not in strict:
-        problems.append("strict limits should recommend the reference, hf fp32 cpu")
+    # Strict limits (KL exactly 0): the reference always passes. ONNX agrees
+    # with it to rounding, so on some CPUs its KL is exactly 0 too; then it
+    # passes as well and, being faster, is recommended. Both are correct.
+    onnx_kl = next(r["mean_kl"] for r in json.loads(
+        (work / "results" / MODEL.replace("/", "--") / "correctness.json")
+        .read_text(encoding="utf-8"))["results"] if r["config"] == "onnxruntime fp32 cpu")
+    allowed = ["hf fp32 cpu"] + (["onnxruntime fp32 cpu"] if onnx_kl == 0 else [])
+    if not any(f"Recommended: {c}" in strict for c in allowed):
+        problems.append(f"strict limits should recommend {' or '.join(allowed)}")
     # Loose limits: both setups pass; which one is faster depends on the machine.
     if loose.count("tok/s") < 2:
         problems.append("loose limits should let both setups pass")

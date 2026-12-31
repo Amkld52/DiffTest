@@ -12,7 +12,7 @@
   "token_match": 1.0
  },
  "onnxruntime fp32": {
-  "mean_kl": 4.877607467239748e-16,
+  "mean_kl": 4.950791976329632e-16,
   "max_kl": 1.0098161642321017e-15,
   "top1": 1.0,
   "token_match": 1.0
