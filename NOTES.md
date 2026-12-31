@@ -789,3 +789,21 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - A download job earlier reported success while `timeout` had killed it
   half way (the exit code came from the last command in the pipeline). The
   missing files were downloaded again with the Python exit code checked.
+
+## GGUF variants: Qwen2.5-0.5B
+
+- Collected llama.cpp F16, Q6_K, Q5_K_M, Q4_K_M (official Qwen GGUFs) on the
+  129 prompts. vs HF fp32 (`results/Qwen--Qwen2.5-0.5B-Instruct/correctness-extended.json`):
+  F16 0.0264 [0.0217, 0.0317], Q8_0 0.0298 [0.0244, 0.0357], Q6_K 0.0300
+  [0.0246, 0.0365], Q5_K_M 0.0612 [0.0508, 0.0726], Q4_K_M 0.0969
+  [0.0720, 0.1336] mean KL.
+- **llama.cpp at F16 is almost as far from fp32 as Q8.** Most of Qwen's
+  llama.cpp gap is therefore not from 8-bit weights; it is already there in
+  llama.cpp's 16-bit path. This corrects the earlier reading (Task 5 /
+  noise-floor notes) that the gap "comes from 8-bit weights, not llama.cpp's
+  maths". The reason is not measured here (see the Q8 error analysis).
+- Speeds: all seven CPU setups re-measured in one session, 2 runs each
+  (`benchmark-variants.json`; 3 runs went over the 15-minute limit). Pareto:
+  `docs/figures/pareto-qwen2.5-0.5b-variants.md/.svg`.
+- Bug fixed: `pareto.py --bench-file` also renamed the correctness file it
+  read; now only the outputs get the extra tag (test added).

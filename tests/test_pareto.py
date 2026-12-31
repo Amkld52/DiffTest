@@ -136,3 +136,22 @@ def test_table_shows_confidence_intervals_when_present():
     assert "95% bootstrap" in md
     # Without intervals the table looks exactly as before.
     assert "bootstrap" not in render_markdown("m", "r", build_points(BENCH, CORR), [], None, 3)
+
+
+def test_bench_file_option_reads_the_usual_correctness_file(tmp_path, monkeypatch):
+    # --bench-file changed the correctness file name too (it looked for
+    # correctness-extended-variants.json). Only the outputs get the extra tag.
+    import json
+
+    import pareto
+    monkeypatch.chdir(tmp_path)
+    folder = tmp_path / "results" / "m"
+    folder.mkdir(parents=True)
+    (folder / "benchmark-variants.json").write_text(json.dumps(BENCH))
+    (folder / "correctness-extended.json").write_text(json.dumps(CORR))
+    monkeypatch.setattr("sys.argv", ["pareto.py", "--model", "m", "--prompt-set", "extended",
+                                     "--bench-file", "benchmark-variants.json"])
+    pareto.main()
+    assert (folder / "pareto-extended-variants.md").exists()
+    assert (folder / "pareto-extended-variants.svg").exists()
+    assert not (folder / "pareto-extended.md").exists()   # default outputs untouched

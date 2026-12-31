@@ -239,9 +239,10 @@ def main():
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
     folder = b.results_dir()
-    tag = suffix(args.prompt_set)
+    tag = suffix(args.prompt_set)  # which correctness file to read
+    out_tag = tag  # output names; another speed file gets its own outputs
     if args.bench_file != "benchmark.json":  # keep the default outputs untouched
-        tag += "-" + Path(args.bench_file).stem.removeprefix("benchmark-")
+        out_tag += "-" + Path(args.bench_file).stem.removeprefix("benchmark-")
     try:
         bench = json.loads((folder / args.bench_file).read_text(encoding="utf-8"))
         corr = json.loads((folder / f"correctness{tag}.json").read_text(encoding="utf-8"))
@@ -254,13 +255,13 @@ def main():
     # KL at or below the noise floor counts as equal: rounding must not
     # decide which of two equally correct setups is the better trade-off.
     front = pareto_front(points, tolerance=floor or 0.0)
-    (folder / f"pareto{tag}.md").write_text(
+    (folder / f"pareto{out_tag}.md").write_text(
         render_markdown(b.MODEL, corr["reference"], points, front, floor,
                         bench.get("runs", 1)), encoding="utf-8")
-    (folder / f"pareto{tag}.svg").write_text(render_svg(b.MODEL, points, front, floor),
+    (folder / f"pareto{out_tag}.svg").write_text(render_svg(b.MODEL, points, front, floor),
                                        encoding="utf-8")
-    print((folder / f"pareto{tag}.md").read_text(encoding="utf-8"))
-    print(f"saved {folder / f'pareto{tag}.md'} and {folder / f'pareto{tag}.svg'}")
+    print((folder / f"pareto{out_tag}.md").read_text(encoding="utf-8"))
+    print(f"saved {folder / f'pareto{out_tag}.md'} and {folder / f'pareto{out_tag}.svg'}")
 
 
 if __name__ == "__main__":
