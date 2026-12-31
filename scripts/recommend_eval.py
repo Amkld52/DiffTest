@@ -32,10 +32,10 @@ LIMITS = [(0.0, 1.0), (1e-3, 0.95), (0.005, 0.9), (0.01, 0.9), (0.03, 0.85),
 OUT = Path("docs/figures/recommender_eval.json")
 
 
-def load(model_id):
+def load(model_id, bench_file="benchmark.json"):
     b.use_model(model_id, "")
     folder = b.results_dir()
-    bench = json.loads((folder / "benchmark.json").read_text(encoding="utf-8"))
+    bench = json.loads((folder / bench_file).read_text(encoding="utf-8"))
     corr = json.loads((folder / "correctness-extended.json").read_text(encoding="utf-8"))
     return bench, corr
 
@@ -51,7 +51,21 @@ def expected_pick(bench, corr, max_kl, min_top1):
 
 
 def main():
-    data = {short: load(model_id) for model_id, short in MODELS}
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bench-file", default="benchmark.json",
+                        help="speed file per model; benchmark-variants.json also covers "
+                             "the extra GGUF setups (models without it are skipped)")
+    args = parser.parse_args()
+    out_path = OUT if args.bench_file == "benchmark.json" else \
+        OUT.with_name(f"recommender_eval_{Path(args.bench_file).stem.removeprefix('benchmark-')}.json")
+    data = {}
+    for model_id, short in MODELS:
+        b.use_model(model_id, "")
+        if not (b.results_dir() / args.bench_file).exists():
+            print(f"skip {short}: no {args.bench_file}")
+            continue
+        data[short] = load(model_id, args.bench_file)
     result = {"limits": [list(lim) for lim in LIMITS], "picks": {}, "agree": True,
               "leave_one_out": {}}
     for short, (bench, corr) in data.items():
@@ -81,7 +95,7 @@ def main():
                          "q8": {"mean_kl": q8[held_out]["mean_kl"],
                                 "top1": q8[held_out]["top1"]}}
         result["leave_one_out"][held_out] = out
-    OUT.write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
+    out_path.write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
     print(f"recommender agrees with the raw-data pick in every case: {result['agree']}")
     for short, rows in result["picks"].items():
         print(f"  {short:<18}" + "  ".join(f"[KL<={r['max_mean_kl']:g}, top1>={r['min_top1']:g}]"
@@ -90,7 +104,7 @@ def main():
         print(f"  leave out {short:<18}" + "  ".join(
             f"{name}: KL<={v['max_mean_kl']:.4f}, top1>={v['min_top1']:.2f} -> {v['pick']}"
             f" (Q8 {'passes' if v['q8_passes'] else 'fails'})" for name, v in out.items()))
-    print(f"saved {OUT}")
+    print(f"saved {out_path}")
 
 
 if __name__ == "__main__":

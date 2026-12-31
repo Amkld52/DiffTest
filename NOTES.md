@@ -847,3 +847,14 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   - GPT-2: the output head is Q6_K in all of Q6_K, Q5_K_M and Q4_K_M. That fits
     the plateau if the head dominates, but Pythia has the same layout and its
     KL keeps growing (0.011, 0.019, 0.055). Hypothesis only, not tested.
+
+## Recommender on the extended setups
+
+- `recommend_eval.py --bench-file benchmark-variants.json` ->
+  `docs/figures/recommender_eval_variants.json`: four models (SmolLM2 has no
+  variant runs), seven CPU setups each, six example limit pairs. Every pick
+  agrees with the answer worked out from the raw numbers. With 16-bit GGUFs
+  available, tight limits often pick llama.cpp F16/BF16 (faster than HF fp32,
+  near-exact on Granite, Pythia and GPT-2); with no limit the fastest file wins
+  (Q5_K_M on Qwen and Granite, Q6_K on Pythia, Q4_K_M on GPT-2).
+  `docs/figures/recommender_eval.json` (original three setups) is unchanged.
