@@ -96,12 +96,43 @@ def summarise(kls, top1, match):
             "token_match_ci": bootstrap_ci(match)}
 
 
+def check_tokens(ref, prompt_set):
+    """Token-id check for every saved llama.cpp and ONNX setup, against the
+    reference's HF tokenizer, before any metric is computed. Reports; does
+    not exclude anything (a reported prompt can then be left out on purpose)."""
+    from difftest.tokcheck import compare as compare_tokens
+    from difftest.tokcheck import gguf_tokenizer, hf_tokenizer
+    prompts = [r.prompt for r in ref.records]
+    reference_tok = hf_tokenizer(b.MODEL)
+    found = {}
+    for label, (stack, _) in b.CONFIGS.items():
+        if stack not in ("llamacpp", "onnx"):
+            continue
+        try:
+            run = load_run(run_dir(label, prompt_set))
+        except FileNotFoundError:
+            continue
+        if stack == "llamacpp":
+            other = gguf_tokenizer(b.gguf_file(label)[0])
+        else:  # the ONNX runner tokenizes with HF at the exported model commit
+            other = hf_tokenizer(b.MODEL, revision=run.info["model_version"])
+        bad = compare_tokens(reference_tok, other, prompts)
+        found[label] = [{"prompt": m.prompt, "first_difference": m.first_difference}
+                        for m in bad]
+        print(f"tokens {label:<22}{len(bad)} of {len(prompts)} prompts differ"
+              + (f"  e.g. {bad[0].prompt[:50]!r}" if bad else ""))
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser()
     b.add_model_args(parser)
     add_prompt_set_arg(parser)
     parser.add_argument("--reference", default=REFERENCE,
                         help="configuration the others are compared with (HF fp32)")
+    parser.add_argument("--check-tokens", action="store_true",
+                        help="before any metric, check that each llama.cpp/ONNX setup's "
+                             "tokenizer gives the reference's token ids on every prompt")
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
     reference = args.reference
@@ -110,6 +141,7 @@ def main():
     except FileNotFoundError:
         sys.exit(f"no saved reference run: python scripts/collect_runs.py "
                  f'--only "{reference}" --prompt-set {args.prompt_set}')
+    token_mismatches = check_tokens(ref, args.prompt_set) if args.check_tokens else None
     results = []
     for label in b.CONFIGS:
         if label == reference:
@@ -142,7 +174,9 @@ def main():
                    "reference_version": ref.info["model_version"],
                    "prompt_set": args.prompt_set,
                    "prompts": len(ref.records), "new_tokens": n_new,
-                   "results": results}, f, indent=2)
+                   "results": results,
+                   **({"token_mismatches": token_mismatches}
+                      if token_mismatches is not None else {})}, f, indent=2)
     print(f"\nsaved {out_path}")
 
 

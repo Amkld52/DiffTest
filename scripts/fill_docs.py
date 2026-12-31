@@ -136,7 +136,42 @@ def gguf_weight_check():
     return table(["model", "GGUF file", "norm tensors", "differ from HF", "result"], rows)
 
 
-TABLES = {"q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
+def token_check_summary():
+    """Mismatching prompts per tokenizer, all models."""
+    d = read("token_check.json")
+    rows = []
+    for model, files in d["models"].items():
+        for name, r in files.items():
+            n = "missing" if r.get("missing") else f"{r['mismatches']} of {d['prompts']}"
+            rows.append([model, name, n])
+    return table(["model", "tokenizer compared with HF", "prompts that differ"], rows)
+
+
+def token_check_details():
+    """The exact prompts that differ (all of them for files with few; a
+    summary for files where every prompt differs)."""
+    d = read("token_check.json")
+    rows = []
+    for model, files in d["models"].items():
+        for name, r in files.items():
+            found = r.get("prompts", [])
+            if not found:
+                continue
+            if len(found) <= 5:
+                for m in found:
+                    i = m["first_difference"]
+                    rows.append([model, name, repr(m["prompt"]), i,
+                                 f"HF {m['reference_ids'][i:i + 3]} vs {m['other_ids'][i:i + 3]}"])
+            else:
+                at = sorted({m["first_difference"] for m in found})
+                rows.append([model, name, f"all {len(found)} prompts",
+                             f"positions {at[:5]}", "see docs/figures/token_check.json"])
+    return table(["model", "tokenizer", "prompt", "first differing token",
+                  "ids from there (HF vs other)"], rows)
+
+
+TABLES = {"token_check_summary": token_check_summary, "token_check_details": token_check_details,
+          "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
           "qwen_gap_tests": qwen_gap_tests, "gguf_weight_check": gguf_weight_check}
 
 
