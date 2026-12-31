@@ -1,5 +1,11 @@
 # Two more model families: Pythia-410M and GPT-2 Medium
 
+> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
+> from the official Qwen GGUF files, which hold different weights from the HF
+> model they are compared with. Those numbers measure the weight difference
+> plus the engine, not the engine alone. Files made from the HF weights, and
+> what changes with them: `docs/gguf_provenance.md`.
+
 Families four and five, run with the same 129 prompts, setups, reference
 (HF fp32 on CPU) and method as `docs/three_models.md`. Both have a different
 architecture from the first three (GPT-NeoX and GPT-2, not Llama-style).

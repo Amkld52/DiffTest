@@ -1,5 +1,11 @@
 # How many prompts are enough?
 
+> **Qwen note (added later).** Every Qwen llama.cpp number on this page comes
+> from the official Qwen GGUF files, which hold different weights from the HF
+> model they are compared with. Those numbers measure the weight difference
+> plus the engine, not the engine alone. Files made from the HF weights, and
+> what changes with them: `docs/gguf_provenance.md`.
+
 Source: `docs/figures/sample_size.json` and `docs/figures/sample-size.svg`,
 from `scripts/sample_size.py`. Data and statistics only.
 

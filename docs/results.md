@@ -93,7 +93,7 @@ cross-checked against `results/<model>/correctness-extended.json`).
 <!-- table: main_results -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | llama.cpp Q8_0 | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
 | Qwen2.5-0.5B | HF bf16 | 0.00177 [0.00142, 0.0022] | 0.98 [0.95, 1] | 0.82 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 2.35e-11 [1.62e-11, 3.39e-11] | 1 [1, 1] | 1 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.00319 [0.00261, 0.00388] | 0.94 [0.89, 0.98] | 0.74 |
@@ -119,9 +119,10 @@ time limit (`docs/more_models.md`).
   fp32 is several orders of magnitude closer to HF fp32 than any lower
   precision, with every top token the same, on all five models.
 - **llama.cpp Q8_0 changes outputs, by an amount that depends on the
-  model.** Qwen and GPT-2 are the furthest off and cannot be told apart
-  from each other; SmolLM2, Granite and Pythia are much closer (paired
-  comparisons below).
+  model.** GPT-2 is the furthest off. Qwen's official Q8_0 file is as far
+  off as GPT-2, but that file holds different weights; a Q8_0 made from the
+  HF weights puts Qwen among SmolLM2, Granite and Pythia (table "Every
+  llama.cpp file type"; `docs/gguf_provenance.md`).
 - **bf16 is usually closer to fp32 than Q8_0, but not always.** On Qwen,
   SmolLM2 and Granite, Q8_0 is further off than bf16; on Pythia, bf16 is
   further off. So "16-bit is safer than 8-bit" does not hold for every
@@ -140,12 +141,16 @@ other GGUFs were skipped because of the token mismatch in Limitations.
 <!-- table: all_setups -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
+| Qwen2.5-0.5B | llama.cpp F16/BF16 (official GGUF, different weights) | 0.0264 [0.0217, 0.0317] | 0.91 [0.86, 0.96] | 0.52 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q6_K (official GGUF, different weights) | 0.03 [0.0246, 0.0365] | 0.91 [0.85, 0.95] | 0.53 |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (official GGUF, different weights) | 0.0612 [0.0508, 0.0726] | 0.85 [0.79, 0.91] | 0.43 |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (official GGUF, different weights) | 0.0969 [0.072, 0.134] | 0.81 [0.74, 0.88] | 0.41 |
 | Qwen2.5-0.5B | llama.cpp F16 (self-converted) | 5.65e-06 [4.21e-06, 7.41e-06] | 0.99 [0.98, 1] | 0.99 |
-| Qwen2.5-0.5B | llama.cpp F16/BF16 | 0.0264 [0.0217, 0.0317] | 0.91 [0.86, 0.96] | 0.52 |
-| Qwen2.5-0.5B | llama.cpp Q8_0 | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
-| Qwen2.5-0.5B | llama.cpp Q6_K | 0.03 [0.0246, 0.0365] | 0.91 [0.85, 0.95] | 0.53 |
-| Qwen2.5-0.5B | llama.cpp Q5_K_M | 0.0612 [0.0508, 0.0726] | 0.85 [0.79, 0.91] | 0.43 |
-| Qwen2.5-0.5B | llama.cpp Q4_K_M | 0.0969 [0.072, 0.134] | 0.81 [0.74, 0.88] | 0.41 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (self-converted) | 0.00407 [0.00339, 0.00487] | 0.97 [0.94, 0.99] | 0.77 |
+| Qwen2.5-0.5B | llama.cpp Q6_K (self-converted) | 0.0156 [0.0133, 0.0182] | 0.94 [0.89, 0.98] | 0.64 |
+| Qwen2.5-0.5B | llama.cpp Q5_K_M (self-converted) | 0.0507 [0.0402, 0.0625] | 0.89 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q4_K_M (self-converted) | 0.0666 [0.0571, 0.077] | 0.89 [0.84, 0.95] | 0.45 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 2.35e-11 [1.62e-11, 3.39e-11] | 1 [1, 1] | 1 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.00319 [0.00261, 0.00388] | 0.94 [0.89, 0.98] | 0.74 |
 | SmolLM2-360M | ONNX Runtime fp32 | 4.27e-12 [3.6e-12, 4.99e-12] | 1 [1, 1] | 1 |
@@ -196,7 +201,7 @@ but that guide is untested.
 | HF fp16 (GPU) | 3.38e-05 [2.03e-05, 5.04e-05] | 1 [1, 1] | 1 |
 | HF int8 (GPU) | 0.0144 [0.0099, 0.0194] | 0.9 [0.76, 1] | 0.63 |
 | HF int4 (GPU) | 0.343 [0.234, 0.463] | 0.71 [0.52, 0.9] | 0.31 |
-| llama.cpp Q8_0 | 0.0332 [0.0183, 0.0538] | 0.9 [0.76, 1] | 0.58 |
+| llama.cpp Q8_0 (official GGUF, different weights) | 0.0332 [0.0183, 0.0538] | 0.9 [0.76, 1] | 0.58 |
 | ONNX Runtime fp32 | 1.63e-11 [9.98e-12, 2.41e-11] | 1 [1, 1] | 1 |
 <!-- /table -->
 
@@ -211,7 +216,7 @@ Source: `docs/figures/results_summary.json`: `per_category` and
 Extended set:
 
 <!-- table: categories_129 -->
-| category | Qwen2.5-0.5B | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
+| category | Qwen2.5-0.5B (official GGUF, different weights) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
 |---|---|---|---|---|---|
 | english | 0.0338 [0.0187, 0.054] | 0.00272 [0.00191, 0.00358] | 0.00991 [0.00343, 0.0212] | 0.00229 [0.00173, 0.00307] | 0.03 [0.0241, 0.0358] |
 | code | 0.0153 [0.00822, 0.0239] | 0.00401 [0.0016, 0.00725] | 0.00493 [0.00281, 0.00746] | 0.00163 [0.00106, 0.00233] | 0.0174 [0.00923, 0.0286] |
@@ -226,7 +231,7 @@ Extended set:
 Varied set:
 
 <!-- table: categories_varied -->
-| category | Qwen2.5-0.5B | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
+| category | Qwen2.5-0.5B (official GGUF, different weights) | SmolLM2-360M | Granite-4.0-350M | Pythia-410M | GPT-2-Medium |
 |---|---|---|---|---|---|
 | long | 0.0129 [0.00986, 0.0163] | 0.00269 [0.00218, 0.00322] | 0.0032 [0.00229, 0.0042] | 0.0016 [0.00113, 0.00219] | 0.0288 [0.0183, 0.0426] |
 | instruction | 0.029 [0.0188, 0.042] | 0.00592 [0.00422, 0.00781] | 0.00699 [0.00483, 0.00945] | 0.0028 [0.00152, 0.00496] | 0.0242 [0.0195, 0.0291] |
@@ -261,10 +266,10 @@ between two models, with a paired bootstrap CI:
 <!-- table: pairwise_models -->
 | models (first minus second) | difference in mean KL | 95% CI | excludes 0 |
 |---|---|---|---|
-| Qwen2.5-0.5B - SmolLM2-360M | 0.0266 | [0.0213, 0.0324] | yes |
-| Qwen2.5-0.5B - Granite-4.0-350M | 0.0242 | [0.0185, 0.0303] | yes |
-| Qwen2.5-0.5B - Pythia-410M | 0.0282 | [0.0228, 0.0341] | yes |
-| Qwen2.5-0.5B - GPT-2-Medium | 0.00452 | [-0.00143, 0.0109] | no |
+| Qwen2.5-0.5B (official GGUF, different weights) - SmolLM2-360M | 0.0266 | [0.0213, 0.0324] | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) - Granite-4.0-350M | 0.0242 | [0.0185, 0.0303] | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) - Pythia-410M | 0.0282 | [0.0228, 0.0341] | yes |
+| Qwen2.5-0.5B (official GGUF, different weights) - GPT-2-Medium | 0.00452 | [-0.00143, 0.0109] | no |
 | SmolLM2-360M - Granite-4.0-350M | -0.00235 | [-0.00457, -0.000713] | yes |
 | SmolLM2-360M - Pythia-410M | 0.00156 | [0.000949, 0.00228] | yes |
 | SmolLM2-360M - GPT-2-Medium | -0.0221 | [-0.0253, -0.019] | yes |
@@ -273,14 +278,16 @@ between two models, with a paired bootstrap CI:
 | Pythia-410M - GPT-2-Medium | -0.0236 | [-0.0268, -0.0206] | yes |
 <!-- /table -->
 
-Qwen vs GPT-2 is the only pair whose interval contains 0.
+Qwen vs GPT-2 is the only pair whose interval contains 0. Every Qwen entry
+here uses the official Q8_0 file (different weights), so the pairs with Qwen
+do not compare quantisation between models.
 
 **(b) Where generated text first differs (Q8_0):**
 
 <!-- table: divergence -->
 | model | share: all 16 tokens identical | share: differs at token 0 | median first differing token | share of later tokens still matching |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | 0.23 | 0.1 | 4 | 0.095 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 0.23 | 0.1 | 4 | 0.095 |
 | SmolLM2-360M | 0.55 | 0.062 | 6 | 0.088 |
 | Granite-4.0-350M | 0.61 | 0.039 | 4 | 0.12 |
 | Pythia-410M | 0.67 | 0.0078 | 6 | 0.21 |
@@ -296,7 +303,7 @@ layer gap) than one whose top token did not; 0.5 is no signal.
 <!-- table: margin_auc -->
 | model | prompts whose top token changed | AUC: small reference margin | AUC: mean layer gap | AUC: last layer gap | median margin (changed) | median margin (unchanged) |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | 13 | 0.85 | 0.57 | 0.54 | 0.0205 | 0.287 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 13 | 0.85 | 0.57 | 0.54 | 0.0205 | 0.287 |
 | SmolLM2-360M | 8 | 0.9 | 0.44 | 0.46 | 0.0198 | 0.352 |
 | Granite-4.0-350M | 5 | 0.94 | 0.54 | 0.78 | 0.0193 | 0.283 |
 | Pythia-410M | 1 | 0.95 | 0.63 | 0.73 | 0.00364 | 0.0685 |
@@ -322,7 +329,10 @@ extended set, last prompt token).
 ![Mean relative L2 from HF fp32 at every layer, three setups, five models](figures/layer-gap.svg)
 
 The setups sit at separate levels on every model, with ONNX fp32 far below
-the others (GPT-2 has no bf16 line). Q8_0's gap appears in the first layer
+the others (GPT-2 has no bf16 line). Qwen's Q8_0 line in this figure comes
+from the official GGUF (different weights); with a Q8_0 made from the HF
+weights Qwen's layer gap is much smaller (generated table in
+`docs/gguf_provenance.md`, "Layer drift"). Q8_0's gap appears in the first layer
 or the first few layers, and then stays roughly level. (Qwen2.5-1.5B with a
 bf16 reference looks like Qwen2.5-0.5B: `docs/layers_1.5b.md`.)
 
@@ -383,7 +393,7 @@ Sources: `docs/figures/sample_size.json` (300 random subsets per size) and
 <!-- table: prompt_count -->
 | model | Q8_0 mean KL (129) | CI width / mean at 129 | prompts until CI width / mean <= 0.5 | prompts until Q8_0-vs-bf16 order is stable |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | 0.0298 | 0.37 | 80 | 10 |
+| Qwen2.5-0.5B (official GGUF, different weights) | 0.0298 | 0.37 | 80 | 10 |
 | SmolLM2-360M | 0.00319 | 0.41 | 100 | 10 |
 | Granite-4.0-350M | 0.00554 | 0.66 | not reached | 10 |
 | Pythia-410M | 0.00162 | 0.27 | 40 | 10 |
@@ -453,7 +463,7 @@ Pick per model for a range of example limits (`docs/figures/recommender_eval.jso
 <!-- table: recommender -->
 | model | KL <= 0, top-1 >= 1 | KL <= 0.001, top-1 >= 0.95 | KL <= 0.005, top-1 >= 0.9 | KL <= 0.01, top-1 >= 0.9 | KL <= 0.03, top-1 >= 0.85 | KL <= inf, top-1 >= 0 |
 |---|---|---|---|---|---|---|
-| Qwen2.5-0.5B | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
+| Qwen2.5-0.5B (official GGUF, different weights) | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
 | SmolLM2-360M | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
 | Granite-4.0-350M | hf fp32 cpu | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |
 | Pythia-410M | hf fp32 cpu | hf fp32 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu | llama.cpp q8 cpu |

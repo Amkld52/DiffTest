@@ -82,6 +82,11 @@ CONFIGS = {
     # GGUF converted from the HF weights here with llama.cpp's own script
     # (docs/qwen_16bit_gap.md); only listed for models that have such a file.
     "llama.cpp f16 selfconv cpu": ("llamacpp", {"variant": "f16_selfconv"}),
+    # The same file quantized here by llama.cpp's own quantizer (quantize_gguf.py).
+    "llama.cpp q8 selfconv cpu": ("llamacpp", {"variant": "q8_0_selfconv"}),
+    "llama.cpp q6_k selfconv cpu": ("llamacpp", {"variant": "q6_k_selfconv"}),
+    "llama.cpp q5_k_m selfconv cpu": ("llamacpp", {"variant": "q5_k_m_selfconv"}),
+    "llama.cpp q4_k_m selfconv cpu": ("llamacpp", {"variant": "q4_k_m_selfconv"}),
 }
 
 # model -> variant -> (GGUF file, precision as stored in the file). Sources:
@@ -94,7 +99,11 @@ GGUF_VARIANTS = {
         "q6_k": ("models/qwen2.5-0.5b-instruct-q6_k.gguf", "q6_k"),
         "q5_k_m": ("models/qwen2.5-0.5b-instruct-q5_k_m.gguf", "q5_k_m"),
         "q4_k_m": ("models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "q4_k_m"),
-        "f16_selfconv": ("models/qwen2.5-0.5b-instruct-f16-selfconv.gguf", "f16")},
+        "f16_selfconv": ("models/qwen2.5-0.5b-instruct-f16-selfconv.gguf", "f16"),
+        "q8_0_selfconv": ("models/qwen2.5-0.5b-instruct-q8_0-selfconv.gguf", "q8_0"),
+        "q6_k_selfconv": ("models/qwen2.5-0.5b-instruct-q6_k-selfconv.gguf", "q6_k"),
+        "q5_k_m_selfconv": ("models/qwen2.5-0.5b-instruct-q5_k_m-selfconv.gguf", "q5_k_m"),
+        "q4_k_m_selfconv": ("models/qwen2.5-0.5b-instruct-q4_k_m-selfconv.gguf", "q4_k_m")},
     "HuggingFaceTB/SmolLM2-360M-Instruct": {
         "f16": ("models/SmolLM2-360M-Instruct-f16.gguf", "f16"),
         "q6_k": ("models/SmolLM2-360M-Instruct-Q6_K.gguf", "q6_k"),

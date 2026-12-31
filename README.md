@@ -110,7 +110,7 @@ Five models on CPU, compared with HF fp32, extended prompt set:
 <!-- table: main_results -->
 | model | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
 |---|---|---|---|---|
-| Qwen2.5-0.5B | llama.cpp Q8_0 | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
+| Qwen2.5-0.5B | llama.cpp Q8_0 (official GGUF, different weights) | 0.0298 [0.0244, 0.0357] | 0.9 [0.84, 0.95] | 0.51 |
 | Qwen2.5-0.5B | HF bf16 | 0.00177 [0.00142, 0.0022] | 0.98 [0.95, 1] | 0.82 |
 | Qwen2.5-0.5B | ONNX Runtime fp32 | 2.35e-11 [1.62e-11, 3.39e-11] | 1 [1, 1] | 1 |
 | SmolLM2-360M | llama.cpp Q8_0 | 0.00319 [0.00261, 0.00388] | 0.94 [0.89, 0.98] | 0.74 |
@@ -135,7 +135,7 @@ Qwen2.5-0.5B-Instruct including the GPU setups (first 21 prompts only):
 | HF fp16 (GPU) | 3.38e-05 [2.03e-05, 5.04e-05] | 1 [1, 1] | 1 |
 | HF int8 (GPU) | 0.0144 [0.0099, 0.0194] | 0.9 [0.76, 1] | 0.63 |
 | HF int4 (GPU) | 0.343 [0.234, 0.463] | 0.71 [0.52, 0.9] | 0.31 |
-| llama.cpp Q8_0 | 0.0332 [0.0183, 0.0538] | 0.9 [0.76, 1] | 0.58 |
+| llama.cpp Q8_0 (official GGUF, different weights) | 0.0332 [0.0183, 0.0538] | 0.9 [0.76, 1] | 0.58 |
 | ONNX Runtime fp32 | 1.63e-11 [9.98e-12, 2.41e-11] | 1 [1, 1] | 1 |
 <!-- /table -->
 
@@ -145,8 +145,10 @@ Qwen2.5-0.5B-Instruct including the GPU setups (first 21 prompts only):
 - How far llama.cpp Q8_0 is from fp32 depends strongly on the model. On Qwen
   the gap is *not* explained by the 8-bit weights: the official Qwen GGUF
   files hold *different weights* from the HF release, shown by swapping
-  weights ([docs/qwen_16bit_gap.md](docs/qwen_16bit_gap.md)). The other four
-  models' GGUFs hold the HF weights.
+  weights ([docs/qwen_16bit_gap.md](docs/qwen_16bit_gap.md)). Files made here
+  from the HF weights put Qwen's Q8_0 among the closer models; every file of
+  the other four models holds the HF weights
+  ([docs/gguf_provenance.md](docs/gguf_provenance.md)).
 - int4 is further from fp32 than any other setup measured.
 - Speed changes between runs and sessions on a laptop, so speeds are
   compared only over repeated runs (`benchmark.py --runs 5`,

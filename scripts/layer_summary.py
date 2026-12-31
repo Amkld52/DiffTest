@@ -6,8 +6,11 @@ key, which is after the final norm), plus where along the depth it peaks.
 
 Usage: python scripts/layer_summary.py results/layer_compare.csv \\
            results/layer_compare_0.5b_bf16.csv results/layer_compare_1.5b_bf16.csv
+       python scripts/layer_summary.py --out docs/figures/layer_drift.json LABEL=CSV ...
+           (also writes the summaries to a JSON file, one entry per LABEL)
 """
 import csv
+import json
 import sys
 from collections import defaultdict
 
@@ -32,10 +35,21 @@ def summarise(path):
 
 
 def main():
-    paths = sys.argv[1:]
-    if not paths:
+    args = sys.argv[1:]
+    out = None
+    if args[:1] == ["--out"]:
+        out, args = args[1], args[2:]
+    if not args:
         sys.exit(__doc__)
-    results = {p: summarise(p) for p in paths}
+    # Each argument is CSV or LABEL=CSV; the label names the row.
+    paths = dict(a.split("=", 1) if "=" in a else (a, a) for a in args)
+    results = {label: summarise(p) for label, p in paths.items()}
+    if out:
+        data = {label: {"source": paths[label], "layers": n, "per_category": by_cat,
+                        "all": overall, "peak_layer": peak}
+                for label, (by_cat, overall, peak, n) in results.items()}
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1)
     cats = list(next(iter(results.values()))[0])
     print("| file | layers | " + " | ".join(cats) + " | all | peak layer |")
     print("|---|---|" + "---|" * len(cats) + "---|---|")

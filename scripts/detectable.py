@@ -26,11 +26,14 @@ from difftest.collect import load_run
 MODELS = ["Qwen/Qwen2.5-0.5B-Instruct", "HuggingFaceTB/SmolLM2-360M-Instruct",
           "ibm-granite/granite-4.0-350m", "EleutherAI/pythia-410m",
           "openai-community/gpt2-medium"]
-SETUPS = ["llama.cpp f16 cpu", "llama.cpp q8 cpu", "llama.cpp q6_k cpu",
-          "llama.cpp q5_k_m cpu", "llama.cpp q4_k_m cpu", "onnxruntime fp32 cpu"]
-PAIRS = [("llama.cpp q8 cpu", "llama.cpp f16 cpu"), ("llama.cpp q6_k cpu", "llama.cpp q8 cpu"),
-         ("llama.cpp q5_k_m cpu", "llama.cpp q6_k cpu"),
-         ("llama.cpp q4_k_m cpu", "llama.cpp q5_k_m cpu")]
+KINDS = ["f16", "q8", "q6_k", "q5_k_m", "q4_k_m"]
+# Published files, then (Qwen only) the files converted and quantized here.
+SETUPS = ([f"llama.cpp {k} cpu" for k in KINDS] + ["onnxruntime fp32 cpu"]
+          + [f"llama.cpp {k} selfconv cpu" for k in KINDS])
+# Each file type minus the next higher precision.
+NEIGHBOURS = [("q8", "f16"), ("q6_k", "q8"), ("q5_k_m", "q6_k"), ("q4_k_m", "q5_k_m")]
+PAIRS = ([(f"llama.cpp {a} cpu", f"llama.cpp {b} cpu") for a, b in NEIGHBOURS]
+         + [(f"llama.cpp {a} selfconv cpu", f"llama.cpp {b} selfconv cpu") for a, b in NEIGHBOURS])
 NAME = "detectable.json"  # written to docs/figures/ unless another folder is given
 
 

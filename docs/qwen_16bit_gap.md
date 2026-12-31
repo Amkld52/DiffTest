@@ -214,7 +214,9 @@ official or community-made, matches.
   a statement about quantisation. Qwen's large llama.cpp KL comes mostly
   from the weights.
 - **The other four models:** their GGUFs' norm weights equal HF's exactly
-  (table above).
+  (table above), and a full tensor check finds the HF weights in every file
+  (`docs/gguf_provenance.md`, which also lists every result that used an
+  official Qwen file).
 - **llama.cpp itself is not the cause** of Qwen's gap: with weights converted
   from the HF release it is as close to HF as on the other models.
 
