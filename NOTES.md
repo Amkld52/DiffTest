@@ -830,3 +830,20 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
 - As on Granite, the 16-bit file is near fp32, so Q8's gap is quantisation.
   Speeds (2 runs): Q6_K 37.2, Q5_K_M 36.0, Q8 31.6, Q4_K_M 31.8, F16 23.9,
   HF fp32 12.8 tok/s.
+
+## GGUF variants: GPT-2 Medium, and what the files really contain
+
+- mradermacher GGUFs, 129 prompts, vs HF fp32
+  (`results/openai-community--gpt2-medium/correctness-extended.json`): F16 about
+  2e-6, Q8_0 0.0253 [0.0222, 0.0285], Q6_K 0.259 [0.228, 0.292], Q5_K_M 0.261
+  [0.230, 0.294], Q4_K_M 0.263 [0.230, 0.298] mean KL. Q6_K, Q5_K_M and Q4_K_M
+  are about equal and 10x Q8_0: the error does not fall with more bits.
+- `scripts/gguf_tensor_types.py` -> `docs/figures/gguf_tensor_types.json` (needs
+  `pip install gguf`): the tensor types inside every file used. A file's name
+  does not say what it holds:
+  - Qwen "Q6_K" is mostly Q8_0 (146 of 170 weight tensors), which is why its KL
+    equals Q8_0's. Qwen "Q5_K_M"/"Q4_K_M" are mostly legacy Q5_1/Q5_0 (133),
+    with 12 K-quant tensors.
+  - GPT-2: the output head is Q6_K in all of Q6_K, Q5_K_M and Q4_K_M. That fits
+    the plateau if the head dominates, but Pythia has the same layout and its
+    KL keeps growing (0.011, 0.019, 0.055). Hypothesis only, not tested.

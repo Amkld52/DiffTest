@@ -1,0 +1,205 @@
+{
+ "Qwen/Qwen2.5-0.5B-Instruct": {
+  "q8_0": {
+   "file": "models/qwen2.5-0.5b-instruct-q8_0.gguf",
+   "counts": {
+    "Q8_0": 170,
+    "F32": 121
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q8_0"
+  },
+  "f16": {
+   "file": "models/qwen2.5-0.5b-instruct-fp16.gguf",
+   "counts": {
+    "F16": 170,
+    "F32": 121
+   },
+   "output.weight": "F16",
+   "token_embd.weight": "F16"
+  },
+  "q6_k": {
+   "file": "models/qwen2.5-0.5b-instruct-q6_k.gguf",
+   "counts": {
+    "Q8_0": 146,
+    "F32": 121,
+    "Q6_K": 24
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q8_0"
+  },
+  "q5_k_m": {
+   "file": "models/qwen2.5-0.5b-instruct-q5_k_m.gguf",
+   "counts": {
+    "Q8_0": 13,
+    "Q5_1": 133,
+    "F32": 121,
+    "Q6_K": 12,
+    "Q5_K": 12
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q5_1"
+  },
+  "q4_k_m": {
+   "file": "models/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+   "counts": {
+    "Q8_0": 13,
+    "Q5_0": 133,
+    "F32": 121,
+    "Q6_K": 12,
+    "Q4_K": 12
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q5_0"
+  }
+ },
+ "ibm-granite/granite-4.0-350m": {
+  "q8_0": {
+   "file": "models/granite-4.0-350m-Q8_0.gguf",
+   "counts": {
+    "F32": 57,
+    "Q8_0": 197
+   },
+   "output.weight": "(tied to token_embd)",
+   "token_embd.weight": "Q8_0"
+  },
+  "f16": {
+   "file": "models/granite-4.0-350m-bf16.gguf",
+   "counts": {
+    "BF16": 197,
+    "F32": 57
+   },
+   "output.weight": "(tied to token_embd)",
+   "token_embd.weight": "BF16"
+  },
+  "q6_k": {
+   "file": "models/granite-4.0-350m-Q6_K.gguf",
+   "counts": {
+    "F32": 57,
+    "Q6_K": 197
+   },
+   "output.weight": "(tied to token_embd)",
+   "token_embd.weight": "Q6_K"
+  },
+  "q5_k_m": {
+   "file": "models/granite-4.0-350m-Q5_K_M.gguf",
+   "counts": {
+    "F32": 57,
+    "Q6_K": 29,
+    "Q5_K": 168
+   },
+   "output.weight": "(tied to token_embd)",
+   "token_embd.weight": "Q6_K"
+  },
+  "q4_k_m": {
+   "file": "models/granite-4.0-350m-Q4_K_M.gguf",
+   "counts": {
+    "F32": 57,
+    "Q6_K": 29,
+    "Q4_K": 168
+   },
+   "output.weight": "(tied to token_embd)",
+   "token_embd.weight": "Q6_K"
+  }
+ },
+ "EleutherAI/pythia-410m": {
+  "q8_0": {
+   "file": "models/pythia-410m.Q8_0.gguf",
+   "counts": {
+    "Q8_0": 98,
+    "F32": 194
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q8_0"
+  },
+  "f16": {
+   "file": "models/pythia-410m.f16.gguf",
+   "counts": {
+    "F16": 98,
+    "F32": 194
+   },
+   "output.weight": "F16",
+   "token_embd.weight": "F16"
+  },
+  "q6_k": {
+   "file": "models/pythia-410m.Q6_K.gguf",
+   "counts": {
+    "Q6_K": 98,
+    "F32": 194
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q6_K"
+  },
+  "q5_k_m": {
+   "file": "models/pythia-410m.Q5_K_M.gguf",
+   "counts": {
+    "Q6_K": 37,
+    "Q5_K": 61,
+    "F32": 194
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q5_K"
+  },
+  "q4_k_m": {
+   "file": "models/pythia-410m.Q4_K_M.gguf",
+   "counts": {
+    "Q6_K": 13,
+    "Q4_K": 61,
+    "F32": 194,
+    "Q5_K": 24
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q4_K"
+  }
+ },
+ "openai-community/gpt2-medium": {
+  "q8_0": {
+   "file": "models/gpt2-medium.Q8_0.gguf",
+   "counts": {
+    "F32": 195,
+    "Q8_0": 98
+   },
+   "output.weight": "Q8_0",
+   "token_embd.weight": "Q8_0"
+  },
+  "f16": {
+   "file": "models/gpt2-medium.f16.gguf",
+   "counts": {
+    "F32": 195,
+    "F16": 98
+   },
+   "output.weight": "F16",
+   "token_embd.weight": "F16"
+  },
+  "q6_k": {
+   "file": "models/gpt2-medium.Q6_K.gguf",
+   "counts": {
+    "F32": 195,
+    "Q6_K": 98
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q6_K"
+  },
+  "q5_k_m": {
+   "file": "models/gpt2-medium.Q5_K_M.gguf",
+   "counts": {
+    "F32": 195,
+    "Q6_K": 37,
+    "Q5_K": 61
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q5_K"
+  },
+  "q4_k_m": {
+   "file": "models/gpt2-medium.Q4_K_M.gguf",
+   "counts": {
+    "F32": 195,
+    "Q5_K": 24,
+    "Q4_K": 61,
+    "Q6_K": 13
+   },
+   "output.weight": "Q6_K",
+   "token_embd.weight": "Q4_K"
+  }
+ }
+}
