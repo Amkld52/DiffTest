@@ -3,15 +3,20 @@
   python scripts/reproduce.py          full check, from the saved runs in results/
   python scripts/reproduce.py --fast   tiny test models only (a few MB, ~1 minute)
   python scripts/reproduce.py --write  full, and also overwrite docs/figures/
+                                       and every generated table in the docs
 
 Full mode
   1. Rebuild results_summary.json and the figures (results_figures.py),
      analysis.json and its figure (deep_analysis.py) and sample_size.json and
-     its figure (sample_size.py) in a temporary folder, from the saved runs.
-     No model is loaded. Takes a few minutes.
+     its figure (sample_size.py), results_snapshot.json
+     (snapshot_results.py), speed_runs5.json (summarise_speed.py) and
+     detectable.json (detectable.py) in a temporary folder, from the saved
+     runs. No model is loaded. Takes a few minutes.
   2. Compare every number with the committed copies in docs/figures/, and
      every figure file byte for byte. Numbers must agree to 1e-9 (relative);
      anything else is listed as a mismatch.
+  3. Check that every generated table in the docs (fill_docs.py) matches the
+     committed files. With --write, the tables are rewritten instead.
   Needs the saved runs (collect_runs.py --prompt-set extended, noise_stats.py
   and --prompt-set varied for every model); they are not in git.
 
@@ -34,7 +39,8 @@ import tempfile
 from pathlib import Path
 
 FIGURES = Path("docs/figures")
-COMPARED_JSON = ["results_summary.json", "analysis.json", "sample_size.json"]
+COMPARED_JSON = ["results_summary.json", "analysis.json", "sample_size.json",
+                 "results_snapshot.json", "speed_runs5.json", "detectable.json"]
 COMPARED_FIGURES = ["kl-by-setup.svg", "q8-kl-by-category.svg", "q8-kl-varied-by-category.svg",
                     "layer-gap.svg", "margin-vs-change.svg", "sample-size.svg"]
 FAST_EXPECTED = Path("tests/data/reproduce_fast.json")
@@ -77,8 +83,12 @@ def compare_numbers(new, old, path="", rel=1e-9, abs_tol=0.0):
 def full(write):
     """Rebuild everything from the saved runs and compare with docs/figures."""
     import deep_analysis
+    import detectable
+    import fill_docs
     import results_figures
     import sample_size
+    import snapshot_results
+    import summarise_speed
 
     with tempfile.TemporaryDirectory() as tmp:
         out = FIGURES if write else Path(tmp)
@@ -87,6 +97,9 @@ def full(write):
         results_figures.main(out)
         deep_analysis.main(out)
         sample_size.main(out)
+        snapshot_results.main(out)
+        summarise_speed.main(out)
+        detectable.main(out)
         problems = []
         for name in COMPARED_JSON:
             if name not in committed:
@@ -98,6 +111,16 @@ def full(write):
         for name in COMPARED_FIGURES:
             if name in committed and (out / name).read_bytes() != committed[name]:
                 problems.append(f"{name}: figure differs from the committed file")
+    # The doc tables are generated from docs/figures/ (now updated, if --write).
+    for doc in fill_docs.DOCS:
+        text = doc.read_text(encoding="utf-8")
+        new = fill_docs.fill(text)
+        if new != text:
+            if write:
+                doc.write_text(new, encoding="utf-8")
+                print(f"updated tables in {doc}")
+            else:
+                problems.append(f"{doc}: generated tables out of date (run with --write)")
     return problems
 
 

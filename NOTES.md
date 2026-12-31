@@ -995,3 +995,23 @@ so the gap is not from the 8-bit weights; its cause is open.
   noise, so the doc tables can be regenerated from a fresh clone.
 - README "Selected findings" now shows generated tables with intervals
   instead of hand-typed numbers.
+
+## Consolidated write-up and one regenerate command
+
+- `docs/results.md` rewritten: every table is a generated block
+  (`fill_docs.py`, from `docs/figures/`), the prose carries no numbers of its
+  own, and a Limitations section lists Danube3, SmolLM2 prompt p041, the open
+  Qwen weights question, the reduced coverage (no GPT-2 bf16, GPU only on 21
+  Qwen prompts, untested GPU guide) and the one CPU machine. The five-run
+  speed benchmark is complete, so no reduced speed run is listed.
+- `docs/report_outline.md` created (it was requested earlier but had not
+  been written): structure only, every number to be copied from a named
+  generated table.
+- `python scripts/reproduce.py --write` is the single command: it rebuilds
+  every summary file and figure and then every generated doc table. Check
+  mode also fails if any doc table is out of date. `snapshot_results.py`,
+  `summarise_speed.py` and `detectable.py` take an output folder for this.
+- New generated table `prompt_sets` (counts from the prompt lists).
+- Changed presentation, same data: numbers in generated tables show three
+  significant figures, so for example the 21-prompt HF fp16 GPU mean KL now
+  reads 3.38e-05 where the old hand-typed table said 0.0000.
