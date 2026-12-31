@@ -939,3 +939,18 @@ so the gap is not from the 8-bit weights; its cause is open.
   converter was not available here).
 - Choice (conservative): published Qwen numbers are left as measured, with
   this caveat, rather than removed.
+
+## Tokenizer compatibility check
+
+- `difftest/tokcheck.py` (optional, additive; no runner changes): `compare()`
+  lists every prompt whose token ids differ between two tokenizers, with both
+  id lists and the first differing position; `hf_tokenizer()` and
+  `gguf_tokenizer()` call the tokenizers exactly as the runners do.
+- `scripts/correctness.py --check-tokens`: before any metric, checks every
+  saved llama.cpp and ONNX setup and stores mismatches under
+  `token_mismatches`. Choice (conservative): it reports and excludes nothing.
+- `scripts/check_tokens_all.py` -> `docs/figures/token_check.json`: every GGUF
+  and the ONNX runner's tokenizer for all five models, plus Danube3, on 234
+  prompts. Mismatches: Danube3 on every prompt (from the first token);
+  SmolLM2's five GGUFs on the one varied prompt with "\n\n". Everything else
+  matches. Write-up with generated tables: `docs/token_compatibility.md`.
