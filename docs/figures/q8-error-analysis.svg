@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 324" width="800" height="324" role="img" aria-label="Four scatter panels: weight and activation statistics against measured llama.cpp Q8 mean KL for five models">
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}.f-s4{fill:#c98500}.k-s4{stroke:#c98500}.f-s5{fill:#d55181}.k-s5{stroke:#d55181}}</style>
+<rect width="800" height="324" fill="#fcfcfb" class="f-surface"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">Q8 error vs model properties (5 models; descriptive only)</text>
+<line x1="60" x2="220" y1="254.0" y2="254.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="54" y="258.0" text-anchor="end" fill="#52514e" class="f-ink2">1e-3</text>
+<line x1="60" x2="220" y1="169.0" y2="169.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="54" y="173.0" text-anchor="end" fill="#52514e" class="f-ink2">1e-2</text>
+<line x1="60" x2="220" y1="84.0" y2="84.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="54" y="88.0" text-anchor="end" fill="#52514e" class="f-ink2">1e-1</text>
+<text x="140.0" y="272" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">weight rel. error after Q8_0</text>
+<text x="140.0" y="286" text-anchor="middle" font-size="10" fill="#898781" class="f-muted">0.00536 to 0.00568</text>
+<g><title>Qwen2.5-0.5B: weight rel. error after Q8_0 0.005619, Q8 KL 0.0298</title><circle cx="178.2" cy="128.7" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="184.2" y="122.7" font-size="10" fill="#52514e" class="f-ink2">Qwen2.5</text></g>
+<g><title>SmolLM2-360M: weight rel. error after Q8_0 0.005679, Q8 KL 0.0032</title><circle cx="201.5" cy="211.2" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="207.5" y="205.2" font-size="10" fill="#52514e" class="f-ink2">SmolLM2</text></g>
+<g><title>Granite-4.0-350M: weight rel. error after Q8_0 0.005517, Q8 KL 0.0055</title><circle cx="138.4" cy="190.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="144.4" y="184.8" font-size="10" fill="#52514e" class="f-ink2">Granite</text></g>
+<g><title>Pythia-410M: weight rel. error after Q8_0 0.005364, Q8 KL 0.0016</title><circle cx="78.5" cy="236.1" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="84.5" y="230.1" font-size="10" fill="#52514e" class="f-ink2">Pythia</text></g>
+<g><title>GPT-2-Medium: weight rel. error after Q8_0 0.005575, Q8 KL 0.0253</title><circle cx="161.1" cy="134.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="167.1" y="148.8" font-size="10" fill="#52514e" class="f-ink2">GPT</text></g>
+<line x1="235" x2="395" y1="254.0" y2="254.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="235" x2="395" y1="169.0" y2="169.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="235" x2="395" y1="84.0" y2="84.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="315.0" y="272" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">weight block max/mean</text>
+<text x="315.0" y="286" text-anchor="middle" font-size="10" fill="#898781" class="f-muted">2.99 to 3.12</text>
+<g><title>Qwen2.5-0.5B: weight block max/mean 3.121, Q8 KL 0.0298</title><circle cx="376.5" cy="128.7" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="382.5" y="122.7" font-size="10" fill="#52514e" class="f-ink2">Qwen2.5</text></g>
+<g><title>SmolLM2-360M: weight block max/mean 3.097, Q8 KL 0.0032</title><circle cx="353.8" cy="211.2" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="359.8" y="205.2" font-size="10" fill="#52514e" class="f-ink2">SmolLM2</text></g>
+<g><title>Granite-4.0-350M: weight block max/mean 3.065, Q8 KL 0.0055</title><circle cx="324.1" cy="190.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="330.1" y="184.8" font-size="10" fill="#52514e" class="f-ink2">Granite</text></g>
+<g><title>Pythia-410M: weight block max/mean 2.989, Q8 KL 0.0016</title><circle cx="253.5" cy="236.1" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="259.5" y="230.1" font-size="10" fill="#52514e" class="f-ink2">Pythia</text></g>
+<g><title>GPT-2-Medium: weight block max/mean 3.07, Q8 KL 0.0253</title><circle cx="328.3" cy="134.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="334.3" y="148.8" font-size="10" fill="#52514e" class="f-ink2">GPT</text></g>
+<line x1="410" x2="570" y1="254.0" y2="254.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="410" x2="570" y1="169.0" y2="169.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="410" x2="570" y1="84.0" y2="84.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="490.0" y="272" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">weight kurtosis (median)</text>
+<text x="490.0" y="286" text-anchor="middle" font-size="10" fill="#898781" class="f-muted">0.514 to 2.21</text>
+<g><title>Qwen2.5-0.5B: weight kurtosis (median) 2.073, Q8 KL 0.0298</title><circle cx="541.4" cy="128.7" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="547.4" y="122.7" font-size="10" fill="#52514e" class="f-ink2">Qwen2.5</text></g>
+<g><title>SmolLM2-360M: weight kurtosis (median) 1.223, Q8 KL 0.0032</title><circle cx="479.8" cy="211.2" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="485.8" y="205.2" font-size="10" fill="#52514e" class="f-ink2">SmolLM2</text></g>
+<g><title>Granite-4.0-350M: weight kurtosis (median) 1.379, Q8 KL 0.0055</title><circle cx="491.2" cy="190.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="497.2" y="184.8" font-size="10" fill="#52514e" class="f-ink2">Granite</text></g>
+<g><title>Pythia-410M: weight kurtosis (median) 0.5142, Q8 KL 0.0016</title><circle cx="428.5" cy="236.1" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="434.5" y="230.1" font-size="10" fill="#52514e" class="f-ink2">Pythia</text></g>
+<g><title>GPT-2-Medium: weight kurtosis (median) 2.212, Q8 KL 0.0253</title><circle cx="551.5" cy="134.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="557.5" y="148.8" font-size="10" fill="#52514e" class="f-ink2">GPT</text></g>
+<line x1="585" x2="745" y1="254.0" y2="254.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="585" x2="745" y1="169.0" y2="169.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<line x1="585" x2="745" y1="84.0" y2="84.0" stroke="#e1e0d9" class="k-grid" stroke-width="1"/>
+<text x="665.0" y="272" text-anchor="middle" font-size="11" fill="#52514e" class="f-ink2">activation max/mean (median)</text>
+<text x="665.0" y="286" text-anchor="middle" font-size="10" fill="#898781" class="f-muted">23.8 to 40</text>
+<g><title>Qwen2.5-0.5B: activation max/mean (median) 23.84, Q8 KL 0.0298</title><circle cx="603.5" cy="128.7" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="609.5" y="122.7" font-size="10" fill="#52514e" class="f-ink2">Qwen2.5</text></g>
+<g><title>SmolLM2-360M: activation max/mean (median) 39.97, Q8 KL 0.0032</title><circle cx="726.5" cy="211.2" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="732.5" y="205.2" font-size="10" fill="#52514e" class="f-ink2">SmolLM2</text></g>
+<g><title>Granite-4.0-350M: activation max/mean (median) 37.2, Q8 KL 0.0055</title><circle cx="705.4" cy="190.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="711.4" y="184.8" font-size="10" fill="#52514e" class="f-ink2">Granite</text></g>
+<g><title>Pythia-410M: activation max/mean (median) 24.29, Q8 KL 0.0016</title><circle cx="606.9" cy="236.1" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="612.9" y="230.1" font-size="10" fill="#52514e" class="f-ink2">Pythia</text></g>
+<g><title>GPT-2-Medium: activation max/mean (median) 39.22, Q8 KL 0.0253</title><circle cx="720.8" cy="134.8" r="4.5" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/><text x="726.8" y="148.8" font-size="10" fill="#52514e" class="f-ink2">GPT</text></g>
+<text x="16" y="48" fill="#52514e" class="f-ink2">y: llama.cpp Q8_0 mean KL vs HF fp32 (129 prompts, log scale). x: the statistic named under each panel.</text>
+<text x="16" y="66" fill="#52514e" class="f-ink2">One dot per model. With five models, no pattern here is statistically meaningful.</text>
+</svg>
