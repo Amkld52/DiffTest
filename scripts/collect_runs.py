@@ -24,6 +24,7 @@ from extended_prompts import EXTENDED
 from varied_prompts import VARIED
 
 from difftest.collect import collect, file_sha256, hub_commit, prompts_from
+from difftest.integrity import MANIFEST, check_listed
 
 N_NEW = 16
 # Prompt sets: name -> [(category, text), ...]. The extended set starts with
@@ -78,7 +79,13 @@ def main():
         runner, model_id, options = b.make_runner(label)
         runner.load(model_id, **options)
         if stack == "llamacpp":
-            version = "sha256:" + file_sha256(model_id)  # model_id is the GGUF path
+            digest = file_sha256(model_id)  # model_id is the GGUF path
+            # A listed file that does not match the published hash (e.g. a
+            # half-finished download) is refused: IntegrityError stops here.
+            if not check_listed(model_id, digest):
+                print(f"  warning: {model_id} is not in {MANIFEST}, so it cannot be "
+                      "verified (add it with scripts/verify_models.py --fetch)")
+            version = "sha256:" + digest
         elif stack == "onnx":
             version = runner.model_sha  # resolved by the runner when loading
         else:
