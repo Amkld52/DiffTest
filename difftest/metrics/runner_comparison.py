@@ -1,6 +1,7 @@
 import numpy as np
 
 from difftest.metrics.comparator import compare_outputs
+from difftest.metrics.top_k_overlap import _validate_k
 
 
 def _generate_one(runner, prompt, limit, label):
@@ -26,12 +27,16 @@ def _generate_one(runner, prompt, limit, label):
     return record
 
 
-def _checked_logits(runner, prompt, token_ids, label):
+def _checked_logits(runner, prompt, token_ids, label, k):
     logits = runner.get_logits(prompt)
+    if np.ma.isMaskedArray(logits):
+        raise ValueError(f"{label}: masked logits are not supported")
     if not isinstance(logits, np.ndarray) or not np.issubdtype(logits.dtype, np.floating):
         raise ValueError(f"{label}: logits must be a real floating-point NumPy array")
     if logits.ndim != 1 or not logits.size:
         raise ValueError(f"{label}: logits must be non-empty and one-dimensional")
+    if k > logits.size:
+        raise ValueError(f"{label}: k={k} cannot exceed the vocabulary size ({logits.size})")
     if not np.all(np.isfinite(logits)):
         raise ValueError(f"{label}: logits must contain only finite numbers")
     for i, token in enumerate(token_ids):
@@ -48,14 +53,15 @@ def compare_runners(
     """Compare two loaded runners with the same generation limit, using A as reference."""
     if type(max_new_tokens) is not int or max_new_tokens <= 0:
         raise ValueError("max_new_tokens must be a positive integer")
+    _validate_k(k)
 
     label_a = f"Runner A ({runner_a.name})"
     label_b = f"Runner B ({runner_b.name})"
     output_a = _generate_one(runner_a, prompt, max_new_tokens, label_a)
     output_b = _generate_one(runner_b, prompt, max_new_tokens, label_b)
 
-    logits_a = _checked_logits(runner_a, prompt, output_a.token_ids, label_a)
-    logits_b = _checked_logits(runner_b, prompt, output_b.token_ids, label_b)
+    logits_a = _checked_logits(runner_a, prompt, output_a.token_ids, label_a, k)
+    logits_b = _checked_logits(runner_b, prompt, output_b.token_ids, label_b, k)
     if logits_a.size != logits_b.size:
         raise ValueError(
             f"{label_a} and {label_b} must have the same vocabulary size "

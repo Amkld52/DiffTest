@@ -15,6 +15,8 @@ def _checked_kl(value: float) -> float:
 
 def kl_divergence(logits_a: np.ndarray, logits_b: np.ndarray) -> float:
     """Calculate KL(A || B) in nats from next-token logits, with A as reference."""
+    if np.ma.isMaskedArray(logits_a) or np.ma.isMaskedArray(logits_b):
+        raise ValueError("KL divergence does not support masked logits")
 
     # Both inputs should contain scores for one prediction
     if logits_a.ndim != 1 or logits_b.ndim != 1:

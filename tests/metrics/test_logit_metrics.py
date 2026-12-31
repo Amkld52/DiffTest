@@ -4,6 +4,24 @@ import pytest
 from difftest.metrics.top_k_overlap import top_k_overlap
 from difftest.metrics.kl_divergence import _checked_kl, kl_divergence
 
+
+@pytest.mark.parametrize("side", [0, 1])
+@pytest.mark.parametrize("mask", [[False, True], False])
+def test_logit_metrics_reject_masked_arrays(side, mask):
+    pair = [np.array([1.0, 0.0]), np.array([1.0, 0.0])]
+    pair[side] = np.ma.array([1.0, 2.0], mask=mask)
+    with pytest.raises(ValueError, match="masked"):
+        top_k_overlap(*pair, k=1)
+    with pytest.raises(ValueError, match="masked"):
+        kl_divergence(*pair)
+
+
+def test_top_k_exceeds_vocabulary():
+    logits = np.array([1.0, 0.0])
+    with pytest.raises(ValueError, match="cannot exceed the vocabulary size"):
+        top_k_overlap(logits, logits, k=3)
+
+
 # Check when the models share one of their top two tokens
 def test_partial_overlap():
     logits_a = np.array([0.1, 0.9, 0.8, 0.2])

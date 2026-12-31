@@ -206,3 +206,31 @@ def test_accept_real_float_logits(runners, dtype):
     runners[0].logits = runners[0].logits.astype(dtype)
     result = compare_runners(*runners, "Ready?", k=1)
     assert result["metrics"]["kl_divergence"] == 0.0
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_masked_logits_identify_runner(runners, side):
+    runners[side].logits = np.ma.array([1.0, 2.0], mask=[False, True])
+    with pytest.raises(ValueError, match=rf"{runners[side].name}.*masked"):
+        compare_runners(*runners, "Ready?", k=1)
+
+
+@pytest.mark.parametrize("k", [0, -1, True, False, 1.5, "2", None, np.int64(1)])
+def test_invalid_k_skips_inference(runners, k):
+    with pytest.raises(ValueError, match="k must"):
+        compare_runners(*runners, "Ready?", k=k)
+    assert all(not r.generation_calls and not r.logit_calls for r in runners)
+
+
+def test_oversized_k_stops_at_first_vocabulary(runners):
+    with pytest.raises(ValueError, match="reference.*cannot exceed the vocabulary size"):
+        compare_runners(*runners, "Ready?", k=3)
+    assert runners[0].logit_calls == ["Ready?"]
+    assert not runners[1].logit_calls
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64])
+def test_custom_k_at_vocabulary_size(runners, dtype):
+    runners[0].logits = np.array([1, 0], dtype=dtype)
+    runners[1].logits = np.array([0, 1], dtype=dtype)
+    assert compare_runners(*runners, "Ready?", k=2)["metrics"]["top_k_overlap"] == 1.0
