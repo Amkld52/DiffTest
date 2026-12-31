@@ -84,7 +84,60 @@ def q8_excess():
                   "Q8_0 minus 16-bit", "share of Q8_0 KL already in 16-bit"], rows)
 
 
-TABLES = {"q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess}
+def qwen_gap_tests():
+    """Each tested cause of Qwen's 16-bit gap and what was measured."""
+    t = read("qwen_16bit_gap.json")["tests"]
+    rope, kv, pos = t["rope"], t["kv_cache"], t["position"]
+    first, last = pos["kl_at_position"]["0"], pos["kl_at_position"][max(pos["kl_at_position"], key=int)]
+    layers = t["layers"]["llama.cpp f16 cpu"]
+    rows = [
+        ["1 tokens", f"{t['tokens']['differing']} of {t['tokens']['prompts']} prompts differ"],
+        ["2 tied embeddings", (f"GGUF token_embd = output: {t['tied']['token_embd_equals_output']}; "
+                              f"max diff to HF embeddings {fmt(t['tied']['max_abs_diff_token_embd_vs_hf'])}")],
+        ["3 logits and softmax", (f"llama.cpp logits vs the same hidden state through HF's fp32 head: "
+                                 f"mean KL {fmt(t['logits']['kl_llama_vs_recomputed']['mean'])}; "
+                                 f"gap to HF stays {fmt(t['logits']['kl_hf_vs_recomputed_from_llama_hidden']['mean'])}")],
+        ["4 RoPE / context", (f"GGUF base {fmt(rope['gguf']['rope_freq_base'])}, HF {fmt(rope['hf']['rope_theta'])}; "
+                             f"scaling {rope['gguf']['rope_scaling_type']} / {rope['hf']['rope_scaling']}; "
+                             f"context {rope['gguf']['context_length']} / {rope['hf']['max_position_embeddings']} "
+                             f"(longest prompt {rope['longest_prompt_tokens']} tokens)")],
+        ["5 vocab / logit bias", (f"rows {t['vocab']['hf_vocab_rows']}, output bias tensors in GGUF: "
+                                 f"{len(t['vocab']['gguf_output_bias_tensors'])}")],
+        ["6 position", (f"mean KL at position 0: {fmt(first['mean'])} (n={first['n']}); "
+                       f"at the last position measured: {fmt(last['mean'])} (n={last['n']})")],
+        ["7 KV cache f32", (f"mean KL {fmt(kv['f16 cache (default)']['mean'])} (f16 cache) vs "
+                           f"{fmt(kv['f32 cache']['mean'])} (f32 cache)")],
+        ["8 layers", (f"rel. L2 at layer 0: {fmt(layers['0'])}, layer 1: {fmt(layers['1'])}, "
+                     f"after final norm: {fmt(layers[max(layers, key=int)])}")],
+        ["9 f16 matmul inputs (simulated in HF)",
+         (f"mean KL {fmt(t['f16_inputs']['kl_hf_vs_hf_with_f16_linear_inputs']['mean'])} "
+         f"(largest input {fmt(t['f16_inputs']['largest_abs_linear_input'])})")],
+        ["10 weights", (f"{len(t['weights']['differing'])} of {t['weights']['compared']} tensors differ from HF; "
+                       f"largest difference {fmt(t['weights']['largest_diff'])}")],
+        ["11 HF with the GGUF's weights",
+         (f"vs llama.cpp F16: mean KL {fmt(t['swap']['kl_hf_with_gguf_weights_vs_llama_f16']['mean'])}; "
+         f"vs original HF: {fmt(t['swap']['kl_hf_vs_hf_with_gguf_weights']['mean'])}")],
+    ]
+    return table(["test", "measured (docs/figures/qwen_16bit_gap.json)"], rows)
+
+
+def gguf_weight_check():
+    """Norm tensors of every GGUF compared with the HF model's."""
+    d = read("gguf_weight_check.json")
+    rows = []
+    for model, files in d.items():
+        for path, r in files.items():
+            if r.get("missing"):
+                rows.append([model, Path(path).name, "missing", "", ""])
+            else:
+                rows.append([model, Path(path).name, r["norm_tensors"], r["differ"],
+                             "same weights" if r["differ"] == 0 and not r["unmatched"]
+                             else "DIFFERENT weights"])
+    return table(["model", "GGUF file", "norm tensors", "differ from HF", "result"], rows)
+
+
+TABLES = {"q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
+          "qwen_gap_tests": qwen_gap_tests, "gguf_weight_check": gguf_weight_check}
 
 
 def fill(text):

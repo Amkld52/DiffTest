@@ -71,8 +71,8 @@ Speed (`benchmark.py --runs 3`, CPU, tokens/s, median and range):
   bf16. Later runs of llama.cpp's own 16-bit GGUF show that on Qwen it is
   almost as far from fp32 as Q8 (generated table in
   `docs/q8_error_analysis.md`). Most of Qwen's gap is therefore present
-  without 8-bit weights, and its cause is still open
-  (`docs/qwen_16bit_gap.md`).
+  without 8-bit weights. The cause, found later: the official Qwen GGUF
+  holds different weights from the HF release (`docs/qwen_16bit_gap.md`).
 - **These hold on all three models:**
   - ONNX Runtime fp32 matches HF fp32 to about 1e-11 KL, with every top
     token and every generated token the same.

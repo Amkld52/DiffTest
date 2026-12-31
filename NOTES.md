@@ -322,7 +322,8 @@ Qwen2.5-0.5B, 21 prompts, layers 1-24, relative L2 difference:
   engine noise, so it comes from 8-bit weights, not from llama.cpp's maths.
   **[Corrected 2026-12-31: not supported. On Qwen, llama.cpp's 16-bit GGUF is
   almost as far from fp32 as Q8 (`docs/q8_error_analysis.md`), so the gap is
-  not from the 8-bit weights; its cause is open, `docs/qwen_16bit_gap.md`.]**
+  not from the 8-bit weights. Cause (found 2026-12-31): the official Qwen GGUF
+  holds different weights from the HF release, `docs/qwen_16bit_gap.md`.]**
 - Layer 0 is exactly 0 for bf16: the checkpoint is stored in bf16, so the
   embedding lookup loses nothing.
 - Which of these levels counts as "acceptable" is Person B's call; this is
@@ -911,3 +912,30 @@ llama.cpp Q8's error on Qwen comes from the 8-bit weights. Changed (5 places):
 CLAUDE.md and PROGRESS_LOCAL.md had no such claim. What the data supports:
 on Qwen, llama.cpp's 16-bit GGUF is almost as far from HF fp32 as its Q8_0,
 so the gap is not from the 8-bit weights; its cause is open.
+
+## Qwen's 16-bit gap: the official GGUF holds different weights
+
+- `scripts/qwen_16bit_gap.py` -> `docs/figures/qwen_16bit_gap.json`, write-up
+  `docs/qwen_16bit_gap.md` (tables generated). Ruled out one at a time:
+  tokens, tied embeddings, logit/softmax precision, RoPE/context settings,
+  vocabulary/logit bias, KV cache precision (f32 cache gives the same KL),
+  float16 matmul inputs (simulated in HF: far too small). The gap is there at
+  the first token and starts in transformer layer 1.
+- Demonstrated cause: most tensors of the official Qwen GGUF differ from the
+  HF safetensors (all attention, MLP and norm weights; biases, embeddings and
+  final norm identical). HF fp32 running the GGUF's weights matches llama.cpp
+  F16 about as closely as the other models' 16-bit files match HF, and is as
+  far from the original HF as llama.cpp is. The HF weight file is the same at
+  every HF commit, so the GGUF was not made from an older HF upload.
+- `scripts/check_gguf_weights.py` -> `docs/figures/gguf_weight_check.json`:
+  norm weights (stored F32) of every GGUF vs HF. All five official Qwen files
+  differ; every file of the other four models matches. Exit 1 while any file
+  differs.
+- Consequence: every Qwen llama.cpp number compares different weights, not
+  only engines. Updated the pointers added in the previous correction (README,
+  docs/results.md, docs/three_models.md, docs/q8_error_analysis.md, NOTES) from
+  "cause open" to this cause. Still open: why the GGUF differs, and a fair Qwen
+  engine comparison (needs a GGUF converted from the HF safetensors; the
+  converter was not available here).
+- Choice (conservative): published Qwen numbers are left as measured, with
+  this caveat, rather than removed.

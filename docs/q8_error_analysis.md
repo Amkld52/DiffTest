@@ -87,15 +87,18 @@ happens after the rounding, in how sensitive each network is to it.
 Qwen's Q8_0 KL is already present in llama.cpp's 16-bit file (second table),
 so 8-bit rounding adds only a small part. For Granite, Pythia and GPT-2 the
 16-bit file is close to HF fp32, so their Q8_0 KL is almost all due to
-quantisation. Qwen's 16-bit gap has its own question:
-`docs/qwen_16bit_gap.md`.
+quantisation. Qwen's 16-bit gap has its own cause: the official Qwen GGUF
+holds different weights from the HF release (`docs/qwen_16bit_gap.md`).
+Qwen's llama.cpp KL is therefore mostly a weight difference, not an engine
+or quantisation effect.
 
 **"Heavy-tailed weights make a model more sensitive."** *Consistent with the
 data, not shown.* Median weight kurtosis puts GPT-2 and Qwen, the two
 high-KL models, at the top, and the other three in the same order as their
 KL. For GPT-2 and Granite, whose Q8_0 error is mostly quantisation, this
-fits. For Qwen it is muddled, because most of its KL is not from
-quantisation. With five models this agreement could be chance.
+fits. For Qwen it does not apply, because most of its llama.cpp KL comes
+from different weights, not from quantisation. Without Qwen there are four
+models. With so few, this agreement could be chance.
 
 **"Activation outliers explain the difference."** *Weakened.* Qwen has the
 least spiky activations of the five by both measures, yet the largest KL.

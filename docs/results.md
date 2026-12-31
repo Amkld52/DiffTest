@@ -118,8 +118,8 @@ too slow for the time limit (`docs/more_models.md`).
   "16-bit is safer than 8-bit" does not hold for every model. Note that
   this compares two engines (HF bf16, llama.cpp Q8). On Qwen, llama.cpp's
   own 16-bit GGUF is almost as far from fp32 as its Q8, so Qwen's llama.cpp
-  gap is not about bit width; the cause is open (`docs/q8_error_analysis.md`,
-  `docs/qwen_16bit_gap.md`).
+  gap is not about bit width. The cause is that the official Qwen GGUF
+  holds different weights from the HF release (`docs/qwen_16bit_gap.md`).
 - **Token match falls quickly.** Once one generated token differs, the rest
   of the text follows a different path. So token match is much lower than
   top-1.
