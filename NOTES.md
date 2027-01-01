@@ -727,6 +727,8 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   independent pick from the raw numbers. Leave-one-model-out: limits from the
   other models' median accept Q8 for SmolLM2, Granite and Pythia but not for
   Qwen and GPT-2.
+- Not re-run after the later recommender changes (ties, official Qwen files
+  left out); a record of the older code. Current: recommender_eval_clean.json.
 - Fixed in `recommend()`: KeyError with mixed single-run/multi-run speed rows;
   duplicate rows silently overwritten (now refused); NaN limits (now refused).
   `docs/recommender_eval.md`.
@@ -865,6 +867,8 @@ mean KL <= 0.05, top-1 >= 0.85, 129 prompts, CPU setups): llama.cpp Q8 CPU.
   near-exact on Granite, Pythia and GPT-2); with no limit the fastest file wins
   (Q5_K_M on Qwen and Granite, Q6_K on Pythia, Q4_K_M on GPT-2).
   `docs/figures/recommender_eval.json` (original three setups) is unchanged.
+- Not re-run after the later recommender changes (ties, official Qwen files
+  left out); a record of the older code. Current: recommender_eval_clean.json.
 
 ## Q8 error analysis (exploratory) and generated doc tables
 

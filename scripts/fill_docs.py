@@ -532,11 +532,22 @@ def shared_prompts():
     return table(["prompt", "text", "category", "models with it in their top ten"], rows)
 
 
+# Below this many changed prompts, a percentile bootstrap interval of an AUC
+# is likely too narrow: resampling a handful of events cannot show how much
+# a new sample could differ (a stated choice, not a tested limit).
+FEW_EVENTS = 10
+
+
 def auc_cell(v, key):
-    """'AUC [low, high]', with 'no interval' when too few prompts changed."""
-    ci = v.get(f"{key}_ci")
-    tail = f" [{fmt(ci[0], 2)}, {fmt(ci[1], 2)}]" if ci else " (no interval: 1 prompt)"
-    return fmt(v[key], 2) + tail
+    """'AUC [low, high]', with 'no interval' when too few prompts changed and a
+    warning, with the number of changed prompts, when there are few."""
+    ci, n = v.get(f"{key}_ci"), v["n_changed"]
+    if not ci:
+        return f"{fmt(v[key], 2)} (no interval: {n} changed prompt)"
+    cell = f"{fmt(v[key], 2)} [{fmt(ci[0], 2)}, {fmt(ci[1], 2)}]"
+    if n < FEW_EVENTS:
+        cell += f" ({n} changed prompts: interval likely too narrow)"
+    return cell
 
 
 def diff_cell(v):

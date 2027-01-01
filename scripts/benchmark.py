@@ -133,6 +133,18 @@ GGUF_VARIANTS = {
 SELFCONV_MODELS = {"Qwen/Qwen2.5-0.5B-Instruct"}
 
 
+# Models whose official GGUF files hold different weights from the HF model
+# (docs/gguf_provenance.md), so their official llama.cpp setups do not compare
+# engines and are kept out of the recommender by default.
+OFFICIAL_GGUF_DIFFERS = {"Qwen/Qwen2.5-0.5B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"}
+
+
+def different_weights(model_id, config):
+    """True for an official-GGUF llama.cpp setup of a model in OFFICIAL_GGUF_DIFFERS."""
+    return (model_id in OFFICIAL_GGUF_DIFFERS and config.startswith("llama.cpp")
+            and "selfconv" not in config)
+
+
 def analysis_config(model_id, kind="q8"):
     """The llama.cpp setup (kind "q8" or "f16") the analyses use for a model:
     the self-converted file for models in SELFCONV_MODELS, else the usual one."""

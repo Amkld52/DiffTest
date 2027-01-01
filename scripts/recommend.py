@@ -10,6 +10,12 @@ another passing configuration's speed cannot be told apart from the winner's
 confident pick: all of them are reported as tied, fastest median first.
 Speeds are only comparable within one benchmark session.
 
+Official GGUF setups of models whose published GGUF holds different weights
+from the HF model (benchmark.different_weights: Qwen2.5) are left out by
+default, with that reason: they do not compare engines. Their numbers stay
+in the labelled tables of docs/gguf_provenance.md. --include-different-weights
+puts them back.
+
 The limits have no defaults on purpose: choosing them is the job of the noise
 thresholds (Person B). Example with made-up limits:
   python scripts/recommend.py --max-mean-kl 0.05 --min-top1 0.9
@@ -32,7 +38,12 @@ def load(path):
         sys.exit(f"missing {path}: run the script that writes it first")
 
 
-def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
+DIFFERENT_WEIGHTS_REASON = ("official GGUF holds different weights from the HF model "
+                            "(docs/gguf_provenance.md); left out")
+
+
+def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None,
+              include_different_weights=False):
     """Decide, without printing. Returns a dict with:
       passed  [(config, speed row, quality row)], fastest first
       failed  [(config, reason)]
@@ -62,6 +73,9 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
 
     passed, failed = [], []
     for config, q in quality.items():
+        if not include_different_weights and b.different_weights(bench["model"], config):
+            failed.append((config, DIFFERENT_WEIGHTS_REASON))
+            continue
         if config not in speed:
             failed.append((config, "no benchmark result"))
             continue
@@ -79,7 +93,8 @@ def recommend(bench, corr, max_mean_kl, min_top1, min_token_match=None):
         else:
             passed.append((config, speed[config], q))
     # A setup that was benchmarked but never checked must not vanish silently.
-    failed += [(c, "no correctness result") for c in speed if c not in quality]
+    failed += [(c, "no correctness result") for c in speed if c not in quality
+               and (include_different_weights or not b.different_weights(bench["model"], c))]
     passed.sort(key=lambda p: p[1]["tokens_per_s"], reverse=True)
 
     # Speed varies from run to run, so a small lead may not be real. With 2+
@@ -114,6 +129,9 @@ def main():
     add_prompt_set_arg(parser)
     parser.add_argument("--bench-file", default="benchmark.json",
                         help="speed file in results/<model>/ (e.g. benchmark-variants.json)")
+    parser.add_argument("--include-different-weights", action="store_true",
+                        help="also consider official GGUF setups that hold different "
+                             "weights from the HF model (left out by default)")
     args = parser.parse_args()
     b.use_model(args.model, args.gguf)
 
@@ -121,7 +139,7 @@ def main():
     corr = load(b.results_dir() / f"correctness{suffix(args.prompt_set)}.json")
     try:
         result = recommend(bench, corr, args.max_mean_kl, args.min_top1,
-                           args.min_token_match)
+                           args.min_token_match, args.include_different_weights)
     except ValueError as err:
         sys.exit(str(err))
 

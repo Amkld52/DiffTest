@@ -70,8 +70,7 @@
     "expected": "llama.cpp q8 selfconv cpu",
     "agree": true,
     "tied": [
-     "llama.cpp q6_k selfconv cpu",
-     "llama.cpp q8 cpu"
+     "llama.cpp q6_k selfconv cpu"
     ],
     "confident": false
    },
@@ -82,13 +81,9 @@
     "expected": "llama.cpp q5_k_m selfconv cpu",
     "agree": true,
     "tied": [
-     "llama.cpp q4_k_m cpu",
-     "llama.cpp q5_k_m cpu",
-     "llama.cpp q6_k cpu",
      "llama.cpp q4_k_m selfconv cpu",
      "llama.cpp q8 selfconv cpu",
-     "llama.cpp q6_k selfconv cpu",
-     "llama.cpp q8 cpu"
+     "llama.cpp q6_k selfconv cpu"
     ],
     "confident": false
    }

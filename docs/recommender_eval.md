@@ -5,6 +5,15 @@
 > model they are compared with. Those numbers measure the weight difference
 > plus the engine, not the engine alone. Files made from the HF weights, and
 > what changes with them: `docs/gguf_provenance.md`.
+>
+> **Not re-run (added later).** `docs/figures/recommender_eval.json`, which
+> this page quotes, and `docs/figures/recommender_eval_variants.json` were
+> not re-run after two later changes to the recommender: it now
+> reports a tie instead of one pick when speed ranges overlap, and it leaves
+> out official Qwen GGUF files (different weights) by default. Their picks
+> are a record of the older code and older speeds. Current picks, from the
+> clean speed benchmark: `docs/figures/recommender_eval_clean.json`
+> (`docs/results.md`, "The recommender").
 
 The recommender (`scripts/recommend.py`, `difftest recommend`) names the
 fastest setup whose correctness is inside limits the user gives. This page
