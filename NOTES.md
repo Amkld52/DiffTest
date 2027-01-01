@@ -1228,3 +1228,26 @@ Unsure, left as is (listed rather than guessed):
   Qwen and Granite, only partly on SmolLM2 and GPT-2; "tend to" may be too
   strong.
 - CHANGELOG.md does not list the work since #4.
+
+## README: one model through two engines, checked from a fresh clone
+
+- New `scripts/get_gguf.py FILE`: downloads one GGUF from the manifest at its
+  pinned commit and checks size and SHA-256 (a wrong file on disk is
+  downloaded again with `force_download`); `--list` shows the files. Before,
+  the README's download line used `hf_hub_download` with no hash check, and
+  `verify_models.py` fails whenever any manifest file is missing, so it does
+  not help a new user.
+- README quick start: a new "One model through two engines" section
+  (SmolLM2-360M, HF fp32 vs llama.cpp Q8_0, `difftest compare`) that says
+  how to read the output and where it is saved.
+- Choice (conservative): the first run uses SmolLM2, not the scripts'
+  default Qwen, because Qwen's official GGUF holds different weights; the
+  CLI defaults (Person B's `difftest/cli.py`) were not changed.
+- Checked from a fresh clone in a new venv: install from requirements.txt
+  (pip reused cached wheels, so llama.cpp was not compiled again), the
+  download, and the compare run (about 46 s on this laptop). Its result
+  equals the first-21-prompt SmolLM2 numbers in
+  `docs/figures/sample-compare-smollm2-360m.md`. The HF model came from the
+  local Hugging Face cache, not a new download.
+- Not changed: `correctness.py` prints a "skip ... no saved run" line for
+  every known setup that was not run; the README says this is expected.

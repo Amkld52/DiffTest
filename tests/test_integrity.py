@@ -1,10 +1,14 @@
 """Tests for difftest/integrity.py: truncated, corrupt and correct files."""
 import hashlib
 import json
+import sys
+from pathlib import Path
 
 import pytest
 
 from difftest.integrity import IntegrityError, check_listed, download, verify
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))  # for get_gguf
 
 DATA = b"model weights " * 1000
 GOOD = hashlib.sha256(DATA).hexdigest()
@@ -70,3 +74,42 @@ def test_manifest_check(tmp_path):
     with pytest.raises(IntegrityError, match="incomplete or wrong file"):
         check_listed("models/m.gguf", "0" * 64, manifest)
     assert check_listed("models/m.gguf", GOOD, tmp_path / "none.json") is False
+
+
+# ---- scripts/get_gguf.py: one manifest file, downloaded and checked
+
+def _manifest(tmp_path, content):
+    entry = {"repo": "r/r", "file": "m.gguf", "revision": "c" * 40, "size": len(content),
+             "sha256": hashlib.sha256(content).hexdigest()}
+    (tmp_path / "manifest.json").write_text(json.dumps([entry]))
+    return tmp_path / "manifest.json"
+
+
+def test_get_gguf_keeps_a_correct_file_and_downloads_a_missing_one(tmp_path):
+    import get_gguf
+    manifest = _manifest(tmp_path, b"weights")
+    calls = []
+
+    def fake(repo, name, local_dir, revision):
+        calls.append((repo, name, revision))
+        (Path(local_dir) / name).write_bytes(b"weights")
+        return str(Path(local_dir) / name)
+    models = tmp_path / "models"
+    models.mkdir()
+    assert get_gguf.get("m.gguf", models, manifest, _hub_download=fake).read_bytes() == b"weights"
+    assert calls == [("r/r", "m.gguf", "c" * 40)]  # at the pinned commit
+    get_gguf.get("m.gguf", models, manifest, _hub_download=fake)
+    assert len(calls) == 1  # correct file kept, not downloaded again
+
+
+def test_get_gguf_stops_on_a_bad_download_or_an_unknown_file(tmp_path):
+    import get_gguf
+    manifest = _manifest(tmp_path, b"weights")
+
+    def bad(repo, name, local_dir, revision):
+        (Path(local_dir) / name).write_bytes(b"other!!")
+        return str(Path(local_dir) / name)
+    with pytest.raises(SystemExit, match="m.gguf"):
+        get_gguf.get("m.gguf", tmp_path, manifest, _hub_download=bad)
+    with pytest.raises(SystemExit, match="not in"):
+        get_gguf.get("nope.gguf", tmp_path, manifest, _hub_download=bad)

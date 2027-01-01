@@ -41,14 +41,43 @@ llama-cpp-python is compiled from source during the install, which needs a
 C/C++ compiler (`build-essential` on Debian/Ubuntu).
 
 int8/int4 need an NVIDIA GPU and `bitsandbytes`, which the CPU requirements
-leave out. The llama.cpp scripts expect a Q8 GGUF in `models/`, for example:
+leave out.
+
+### One model through two engines
+
+SmolLM2-360M through Hugging Face (fp32, the reference) and llama.cpp (Q8_0),
+on the 21 short prompts, on a CPU (about a minute, plus the downloads):
 
 ```bash
-python -c "from huggingface_hub import hf_hub_download as d; \
-d('Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q8_0.gguf', local_dir='models')"
+python scripts/get_gguf.py smollm2-360m-instruct-q8_0.gguf   # GGUF into models/, hash checked
+difftest compare --model HuggingFaceTB/SmolLM2-360M-Instruct \
+    --gguf models/smollm2-360m-instruct-q8_0.gguf --setups "hf fp32 cpu,llama.cpp q8 cpu"
 ```
 
-Then, on any machine (CPU is enough):
+The HF model is downloaded into the Hugging Face cache on first use. The
+output lists every other setup as "skip ... no saved run" (only two were
+run), then one table:
+
+- **mean KL [95% CI]**: how different llama.cpp's next-token probabilities
+  are from HF fp32's, averaged over the prompts (0 = identical), with a 95%
+  bootstrap interval over prompts.
+- **top-1**: share of prompts whose most likely next token is the same.
+- **tok match**: share of the 16 generated tokens that are the same.
+- One line per prompt category below it (3-4 prompts each, so wide intervals).
+
+Everything is saved in `results/HuggingFaceTB--SmolLM2-360M-Instruct/`
+(`correctness.json`, and the raw outputs in `runs/`). `--prompt-set extended`
+uses 129 prompts. `python scripts/get_gguf.py --list` shows every GGUF file
+DiffTest knows. The official Qwen GGUF files hold different weights from
+Qwen's HF model ([docs/gguf_provenance.md](docs/gguf_provenance.md)), so a
+llama.cpp-vs-HF comparison on them measures the weights as well as the
+engine; SmolLM2's file holds the HF weights.
+
+### The full pipeline
+
+The scripts default to Qwen2.5-0.5B-Instruct and its official Q8_0 GGUF
+(`python scripts/get_gguf.py qwen2.5-0.5b-instruct-q8_0.gguf`); pass
+`--model` and `--gguf` for another model. On any machine (CPU is enough):
 
 ```bash
 python scripts/compare_layers.py              # layer by layer, llama.cpp vs HF fp32
