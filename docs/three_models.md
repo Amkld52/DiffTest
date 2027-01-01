@@ -65,7 +65,7 @@ Speed (`benchmark.py --runs 3`, CPU, tokens/s, median and range):
 | SmolLM2-360M | 57.5 (52.0-62.4) | 14.9 (14.7-15.7) | 9.6 (9.4-9.7) |
 | Granite-4.0-350M | 57.4 (56.1-57.8) | 15.8 (15.8-16.5) | 10.3 (10.3-10.5) |
 
-![Mean KL by setup, three models](figures/kl-by-setup.svg)
+![Mean KL by setup; the rebuilt figure shows all five models](figures/kl-by-setup.svg)
 
 ## What it supports
 
@@ -88,11 +88,12 @@ Speed (`benchmark.py --runs 3`, CPU, tokens/s, median and range):
     token and every generated token the same.
   - llama.cpp Q8 changes the top token on 4-10% of prompts (intervals
     overlap, so the three rates cannot be ranked).
-  - Q8 is the fastest CPU setup, at 3.6-4.9 times HF fp32's speed.
+  - Q8 is the fastest CPU setup, at 3.6-4.9 times HF fp32's speed (each
+    ratio within one model's own session; Qwen's session was earlier).
 - **No prompt category is worst on every model.** Numbers have the highest
   Q8 KL on Qwen but the lowest on SmolLM2 and Granite:
 
-![llama.cpp Q8 mean KL per category](figures/q8-kl-by-category.svg)
+![llama.cpp Q8 mean KL per category; the rebuilt figure shows all five models, Qwen self-converted](figures/q8-kl-by-category.svg)
 
 ## What it can't say
 

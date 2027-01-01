@@ -62,8 +62,10 @@ and 0.0030, intervals overlap): `figures/sample-compare-smollm2-360m.md`.
   for SmolLM2. Those intervals overlap, so the two rates cannot be told apart
   with 129 prompts.
 - **llama.cpp Q8 is the fastest CPU setup on both** (about 49 and 57
-  tokens/s, against about 10 and 15 for HF fp32) and is a best trade-off on
-  both Pareto charts.
+  tokens/s, against about 10 and 15 for HF fp32; Qwen's speeds are from an
+  earlier session) and was a best trade-off on both Pareto charts. Qwen's
+  chart was redrawn later: its Q8 point is the official file (different
+  weights), which no longer takes part in the front (`docs/sample_size.md`).
 
 **No, or not in the same amount:**
 - **How much Q8 changes the output depends on the model.** Qwen's mean KL is

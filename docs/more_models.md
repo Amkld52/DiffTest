@@ -35,14 +35,15 @@ noise numbers from `noise_stats.csv` in the same folder):
 | HF bf16 | 0.0089 | 0.91 | – | 11 of 129 |
 | ONNX fp32 | 1.5e-9 | 1.00 | 1.00 | 0 of 129 |
 
-Speed (`benchmark.json`, `--runs 3`, tokens/s): llama.cpp Q8 35.4
+Speed (`benchmark.json`, `--runs 3`, one earlier session; speeds are only
+comparable within one session; tokens/s): llama.cpp Q8 35.4
 (34.9-36.0), HF fp32 13.0 (13.0-13.0), ONNX fp32 8.3 (8.2-8.3).
 
 - **Q8 is closest to fp32 on Pythia** of all models so far. Its mean KL is
   half of SmolLM2's (0.0032).
 - **On Pythia, bf16 is further from fp32 than Q8 is**: about 5.5 times by
   KL, with 11 top-token changes against 1. On the other three models it was
-  the other way round (Q8 6-17 times bf16). This data does not say why. One
+  the other way round (Q8 6-17 times bf16; 17 is Qwen's official file). This data does not say why. One
   possible factor, untested: Pythia was trained in fp16, not bf16.
 - **ONNX fp32's KL is larger than on the other models** (1.5e-9 vs about
   1e-11), but still far below anything else, with no token changes.
@@ -71,12 +72,14 @@ from `noise_stats.csv` in the same folder):
 | llama.cpp Q8 | 0.0253 [0.0222, 0.0285] | 0.79 [0.72, 0.86] | 0.43 [0.37, 0.50] | 27 of 129 |
 | ONNX fp32 | 3.3e-11 | 1.00 | 1.00 | 0 of 129 |
 
-Speed (`benchmark.json`, `--runs 3`, tokens/s): llama.cpp Q8 33.6
+Speed (`benchmark.json`, `--runs 3`, one earlier session; speeds are only
+comparable within one session; tokens/s): llama.cpp Q8 33.6
 (33.2-34.0), HF fp32 11.6 (11.0-11.8), ONNX fp32 8.0 (7.7-8.1).
 
 - **Q8 changes GPT-2's top token most often of all five models**: 27 of 129
-  prompts. Its mean KL (0.0253) is close to Qwen's (0.0298); the two
-  intervals overlap.
+  prompts. Its mean KL (0.0253) is close to Qwen's with the official file
+  (0.0298); the two intervals overlap. With the Q8_0 made here from Qwen's
+  HF weights, Qwen is far lower (`docs/results.md`, main results).
 - **Per category**, Chinese is highest (0.044 [0.041, 0.047]) and Hindi
   lowest (0.010 [0.005, 0.016]).
 - **No bf16 noise data for GPT-2.** HF bf16 generation on this CPU took

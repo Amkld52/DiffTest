@@ -35,7 +35,10 @@ Run `python scripts/reproduce.py --write` first so the tables are current.
 - Model comparisons (`pairwise_models`).
 - Where text diverges (`divergence`) and what predicts it (`margin_auc`).
 - Layers (figure `layer-gap.svg`, `docs/layers_1.5b.md`).
-- Speed with spread (`speed`) and recommender picks (`recommender`).
+- Speed with spread, one session only (`speed_clean`, `speed_spread`,
+  `speed_sessions`) and recommender picks (`recommender_clean`).
+- Qwen with self-converted files and what changed (`qwen_findings`,
+  `qwen_pairs`, `docs/gguf_provenance.md`).
 
 ## 4. Case studies
 - Qwen's 16-bit gap: the official GGUF holds different weights

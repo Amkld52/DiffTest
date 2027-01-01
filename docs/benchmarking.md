@@ -204,8 +204,11 @@ other libraries or the CUDA context.
 
 ## Correctness (`scripts/correctness.py`)
 
-Against a reference (HF fp32 on CPU), on the same 21 prompts in six
-categories (English, code, numbers, Hindi, Arabic, Chinese):
+Against a reference (HF fp32 on CPU), on the same prompts for every setup:
+by default the first 21 prompts in six categories (English, code, numbers,
+Hindi, Arabic, Chinese); `--prompt-set extended` gives 129 prompts in the
+same categories and `--prompt-set varied` 105 prompts in five other ones
+(`docs/results.md`, "Prompt sets"):
 
 | field | meaning |
 |---|---|
@@ -260,8 +263,9 @@ models or machines. Results for 129 prompts: [sample_size.md](sample_size.md).
 
 ## Known limits
 
-- One machine (laptop GPU, WSL2), small Qwen models, 21 prompts (129 for the
-  CPU setups of Qwen2.5-0.5B).
+- One machine (a laptop under WSL2), five small models. CPU setups on the
+  129-prompt set (and HF fp32 and llama.cpp Q8_0 on the 105-prompt varied
+  set); GPU setups only for Qwen2.5-0.5B on the first 21 prompts.
 - llama.cpp runs CPU-only here (the installed build has no CUDA).
 - Speed varies run to run; compare ranges, not single numbers, and only
   within one session (`docs/results.md`, "Speed").

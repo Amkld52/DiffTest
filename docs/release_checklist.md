@@ -7,8 +7,9 @@ release pull request.
 
 - [ ] **Licence chosen and `LICENSE` added** (`docs/licence_note.md`). Without
       it, others may not use the code.
-- [ ] PR #1 (runner interface), PR #2 (metrics) and PR #3 (this work) are
-      merged into `main`, in that order, with conflicts resolved.
+- [ ] PR #2 (metrics) and the stacked pull requests from #5 on are merged
+      into `main`, in order, with conflicts resolved (#1, #3 and #4 are
+      already merged).
 - [ ] `difftest.metrics` is listed in `[tool.setuptools] packages` in
       `pyproject.toml` (packages are listed by hand).
 - [ ] The scripts use `difftest.metrics` where they now use

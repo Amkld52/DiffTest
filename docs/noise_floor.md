@@ -30,7 +30,8 @@ Metrics, per prompt:
 
 For each (model, comparison, layer, metric), the table
 [figures/noise_stats.csv](figures/noise_stats.csv) holds the mean, the 95th
-and 99th percentile over the 129 prompts, and the max (540 rows; the file also holds Granite-4.0-350M, added later and
+and 99th percentile over the 129 prompts, and the max (800 rows; the file
+also holds Granite-4.0-350M, Pythia-410M and GPT-2 Medium, added later and
 summarised in `docs/results.md`). With 129
 values, the 99th percentile lies between the two largest values, so it is
 nearly the max. For `top1_diff` only the mean (the share of prompts) is
@@ -81,7 +82,10 @@ about ±2e-16 there; that is float64 rounding in computing the cosine itself.)
   SmolLM2 prompt, even though bf16 is often treated as harmless.
 - **For scale** (from `docs/second_model.md`, not a threshold): llama.cpp Q8's
   mean KL is about 17 times bf16's on Qwen (0.030 vs 0.0018) and about 6
-  times on SmolLM2 (0.0032 vs 0.0005).
+  times on SmolLM2 (0.0032 vs 0.0005). Qwen's 0.030 is the official Qwen
+  GGUF, which holds different weights from the HF model; with a Q8_0 made
+  from the HF weights the gap to bf16 is much smaller (`docs/results.md`,
+  main results).
 - **Consistency check:** Qwen's bf16 mean over all layers, 1.6e-2, matches
   the earlier 21-prompt figure measured with bf16 on the GPU (1.6e-2).
 
