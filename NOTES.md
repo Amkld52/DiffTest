@@ -1146,3 +1146,36 @@ so the gap is not from the 8-bit weights; its cause is open.
   (self-converted) and HF fp32. The 129-prompt chart's front is HF fp32 only.
 - The other models' charts came out the same except one dark-mode style
   line (palette slots added later); those files were left as committed.
+
+## GPU run script for Colab or Kaggle (not run on a GPU)
+
+- `scripts/gpu_colab.sh` (new): one command for a fresh Colab or Kaggle GPU
+  session. It reads the torch and llama-cpp-python pins from
+  requirements.txt, installs the CUDA 12.8 torch build, every other pin,
+  bitsandbytes and llama-cpp-python compiled with CUDA, prints the GPU
+  check, then runs `gpu_run.py`.
+- `scripts/gpu_run.py` (rewritten): the five CPU models, not two. Each
+  model's Q8_0 GGUF is downloaded at the commit in model_files.json and
+  checked (size and SHA-256); a file that still does not match stops the
+  run. Results are zipped under `gpu/` with `gpu_env.json` (versions, GPU,
+  failed steps) and `gpu_pip_freeze.txt`. `--dry-run` runs the same steps on
+  CPU with a tiny model.
+- Tested without a GPU: `tests/test_gpu_run.py` (arguments, manifest
+  entries, download logic with a stand-in download, no-GPU refusal with the
+  GPU check replaced, zip layout, HF version check, bash syntax) and the
+  dry run end to end. Never run: any GPU step. docs/gpu_run.md lists both.
+- Choices (conservative):
+  - Qwen uses the official Q8_0 on the GPU (it is the file in the manifest
+    for the GPU setup); its result must be labelled "different weights"
+    and kept out of fronts and picks, as on the CPU. A self-converted file
+    is not in the manifest with a download source, so it was not used.
+  - `llama.cpp q8 cpu` is not in the GPU setups: the CPU numbers already
+    exist, and cloud CPU speeds would not be comparable anyway.
+  - HF weights are not pinned to a commit in the download; instead the
+    script compares the commit it used with the CPU runs' commit and
+    prints "DIFFERS" if they are not the same.
+  - bitsandbytes stays unpinned (it needs a GPU); its version is recorded.
+  - `pareto.py` stops with an error when only the reference finished; this
+    was left as is, because gpu_run.py reports that step as failed.
+  - `gpu_run.py` is only ever run with `--dry-run` on the laptop: its torch
+    sees the laptop GPU, and the laptop work is CPU only.
