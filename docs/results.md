@@ -193,7 +193,7 @@ other GGUFs were skipped because of the token mismatch in Limitations.
 Source: `results/Qwen--Qwen2.5-0.5B-Instruct/correctness.json` via
 `docs/figures/results_snapshot.json` (same method, reference HF fp32 CPU).
 These were not re-run on the extended set; `docs/gpu_run.md` describes how,
-but that guide is untested.
+but that guide has never run on a GPU (only its CPU dry run was tested).
 
 <!-- table: gpu_21 -->
 | setup | mean KL [95% CI] | top-1 [95% CI] | token match |
@@ -686,7 +686,7 @@ be made on correctness, not speed.
   not known (`docs/qwen_16bit_gap.md`).
 - **Reduced coverage.** GPT-2 has no bf16 run. GPU numbers exist only for
   Qwen on the first 21 prompts; the guide for running the GPU setups on the
-  extended set (`docs/gpu_run.md`) is untested.
+  extended set (`docs/gpu_run.md`) has never run on a GPU.
 - **One machine, CPU only.** All extended and varied results come from one
   laptop under WSL2. Speeds vary between sessions on a laptop; compare
   speeds within one table, not across machines or sessions.

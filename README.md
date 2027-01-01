@@ -60,7 +60,7 @@ python scripts/recommend.py --max-mean-kl 0.05 --min-top1 0.9
 Setups that need a GPU are skipped, with a message, when there is none.
 `python scripts/compare_all.py` (HF int8 / int4 / llama.cpp vs HF fp16) needs
 a CUDA GPU. For the GPU setups on a free cloud GPU, see
-[docs/gpu_run.md](docs/gpu_run.md) (untested). Add `--prompt-set extended`
+[docs/gpu_run.md](docs/gpu_run.md) (tested on CPU only; never run on a GPU). Add `--prompt-set extended`
 to `collect_runs.py`, `correctness.py`, `pareto.py` and `recommend.py` for
 the 129-prompt set.
 
