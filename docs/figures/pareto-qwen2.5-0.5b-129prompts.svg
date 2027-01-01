@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" role="img" aria-label="Tokens per second against mean KL divergence for Qwen/Qwen2.5-0.5B-Instruct">
 <style>
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}
-@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}}
+@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-band{fill:#1f2a1c}.k-band{stroke:#1f2a1c}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#199e70}.k-s3{stroke:#199e70}.f-s4{fill:#c98500}.k-s4{stroke:#c98500}.f-s5{fill:#d55181}.k-s5{stroke:#d55181}}
 </style>
 <rect width="760" height="460" fill="#fcfcfb" class="f-surface"/>
 <text x="72" y="22" font-size="14" font-weight="600" fill="#0b0b0b" class="f-ink">Speed vs correctness: Qwen/Qwen2.5-0.5B-Instruct</text>
@@ -30,7 +30,6 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}
 <line x1="72" x2="736" y1="404" y2="404" stroke="#c3c2b7" class="k-axis" stroke-width="1"/>
 <text x="404.0" y="446" text-anchor="middle" fill="#52514e" class="f-ink2">generated tokens per second (higher is faster)</text>
 <text x="18" y="222.0" text-anchor="middle" transform="rotate(-90 18 222.0)" fill="#52514e" class="f-ink2">mean KL vs reference (log, lower is more correct)</text>
-<path d="M190.6,404.0H654.2V86.3" fill="none" stroke="#52514e" class="k-ink2" stroke-width="2" stroke-dasharray="5 4"/>
 <g><title>onnxruntime fp32 cpu: 9.4 tokens/s (9.4-9.7), mean KL 2.35e-11, top-1 1.00</title>
 <line x1="183.5" x2="187.0" y1="362.4" y2="362.4" stroke="#1baf7a" class="k-s3" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
 <circle cx="183.5" cy="362.4" r="4.5" fill="#1baf7a" class="f-s3" stroke="#fcfcfb" stroke-width="2"/>
@@ -41,10 +40,10 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}
 <circle cx="190.6" cy="404.0" r="6" fill="#2a78d6" class="f-s1" stroke="#fcfcfb" stroke-width="2"/>
 <text x="199.6" y="397.0" font-weight="600" fill="#0b0b0b" class="f-ink">hf fp32 cpu (reference)</text>
 </g>
-<g><title>llama.cpp q8 cpu: 49.1 tokens/s (46.7-50.0), mean KL 2.98e-02, top-1 0.90</title>
-<line x1="625.7" x2="664.9" y1="86.3" y2="86.3" stroke="#eb6834" class="k-s2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
-<circle cx="654.2" cy="86.3" r="6" fill="#eb6834" class="f-s2" stroke="#fcfcfb" stroke-width="2"/>
-<text x="663.2" y="79.3" font-weight="600" fill="#0b0b0b" class="f-ink">llama.cpp q8 cpu</text>
+<g><title>llama.cpp q8 cpu (official GGUF, different weights): 49.1 tokens/s (46.7-50.0), mean KL 2.98e-02, top-1 0.90</title>
+<line x1="625.7" x2="664.9" y1="86.3" y2="86.3" stroke="#898781" class="k-muted" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<circle cx="654.2" cy="86.3" r="4.5" fill="#fcfcfb" stroke="#898781" class="f-surface k-muted" stroke-width="1.5"/>
+<text x="663.2" y="79.3" fill="#52514e" class="f-ink2">llama.cpp q8 cpu (official GGUF, different weights)</text>
 </g>
 <circle cx="94" cy="171.04" r="5" fill="#2a78d6" class="f-s1"/>
 <text x="104" y="175.04" fill="#52514e" class="f-ink2">Hugging Face</text>
@@ -54,6 +53,8 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px}
 <text x="104" y="207.04" fill="#52514e" class="f-ink2">ONNX Runtime</text>
 <line x1="88" x2="100" y1="219.04" y2="219.04" stroke="#52514e" class="k-ink2" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="104" y="223.04" fill="#52514e" class="f-ink2">best trade-offs</text>
-<rect x="88" y="230.04" width="12" height="10" fill="#e8efe3" class="f-band"/>
-<text x="104" y="239.04" fill="#52514e" class="f-ink2">noise floor (same precision, other hardware or engine)</text>
+<circle cx="94.0" cy="235.0" r="4.5" fill="#fcfcfb" stroke="#898781" class="f-surface k-muted" stroke-width="1.5"/>
+<text x="104" y="239.04" fill="#52514e" class="f-ink2">official GGUF, different weights (not in the front)</text>
+<rect x="88" y="246.04" width="12" height="10" fill="#e8efe3" class="f-band"/>
+<text x="104" y="255.04" fill="#52514e" class="f-ink2">noise floor (same precision, other hardware or engine)</text>
 </svg>

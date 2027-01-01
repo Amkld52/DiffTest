@@ -1132,3 +1132,17 @@ so the gap is not from the 8-bit weights; its cause is open.
   setup's speed range overlaps the pick's, prints no single winner; the
   docs table shows "tie: ...". `recommend_eval.evaluate()` is used by
   reproduce.py, which now also checks recommender_eval_clean.json.
+
+## Pareto fronts without the different-weights files
+
+- `pareto.py`: official GGUF setups of models whose published GGUF holds
+  different weights (benchmark.different_weights: Qwen2.5) take no part in
+  computing the front (`front_of`). Choice (conservative: keeps the data
+  visible, labelled): they are drawn as hollow grey points labelled
+  "different weights", not removed, and the table says "left out (different
+  weights)" for them. Captions in results.md and sample_size.md say so.
+- Rebuilt every committed Qwen chart (129prompts, variants, clean). Qwen's
+  clean front lost the official Q6_K; it is now Q5_K_M, Q8_0 and F16
+  (self-converted) and HF fp32. The 129-prompt chart's front is HF fp32 only.
+- The other models' charts came out the same except one dark-mode style
+  line (palette slots added later); those files were left as committed.
