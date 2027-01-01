@@ -50,7 +50,8 @@ prompts, CPU only. GPU kernels were not tested.
   Compare it with the HF-vs-ONNX "engine noise" in `docs/noise_floor.md`
   (mean KL 2.3e-11 on Qwen, 4.3e-12 on SmolLM2): thread and batch changes
   give 6.5e-12 to 1.5e-11 on Qwen and 2.1e-12 to 3.4e-12 on SmolLM2. It is far
-  below the bf16 and Q8 differences (about 1e-3 and 1e-2 KL).
+  below the bf16 and Q8 differences (mean KL from about 5e-4 to 3e-2 over
+  the five models, `docs/results.md`).
 
 ## What this means for DiffTest's numbers
 

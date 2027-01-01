@@ -175,6 +175,8 @@ GGUF compared with HF.
 | Older write-ups quoting Qwen llama.cpp numbers | `docs/three_models.md`, `docs/second_model.md`, `docs/more_models.md`, `docs/recommender_eval.md`, `docs/sample_size.md` | different weights | notice at the top of each page, kept as records; `three_models.md`'s two figures are rebuilt and now show the self-converted Q8_0 (said in its notice) |
 | Speed of the official files | `docs/benchmarking.md` | not affected (speed depends on the tensor types in the file, not on the weight values) | none; note that the official "Q6_K" file is mostly Q8_0 inside (`gguf_tensor_types.json`) |
 | Thread and batch noise; rerun determinism; position-embedding recheck | `docs/thread_noise.md`, `docs/noise_floor.md`, `docs/llamacpp_position_embeddings.md` | not affected (llama.cpp compared with itself on the same file) | none |
+| Q8_0-to-bf16 ratio given "for scale" | `docs/noise_floor.md` | different weights | labelled in the sentence (consistency audit) |
+| GPU run script, Qwen llama.cpp Q8_0 on CUDA | `scripts/gpu_run.py`, `docs/gpu_run.md` | different weights (never run) | `docs/gpu_run.md` says to label it and keep it out of fronts and picks |
 | Token checks | `docs/token_compatibility.md` | not affected (tokenizer only; it matches HF) | none |
 | ONNX Runtime and HF bf16 results | everywhere | not affected (no GGUF) | none |
 

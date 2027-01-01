@@ -155,8 +155,8 @@ Reference: the saved HF fp32 CPU run of the 129 prompts
    this large.
 10. **Weights: they differ.** Most GGUF tensors differ from HF's by far more
     than float16 rounding: every attention, MLP and norm weight in every
-    layer. The tensors that are identical are the attention biases, the
-    embeddings (also used as the output head) and the final norm. The HF weight file was checked to be the same file at
+    layer. The tensors that are identical are the attention biases (all but
+    one, which differs only at float32 rounding), the embeddings (also used as the output head) and the final norm. The HF weight file was checked to be the same file at
     every commit of the HF repository: the GGUF was not converted from an
     older HF upload.
 11. **Swapping in the GGUF's weights: demonstrates the cause.** HF fp32
@@ -207,9 +207,11 @@ official or community-made, matches.
 
 - **Qwen's llama.cpp numbers from the official GGUF files compare two
   different sets of weights**, not just two engines. This covers Q8_0 (in `docs/results.md`, the variant
-  tables and earlier docs), F16, Q6_K, Q5_K_M and Q4_K_M. Quantisation's own
-  share is better estimated as Q8_0 minus F16 (generated table in
-  `docs/q8_error_analysis.md`), which is small for Qwen.
+  tables and earlier docs), F16, Q6_K, Q5_K_M and Q4_K_M. With the official
+  files, Q8_0 minus F16 was small: most of the gap was the weights.
+  Quantisation's own share is measured with files made from the HF weights:
+  the generated table in `docs/q8_error_analysis.md` now uses them, and there
+  almost all of Qwen's (much smaller) Q8_0 KL comes from the 8-bit rounding.
 - **The earlier reading "Qwen is the outlier for Q8 error" does not hold** as
   a statement about quantisation. Qwen's large llama.cpp KL comes mostly
   from the weights.

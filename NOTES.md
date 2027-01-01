@@ -1179,3 +1179,52 @@ so the gap is not from the 8-bit weights; its cause is open.
     was left as is, because gpu_run.py reports that step as failed.
   - `gpu_run.py` is only ever run with `--dry-run` on the laptop: its torch
     sees the laptop GPU, and the laptop work is CPU only.
+
+## Consistency audit of the docs
+
+Every doc was read against the result files (`docs/figures/*.json`,
+`results/<model>/*.json`) and the limits: 4 changed Qwen prompts, the 129
+and 105 prompt sets, speeds comparable only within one session, model
+ranking not stable across prompt sets. Numbers typed by hand in the older
+write-ups were recomputed from the result files; all matched. Fixed:
+- README: the status line said "three small models from two families"
+  (five models, five families, prompt sets of 21, 105 and 129); "int4 is
+  further from fp32 than any other setup" now says it was run only on the
+  GPU, for Qwen, on 21 prompts.
+- results.md: "the prose gives no numbers of its own" was false (it repeats
+  the changed-prompt counts, which a test checks); Limitations now list the
+  few changed prompts and the unstable ranking.
+- report_outline.md named two tables that no longer exist (`recommender`;
+  `speed` is the older benchmarking table); now `recommender_clean`,
+  `speed_clean`, `speed_spread`, `speed_sessions`, plus the Qwen tables.
+- benchmarking.md: correctness "on the same 21 prompts" and "Known limits"
+  (small Qwen models, 21/129 prompts) were out of date.
+- noise_floor.md: 540 rows (the file has 800, five models); the "for scale"
+  Q8-to-bf16 ratio uses Qwen's official file and now says so (also added to
+  the inventory in gguf_provenance.md, with the GPU script's Qwen setup).
+- more_models.md: the GPT-2-vs-Qwen comparison is the official Qwen file;
+  speeds are from one earlier session.
+- second_model.md: "Q8 is a best trade-off on both Pareto charts" no longer
+  holds for Qwen's redrawn chart.
+- three_models.md: figure captions said three models (the rebuilt figures
+  show five); speed ratios are within each model's session.
+- thread_noise.md: bf16/Q8 KLs "about 1e-3 and 1e-2" (1e-2 was Qwen's
+  official file); now the five-model range.
+- qwen_16bit_gap.md: "Q8_0 minus F16 ... is small for Qwen" referred to the
+  official files, but the table it points to now uses the self-converted
+  ones. It also called the attention biases identical; one of them differs
+  at float32 rounding (`qwen_selfconv_tensors.json`), as the page says
+  earlier; both places now agree.
+- CHANGELOG.md, release_checklist.md and usage.md still described PR #3 on
+  `claude/work` as unmerged.
+
+Unsure, left as is (listed rather than guessed):
+- NOTES.md is a dated log; older entries keep statements that later entries
+  supersede. It was not rewritten.
+- The older write-ups (second_model, three_models, more_models, sample_size,
+  recommender_eval) keep hand-typed official-Qwen numbers under their
+  notices. They match the result files but are not generated tables.
+- results.md "Translation and reasoning prompts tend to be higher": true on
+  Qwen and Granite, only partly on SmolLM2 and GPT-2; "tend to" may be too
+  strong.
+- CHANGELOG.md does not list the work since #4.

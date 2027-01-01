@@ -10,7 +10,7 @@ pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requiremen
 pip install -e . --no-deps        # from a checkout; adds the `difftest` command
 ```
 
-`pip install git+https://github.com/Amkld52/DiffTest@claude/work --no-deps` also
+`pip install git+https://github.com/Amkld52/DiffTest@main --no-deps` also
 works after installing `requirements.txt`. The scripts are installed with
 the package (as `difftest_scripts`), so the command needs no checkout.
 Results are always written to `results/<model>/` under the current folder.

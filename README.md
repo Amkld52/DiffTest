@@ -10,8 +10,9 @@ engines it tests.
 > **Status: early research code.** The runners, comparison scripts and
 > benchmarks work. The metrics library, thresholds, layer bisection, prompt
 > minimisation, reports and the `difftest` command are still being built.
-> All results so far come from small samples (10-129 prompts, three small
-> models from two families, one laptop).
+> All results so far come from small samples (prompt sets of 21, 105 and
+> 129 prompts, five small models from five families, one laptop, CPU; GPU
+> numbers only for Qwen on 21 prompts).
 
 ## What it can do today
 
@@ -149,7 +150,8 @@ Qwen2.5-0.5B-Instruct including the GPU setups (first 21 prompts only):
   from the HF weights put Qwen's Q8_0 among the closer models; every file of
   the other four models holds the HF weights
   ([docs/gguf_provenance.md](docs/gguf_provenance.md)).
-- int4 is further from fp32 than any other setup measured.
+- int4 has the largest difference from fp32 of every setup measured, but it
+  was run only on the GPU, for Qwen, on the first 21 prompts.
 - Speed changes between runs and sessions on a laptop, so speeds are
   compared only over repeated runs (`benchmark.py --runs 5`,
   [docs/benchmarking.md](docs/benchmarking.md)).

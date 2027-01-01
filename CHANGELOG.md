@@ -1,9 +1,10 @@
 # Changelog
 
 All notable changes to DiffTest. There is no release yet: everything below is
-**unreleased** and lives on the `claude/work` branch (pull request #3), which
-builds on #1 (runner interface). The metrics package is in #2 and is not
-included here. Commit ids are given in brackets.
+**unreleased**. Pull requests #1 (runner interface), #3 and #4 are merged into
+`main`; later work is in stacked pull requests from #5 on, each based on the
+one before, and is not all listed here yet. The metrics package is in #2 and
+is not included here. Commit ids are given in brackets.
 
 ## Unreleased
 

@@ -83,6 +83,7 @@ def test_changed_prompt_counts_typed_in_results_md_match_analysis_json():
     assert f"For Qwen ({n['Qwen2.5-0.5B']} changed prompts" in text
     assert f"(from only {n['Granite-4.0-350M']} changed prompts" in text
     assert f"GPT-2 ({n['GPT-2-Medium']} changed prompts)" in text
+    assert f"claims for Qwen ({n['Qwen2.5-0.5B']} changed prompts),\n  Granite" in text
     assert (f"only {n['Qwen2.5-0.5B']} changed prompts ({official}\nwith the official file)"
             in text)
     assert fill_docs.FEW_EVENTS == 10 and "With\nfewer than 10" in text
