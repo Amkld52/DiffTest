@@ -4,6 +4,8 @@ Structure for the project report. This file holds no numbers: every number
 in the report should be copied from a generated table (in `docs/results.md`
 or the doc named), so that it can be traced to a file in `docs/figures/`.
 Run `python scripts/reproduce.py --write` first so the tables are current.
+Claims with their evidence, figures to use and the limitations:
+`docs/report_support.md`.
 
 ## 1. Introduction
 - Problem: the same model gives different outputs on different inference

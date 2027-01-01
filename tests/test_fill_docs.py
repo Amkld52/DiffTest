@@ -87,3 +87,44 @@ def test_changed_prompt_counts_typed_in_results_md_match_analysis_json():
     assert (f"only {n['Qwen2.5-0.5B']} changed prompts ({official}\nwith the official file)"
             in text)
     assert fill_docs.FEW_EVENTS == 10 and "With\nfewer than 10" in text
+
+
+def test_report_support_names_only_figures_and_tables_that_exist():
+    # docs/report_support.md lists figures and generated tables for the
+    # report; each must exist, and its typed numbers must match the files.
+    import json
+    import re
+    root = Path(__file__).resolve().parent.parent
+    doc = root / "docs/report_support.md"
+    if not doc.exists():
+        pytest.skip("docs/ is not in this copy (the docker image leaves it out)")
+    text = doc.read_text(encoding="utf-8")
+    for svg in re.findall(r"`([\w.-]+\.svg)`", text):
+        assert (root / "docs/figures" / svg).exists(), svg
+    for model in ["gpt2-medium", "granite-4.0-350m", "pythia-410m", "qwen2.5-0.5b", "smollm2-360m"]:
+        assert (root / f"docs/figures/pareto-{model}-clean.svg").exists()
+    section_c = text.split("## (c)")[1].split("## (d)")[0]
+    # first column of the tables list: one or more `name`s, each a generated table
+    for names in re.findall(r"^\| (`[a-z_0-9]+`(?:, `[a-z_0-9]+`)*) \|", section_c, re.MULTILINE):
+        for name in re.findall(r"`([a-z_0-9]+)`", names):
+            assert name in fill_docs.TABLES, name
+    summary = json.loads((root / "docs/figures/results_summary.json").read_text(encoding="utf-8"))
+    snap = json.loads((root / "docs/figures/results_snapshot.json").read_text(encoding="utf-8"))
+    assert (summary[0]["prompts"], summary[0]["varied"]["prompts"]) == (129, 105)
+    assert "129- and 105-prompt sets" in text
+    assert snap["gpu_21"]["prompts"] == 21 and "Qwen on 21 prompts" in text
+    assert fill_docs.FEW_EVENTS == 10 and "(fewer\n  than 10)" in text
+
+
+def test_report_claims_rows_come_from_the_result_files():
+    if not (fill_docs.FIGURES / "analysis.json").exists():
+        pytest.skip("docs/ is not in this copy (the docker image leaves it out)")
+    rows = fill_docs.report_claims().splitlines()[2:]
+    assert len(rows) >= 15
+    for row in rows:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        assert len(cells) == 6 and all(cells)
+        path = fill_docs.Path(cells[4].strip("`"))
+        assert path.exists() and fill_docs.Path(cells[5].strip("`")).exists()
+    qwen = next(r for r in rows if "changed top token (Qwen)" in r)
+    assert "interval likely too narrow" in qwen

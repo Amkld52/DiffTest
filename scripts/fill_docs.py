@@ -845,6 +845,122 @@ def thread_noise():
                   "top token changed"], rows)
 
 
+def report_claims():
+    """Headline claims for the report, each with the number behind it, its
+    sample size, its interval, and the result file and script it comes from."""
+    summary = read("results_summary.json")
+    snap = read("results_snapshot.json")
+    a = read("analysis.json")
+    rows = []  # claim, value, sample, interval, file, script
+
+    def add(claim, value, sample, interval, file, script):
+        rows.append([claim, value, sample, interval, f"`{file}`", f"`{script}`"])
+
+    def ci(d, key="mean_kl"):
+        return f"[{fmt(d[key + '_ci'][0])}, {fmt(d[key + '_ci'][1])}]"
+
+    def q8(m):
+        return m["setups"][m["q8_setup"]]
+
+    fig, rf = "docs/figures/", "scripts/results_figures.py"
+    n = summary[0]["prompts"]
+    onnx = max(summary, key=lambda m: m["setups"]["onnxruntime fp32 cpu"]["mean_kl"])
+    add("ONNX Runtime fp32 matches HF fp32 to rounding on all five models (largest of the five)",
+        f"{onnx['name']}: mean KL {fmt(onnx['setups']['onnxruntime fp32 cpu']['mean_kl'])}",
+        f"{n} prompts per model", ci(onnx["setups"]["onnxruntime fp32 cpu"]),
+        fig + "results_summary.json", rf)
+    low, high = (min(summary, key=lambda m: q8(m)["mean_kl"]),
+                 max(summary, key=lambda m: q8(m)["mean_kl"]))
+    for m, word in [(low, "smallest"), (high, "largest")]:
+        add(f"llama.cpp Q8_0's error depends on the model ({word} of the five)",
+            f"{analysis_name(m['name'], m['q8_setup'])}: mean KL {fmt(q8(m)['mean_kl'])}",
+            f"{n} prompts", ci(q8(m)), fig + "results_summary.json", rf)
+    py = next(m for m in summary if m["name"].startswith("Pythia"))
+    add("bf16 is not always closer to fp32 than Q8_0: on Pythia it is further",
+        f"bf16 {fmt(py['setups']['hf bf16 cpu']['mean_kl'])} vs Q8_0 {fmt(q8(py)['mean_kl'])}",
+        f"{n} prompts", f"bf16 {ci(py['setups']['hf bf16 cpu'])}, Q8_0 {ci(q8(py))}",
+        fig + "results_summary.json", rf)
+    qwen_files = read("gguf_weight_check.json")["Qwen/Qwen2.5-0.5B-Instruct"]
+    differ = [r for r in qwen_files.values() if r.get("differ")]
+    add("Every official Qwen2.5-0.5B GGUF holds different weights from the HF model",
+        f"{len(differ)} of {len(qwen_files)} files differ",
+        f"{differ[0]['norm_tensors']} norm tensors per file", "none (exact comparison)",
+        fig + "gguf_weight_check.json", "scripts/check_gguf_weights.py")
+    by = {r["config"]: r for r in snap["correctness"]["Qwen/Qwen2.5-0.5B-Instruct"]["results"]}
+    for setup, claim in [("llama.cpp q8 cpu", "Qwen Q8_0, official file (different weights)"),
+                         ("llama.cpp q8 selfconv cpu", "Qwen Q8_0, made here from the HF weights"),
+                         ("llama.cpp f16 selfconv cpu",
+                          "Qwen F16 made here from the HF weights: llama.cpp itself is close to HF")]:
+        add(claim, f"mean KL {fmt(by[setup]['mean_kl'])}", f"{by[setup]['prompts']} prompts",
+            ci(by[setup]), fig + "results_snapshot.json", "scripts/snapshot_results.py")
+    layers = a["layers"]
+    for m, key, claim in [("Qwen2.5-0.5B", "auc_small_ref_margin",
+                           "The reference's own margin predicts a changed top token (Qwen)"),
+                          ("GPT-2-Medium", "auc_small_ref_margin",
+                           "The reference's own margin predicts a changed top token (GPT-2)"),
+                          ("Qwen2.5-0.5B", "auc_mean_layer_rel_l2",
+                           "The mean layer gap does not predict it (Qwen)"),
+                          ("GPT-2-Medium", "auc_mean_layer_rel_l2",
+                           "The mean layer gap does not predict it (GPT-2)")]:
+        v = layers[m]
+        lo, hi = v[key + "_ci"]
+        few = " (interval likely too narrow)" if v["n_changed"] < FEW_EVENTS else ""
+        add(claim, f"AUC {fmt(v[key], 2)}",
+            f"{v['n_changed']} changed of {n} prompts{few}", f"[{fmt(lo, 2)}, {fmt(hi, 2)}]",
+            fig + "analysis.json", "scripts/deep_analysis.py")
+    for pair in ["Qwen2.5-0.5B - SmolLM2-360M", "Qwen2.5-0.5B - Granite-4.0-350M"]:
+        v = a["pairwise_models"][pair]
+        add(f"These two models' Q8_0 errors cannot be put in order ({pair}, self-converted Qwen)",
+            f"paired difference {fmt(v['mean_diff'])}", f"{n} prompts",
+            f"[{fmt(v['ci'][0])}, {fmt(v['ci'][1])}] (includes 0)",
+            fig + "analysis.json", "scripts/deep_analysis.py")
+    orders = [" > ".join(m["name"] for m in sorted(summary, key=lambda m: -get(m)["mean_kl"]))
+              for get in (q8, lambda m: m["varied"])]
+    add("The model ranking by Q8_0 mean KL is not stable across the two prompt sets",
+        "same order: " + ("yes" if orders[0] == orders[1] else "no"),
+        f"{n} and {summary[0]['varied']['prompts']} prompts", "none (ranking of means)",
+        fig + "results_summary.json", rf)
+    int4 = next(r for r in snap["gpu_21"]["results"] if r["config"] == "hf int4 cuda")
+    add("HF int4 has the largest difference from fp32 of every setup (GPU, Qwen only)",
+        f"mean KL {fmt(int4['mean_kl'])}", f"{snap['gpu_21']['prompts']} prompts", ci(int4),
+        fig + "results_snapshot.json", "scripts/snapshot_results.py")
+    speed = read("speed_clean.json")
+    both = [(r, r["earlier"]["runs5"]) for v in speed.values() for r in v["setups"].values()
+            if "runs5" in r["earlier"]]
+    outside = sum(not r["min"] <= e["median"] <= r["max"] for r, e in both)
+    runs = {r["runs"] for v in speed.values() for r in v["setups"].values()}
+    add("Speeds are only comparable within one session: an earlier session's median "
+        "often lies outside this session's range",
+        f"{outside} of {len(both)} setups", f"{'/'.join(map(str, sorted(runs)))} runs per setup",
+        "none (slowest-to-fastest range per setup)", fig + "speed_clean.json",
+        "scripts/summarise_clean_speed.py")
+    rec = read("recommender_eval_clean.json")
+    picks = sum(len(p) for p in rec["picks"].values())
+    add("Every recommender pick agrees with the answer worked out from the raw numbers",
+        "agree: " + ("yes" if rec["agree"] else "no"), f"{picks} picks ({len(rec['picks'])} models x "
+        f"{len(rec['limits'])} limits)", "none (exact check)",
+        fig + "recommender_eval_clean.json", "scripts/recommend_eval.py")
+    tok = read("token_check.json")
+    danube = tok["models"]["h2oai/h2o-danube3-500m-chat"]
+    smol = tok["models"]["HuggingFaceTB/SmolLM2-360M-Instruct"]
+    add("Danube3 is left out: its HF and GGUF tokenizers give different token ids",
+        f"{max(r['mismatches'] for r in danube.values())} of {tok['prompts']} prompts differ",
+        f"{tok['prompts']} prompts", "none (exact comparison)", fig + "token_check.json",
+        "scripts/check_tokens_all.py")
+    add("SmolLM2's GGUF tokenizer differs from HF on one prompt, which is left out",
+        f"{max(r['mismatches'] for r in smol.values())} of {tok['prompts']} prompts differ",
+        f"{tok['prompts']} prompts", "none (exact comparison)", fig + "token_check.json",
+        "scripts/check_tokens_all.py")
+    import csv
+    with open(FIGURES / "noise_stats.csv", encoding="utf-8") as f:
+        rerun = [float(r["max"]) for r in csv.DictReader(f) if r["comparison"] == "rerun"
+                 and r["metric"] != "cos_dist"]  # cos_dist shows float64 rounding (about 2e-16)
+    add("HF fp32 rerun in a new process is bit-identical (relative L2 of every layer, and KL)",
+        f"largest difference {fmt(max(rerun))}", f"{n} prompts per model",
+        "none (exact comparison)", fig + "noise_stats.csv", "scripts/noise_stats.py")
+    return table(["claim", "number", "sample", "95% interval", "result file", "script"], rows)
+
+
 TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups": all_setups, "gpu_21": gpu_21,
           "categories_129": categories_129, "categories_varied": categories_varied,
           "pairwise_models": pairwise_models, "divergence": divergence, "margin_auc": margin_auc,
@@ -854,7 +970,7 @@ TABLES = {"prompt_sets": prompt_sets, "main_results": main_results, "all_setups"
           "speed_sessions": speed_sessions,
           "noise_floor": noise_floor, "prompt_count": prompt_count, "detectable": detectable,
           "detectable_setups": detectable_setups, "speed": speed, "speed_clean": speed_clean, "speed_clean_state": speed_clean_state, "recommender": recommender, "recommender_clean": recommender_clean,
-          "thread_noise": thread_noise,
+          "thread_noise": thread_noise, "report_claims": report_claims,
           "model_files": model_files, "token_check_summary": token_check_summary, "token_check_details": token_check_details,
           "q8_analysis": q8_analysis, "q8_ranks": q8_ranks, "q8_excess": q8_excess,
           "qwen_gap_tests": qwen_gap_tests, "gguf_provenance": gguf_provenance,
