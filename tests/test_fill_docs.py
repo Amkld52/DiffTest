@@ -70,6 +70,8 @@ def test_changed_prompt_counts_typed_in_results_md_match_analysis_json():
     # its AUC claims; they must agree with the result file.
     import json
     root = Path(__file__).resolve().parent.parent
+    if not (root / "docs/figures/analysis.json").exists():
+        pytest.skip("docs/ is not in this copy (the docker image leaves it out)")
     a = json.loads((root / "docs/figures/analysis.json").read_text(encoding="utf-8"))
     text = (root / "docs/results.md").read_text(encoding="utf-8")
     n = {m: v["n_changed"] for m, v in a["layers"].items()}
