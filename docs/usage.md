@@ -15,6 +15,11 @@ works after installing `requirements.txt`. The scripts are installed with
 the package (as `difftest_scripts`), so the command needs no checkout.
 Results are always written to `results/<model>/` under the current folder.
 
+GGUF files for the llama.cpp setups: `python scripts/get_gguf.py FILE` puts a
+file from `docs/figures/model_files.json` into `models/` and checks its
+SHA-256 (`--list` shows them). A first run with two engines is in the
+README ("One model through two engines").
+
 ## Command line
 
 ```

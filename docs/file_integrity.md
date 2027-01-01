@@ -18,6 +18,9 @@ and is exactly the file the model repository published.
 - **The manifest, `docs/figures/model_files.json`**, holds those values for
   every GGUF used, so checking works offline and from a fresh clone.
   `python scripts/verify_models.py --fetch` rebuilds it.
+- **`python scripts/get_gguf.py FILE`** downloads one file from the manifest
+  at its pinned commit and checks it; a wrong file on disk is downloaded
+  again. `--list` shows the files.
 - **`python scripts/verify_models.py`** verifies every GGUF in `models/`
   against the manifest. It also checks the HF safetensors in the Hugging
   Face cache, where each large file is stored under its own SHA-256, so its
