@@ -103,6 +103,12 @@ the earlier conclusions.
 ![Speed vs correctness, 129 prompts](figures/pareto-qwen2.5-0.5b-129prompts.svg)
 
 Table: [figures/pareto-qwen2.5-0.5b-129prompts.md](figures/pareto-qwen2.5-0.5b-129prompts.md).
+**Chart redrawn later.** The llama.cpp Q8 point here is the official Qwen
+file, which holds different weights from the HF model. It is now drawn as a
+hollow grey point labelled "different weights" and takes no part in the
+front, so the front holds only the HF fp32 reference. The text below was
+written before that change and still calls llama.cpp Q8 a best trade-off.
+
 llama.cpp Q8 (about 49 tokens/s) and the HF fp32 reference (about 10) are the
 two best trade-offs. ONNX fp32 is as correct as the reference but slightly
 slower.

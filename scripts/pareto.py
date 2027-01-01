@@ -8,7 +8,11 @@ The noise floor is the largest mean KL among setups that use the reference's
 own precision on other hardware or another engine (fp32 GPU, ONNX fp32): a
 difference that small is rounding, not a change in behaviour. The Pareto
 front is the set of setups that nothing else beats on both speed and
-correctness (difftest.bench.pareto_front).
+correctness (difftest.bench.pareto_front). Official GGUF setups holding
+different weights from the HF model (benchmark.different_weights: Qwen2.5)
+take no part in the front: they do not compare engines. They are still
+shown, as hollow grey points labelled "different weights", and the table
+says "left out (different weights)" for them.
 
 --prompt-set extended reads correctness-extended.json and writes
 pareto-extended.md / .svg (speed comes from the same benchmark.json).
@@ -67,8 +71,17 @@ def build_points(bench, corr):
                        "mean_kl": q["mean_kl"], "max_kl": q["max_kl"],
                        "top1": q["top1"], "token_match": q["token_match"],
                        # 95% intervals, when correctness.py computed them
-                       "mean_kl_ci": q.get("mean_kl_ci"), "top1_ci": q.get("top1_ci")})
+                       "mean_kl_ci": q.get("mean_kl_ci"), "top1_ci": q.get("top1_ci"),
+                       "different_weights": b.different_weights(b.MODEL, q["config"])})
     return points
+
+
+def front_of(points, floor):
+    """The Pareto front of the points that compare engines on the same weights.
+    KL at or below the noise floor counts as equal: rounding must not decide
+    which of two equally correct setups is the better trade-off."""
+    return pareto_front([p for p in points if not p["different_weights"]],
+                        tolerance=floor or 0.0)
 
 
 def noise_floor(points):
@@ -109,17 +122,23 @@ def render_markdown(model, reference, points, front, floor, runs):
              "| config | tokens/s | range | mean KL | x noise floor | top-1 | token match | best trade-off |",
              "|---|---|---|---|---|---|---|---|"]
     for p in sorted(points, key=lambda p: p["tokens_per_s"], reverse=True):
+        on = ("left out (different weights)" if p["different_weights"]
+              else "yes" if p["config"] in names else "")
         lines.append(f"| {shown_name(p['config'])} | {p['tokens_per_s']} | "
                      f"{p['tokens_per_s_min']}-{p['tokens_per_s_max']} | "
                      f"{p['mean_kl']:.2e}{ci(p['mean_kl_ci'], '.2e')} | "
                      f"{times_floor(p['mean_kl'], floor)} | "
                      f"{p['top1']:.2f}{ci(p['top1_ci'], '.2f')} | {p['token_match']:.2f} | "
-                     f"{'yes' if p['config'] in names else ''} |")
+                     f"{on} |")
     if any(p["mean_kl_ci"] for p in points):
         lines += ["", "Square brackets: 95% bootstrap confidence interval over prompts."]
     lines += ["", ("Best trade-off = no other setup is both at least as fast and at "
               "least as correct (by mean KL; KL at or below the noise floor counts as "
               "equal). Speeds whose ranges overlap cannot be told apart.")]
+    if any(p["different_weights"] for p in points):
+        lines += ["", ("Official GGUF files marked \"different weights\" hold other weights "
+                       "than the HF model (docs/gguf_provenance.md). They are listed, and drawn "
+                       "as hollow grey points, but take no part in the best trade-offs.")]
     return "\n".join(lines) + "\n"
 
 
@@ -148,6 +167,11 @@ def render_svg(model, points, front, floor, width=760, height=460):
         renders in any SVG viewer), plus a class that dark mode overrides."""
         attr = "fill" if kind == "f" else "stroke"
         return f'{attr}="{LIGHT[role]}" class="{kind}-{role}"'
+
+    def hollow(cx, cy, r):
+        """A grey ring: surface fill, muted outline (one class attribute for both)."""
+        return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{LIGHT["surface"]}" '
+                f'stroke="{LIGHT["muted"]}" class="f-surface k-muted" stroke-width="1.5"/>')
 
     dark_css = "".join(f".f-{r}{{fill:{c}}}.k-{r}{{stroke:{c}}}" for r, c in DARK.items())
     out = [(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
@@ -200,7 +224,8 @@ def render_svg(model, points, front, floor, width=760, height=460):
     on_front = {p["config"] for p in front}
     for p in sorted(points, key=lambda p: p["tokens_per_s"]):
         cx, cy = x(p["tokens_per_s"]), y(plot_kl(p))
-        series = f"s{STACK_COLORS[p['stack']]}"
+        # different weights: grey ("muted"), hollow, not part of the front
+        series = "muted" if p["different_weights"] else f"s{STACK_COLORS[p['stack']]}"
         tip = (f"{shown_name(p['config'])}: {p['tokens_per_s']} tokens/s "
                f"({p['tokens_per_s_min']}-{p['tokens_per_s_max']}), mean KL "
                f"{p['mean_kl']:.2e}, top-1 {p['top1']:.2f}")
@@ -209,8 +234,11 @@ def render_svg(model, points, front, floor, width=760, height=460):
                    f'y1="{cy:.1f}" y2="{cy:.1f}" {paint("k", series)} stroke-width="2" '
                    'stroke-linecap="round" opacity="0.6"/>')
         r = 6 if p["config"] in on_front else 4.5
-        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" {paint("f", series)} '
-                   f'stroke="{LIGHT["surface"]}" stroke-width="2"/>')
+        if p["different_weights"]:
+            out.append(hollow(cx, cy, r))
+        else:
+            out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" {paint("f", series)} '
+                       f'stroke="{LIGHT["surface"]}" stroke-width="2"/>')
         style = (f'font-weight="600" {paint("f", "ink")}' if p["config"] in on_front
                  else paint("f", "ink2"))
         label = shown_name(p["config"]) + (" (reference)" if p["mean_kl"] == 0 else "")
@@ -228,6 +256,11 @@ def render_svg(model, points, front, floor, width=760, height=460):
     out.append(f'<line x1="{lx}" x2="{lx + 12}" y1="{yl}" y2="{yl}" {paint("k", "ink2")} '
                'stroke-width="2" stroke-dasharray="5 4"/>')
     out.append(f'<text x="{lx + 16}" y="{yl + 4}" {paint("f", "ink2")}>best trade-offs</text>')
+    if any(p["different_weights"] for p in points):
+        yl += 16
+        out.append(hollow(lx + 6, yl, 4.5))
+        out.append(f'<text x="{lx + 16}" y="{yl + 4}" {paint("f", "ink2")}>'
+                   "official GGUF, different weights (not in the front)</text>")
     if floor:
         yb = yl + 16
         out.append(f'<rect x="{lx}" y="{yb - 5}" width="12" height="10" {paint("f", "band")}/>')
@@ -260,9 +293,7 @@ def main():
     if not points:
         sys.exit("no configuration has both a speed and a correctness result")
     floor = noise_floor(points)
-    # KL at or below the noise floor counts as equal: rounding must not
-    # decide which of two equally correct setups is the better trade-off.
-    front = pareto_front(points, tolerance=floor or 0.0)
+    front = front_of(points, floor)
     (folder / f"pareto{out_tag}.md").write_text(
         render_markdown(b.MODEL, corr["reference"], points, front, floor,
                         bench.get("runs", 1)), encoding="utf-8")

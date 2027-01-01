@@ -621,8 +621,11 @@ table above). Compare speeds by their ranges, not by single medians.
 
 Built by `scripts/pareto.py --bench-file benchmark-clean.json` from the
 clean speeds and the extended-set correctness results (tables next to each
-chart: `docs/figures/pareto-<model>-clean.md`). Official Qwen GGUF setups are
-labelled "different weights" in the charts.
+chart: `docs/figures/pareto-<model>-clean.md`). Official Qwen GGUF setups
+hold different weights from the HF model, so they take no part in
+computing the front: the Qwen chart draws them as hollow grey points
+labelled "different weights", and its table marks them "left out
+(different weights)". The other four models have no such files.
 
 ![Speed vs correctness, Qwen2.5-0.5B](figures/pareto-qwen2.5-0.5b-clean.svg)
 ![Speed vs correctness, SmolLM2-360M](figures/pareto-smollm2-360m-clean.svg)

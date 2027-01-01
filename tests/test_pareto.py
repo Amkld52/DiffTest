@@ -155,3 +155,27 @@ def test_bench_file_option_reads_the_usual_correctness_file(tmp_path, monkeypatc
     assert (folder / "pareto-extended-variants.md").exists()
     assert (folder / "pareto-extended-variants.svg").exists()
     assert not (folder / "pareto-extended.md").exists()   # default outputs untouched
+
+
+def test_official_qwen_files_are_drawn_but_left_out_of_the_front(monkeypatch):
+    import benchmark as b
+    from pareto import front_of
+    monkeypatch.setattr(b, "MODEL", "Qwen/Qwen2.5-0.5B-Instruct")
+    bench = {"model": b.MODEL, "runs": 5, "results": [
+        {"config": "hf fp32 cpu", "tokens_per_s": 10.0},
+        {"config": "llama.cpp q8 cpu", "tokens_per_s": 50.0},           # official
+        {"config": "llama.cpp q8 selfconv cpu", "tokens_per_s": 40.0}]}
+    corr = {"model": b.MODEL, "reference": "hf fp32 cpu", "results": [
+        {"config": "llama.cpp q8 cpu", "mean_kl": 1e-3, "max_kl": 1e-2, "top1": 0.99,
+         "token_match": 0.9},
+        {"config": "llama.cpp q8 selfconv cpu", "mean_kl": 4e-3, "max_kl": 1e-2, "top1": 0.97,
+         "token_match": 0.8}]}
+    points = build_points(bench, corr)
+    front = {p["config"] for p in front_of(points, None)}
+    # Faster and more correct, but different weights: it must not be on the front.
+    assert front == {"hf fp32 cpu", "llama.cpp q8 selfconv cpu"}
+    table = render_markdown(b.MODEL, "hf fp32 cpu", points, front_of(points, None), None, 5)
+    assert "left out (different weights)" in table and "take no part" in table
+    svg = render_svg(b.MODEL, points, front_of(points, None), None)
+    ET.fromstring(svg)  # valid XML: no element with two class attributes
+    assert 'class="f-surface k-muted"' in svg and "not in the front" in svg
